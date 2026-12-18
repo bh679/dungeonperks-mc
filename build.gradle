@@ -96,6 +96,7 @@ neoForge {
         server {
             server()
             programArgument '--nogui'
+            gameDirectory = project.file('run-server')
         }
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
