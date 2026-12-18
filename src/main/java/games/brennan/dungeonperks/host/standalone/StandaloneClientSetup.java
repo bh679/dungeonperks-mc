@@ -21,6 +21,8 @@ public final class StandaloneClientSetup {
 
     public static void register(IEventBus modBus, IEventBus gameBus) {
         modBus.addListener(StandaloneClientSetup::onMenuScreens);
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) ->
+            event.enqueueWork(StandaloneSkyHost::requestStencil));
         gameBus.register(StandaloneClientSetup.class);
     }
 
