@@ -23,7 +23,7 @@ import java.util.List;
  * @param lines one per beat; null where that beat has no line
  * @param beats each beat's time on screen, ms
  */
-record DeathStory(List<Component> lines, long[] beats) {
+public record DeathStory(List<Component> lines, long[] beats) {
 
     static final String KEY = "gui.dungeontrain.perks.story.";
 
@@ -33,7 +33,7 @@ record DeathStory(List<Component> lines, long[] beats) {
      * @param atDeath   the perks as the player died (their points this life)
      * @param locale    the client's language, for the plural forms
      */
-    static DeathStory of(int @Nullable [] stats, PerkMenuSnapshot atDeath, String locale) {
+    public static DeathStory of(int @Nullable [] stats, PerkMenuSnapshot atDeath, String locale) {
         Component[] lines = new Component[MenuReveal.BEATS];
         if (stats != null) {
             lines[MenuReveal.BEAT_STARS] = Component.translatable(KEY + "earned",

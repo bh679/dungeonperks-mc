@@ -23,12 +23,12 @@ package games.brennan.dungeonperks.client.perks;
  *
  * <p>Pure but for the skip, hover and unlock times; times are {@code Util.getMillis()}.</p>
  */
-final class MenuReveal {
+public final class MenuReveal {
 
     enum Stage { STARS, ACTIVE, UNLOCKED, CLASSES, CLASS_LIST, BAR, POINTS }
 
     /** The story beats, in order; each is one line. */
-    static final int BEAT_STARS = 0, BEAT_EARNED = 1, BEAT_ACTIVE = 2, BEAT_CENTRE = 3, BEAT_PERKS = 4, BEAT_SELECT = 5, BEATS = 6;
+    public static final int BEAT_STARS = 0, BEAT_EARNED = 1, BEAT_ACTIVE = 2, BEAT_CENTRE = 3, BEAT_PERKS = 4, BEAT_SELECT = 5, BEATS = 6;
     /** Beats a life may not have (no stats from the server, no points in perks): 0 time, skipped. */
     private static boolean optional(int i) {
         return i == BEAT_EARNED || i == BEAT_ACTIVE;

@@ -164,7 +164,7 @@ public final class PerkProfiles {
     }
 
     /** A difficulty's profile, the test profile, or either one's Free Play partition. */
-    static boolean isProfile(String key) {
+    public static boolean isProfile(String key) {
         if (TEST_KEY.equals(key) || freePlayKey(TEST_KEY).equals(key)) return true;
         for (net.minecraft.world.Difficulty d : net.minecraft.world.Difficulty.values()) {
             String profile = PerksHost.get().profileFor(d);

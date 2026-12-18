@@ -38,7 +38,7 @@ public final class ConstellationCarpetSink {
     }
 
     /** {@code top}: the height of the block below's shape (0 for none). */
-    static double sinkFor(double top) {
+    public static double sinkFor(double top) {
         return top > 0 && top < 1 ? 1 - top : 0;
     }
 

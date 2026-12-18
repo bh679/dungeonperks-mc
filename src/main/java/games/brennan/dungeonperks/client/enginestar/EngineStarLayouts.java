@@ -24,7 +24,7 @@ import java.util.Map;
 public final class EngineStarLayouts {
 
     private static final Logger LOGGER = LogUtils.getLogger();
-    static final String RESOURCE = "/assets/dungeontrain/engine_star/layouts.json";
+    public static final String RESOURCE = "/assets/dungeontrain/engine_star/layouts.json";
     /** The id of the tree's own layout: no override. */
     public static final String DEFAULT = "bands";
 
@@ -38,7 +38,7 @@ public final class EngineStarLayouts {
         return all().getOrDefault(id, Map.of());
     }
 
-    static Map<String, Map<String, double[]>> all() {
+    public static Map<String, Map<String, double[]>> all() {
         Map<String, Map<String, double[]>> got = bundled;
         if (got == null) {
             got = load();
@@ -61,7 +61,7 @@ public final class EngineStarLayouts {
     }
 
     /** Parse the layouts file: {@code {"layouts": {id: {perkId: [east, up, south]}}}}. */
-    static Map<String, Map<String, double[]>> parse(Reader reader) {
+    public static Map<String, Map<String, double[]>> parse(Reader reader) {
         JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
         Map<String, Map<String, double[]>> out = new HashMap<>();
         for (Map.Entry<String, JsonElement> layout : root.getAsJsonObject("layouts").entrySet()) {

@@ -26,7 +26,7 @@ import java.util.Set;
 public final class PerkTreeLoader {
 
     private static final Logger LOGGER = LogUtils.getLogger();
-    static final String RESOURCE = "/data/dungeontrain/perks/tree.json";
+    public static final String RESOURCE = "/data/dungeontrain/perks/tree.json";
     private static final double CENTRE_TOLERANCE = 0.5;
     /** The largest Engine Star lift (or at3d component) a perk may have, either way (half the editor's 800 square). */
     static final double MAX_LIFT = 400.0;
