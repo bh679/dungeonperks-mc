@@ -12,8 +12,11 @@ final class PointPreview {
         return unlockOnly || level <= 0 || points >= level ? -1 : points + 1;
     }
 
-    /** A hovered block's preview: {@code next} for a block already filled, else the block's own level. */
+    /**
+     * A hovered block's preview: {@code next} for a block already filled, else the block's own level.
+     * At a full rank there is no next point, so a filled block still shows its own (lower) level.
+     */
     static int block(int blockPoints, int points, int next) {
-        return blockPoints <= points ? next : blockPoints;
+        return blockPoints <= points && next >= 0 ? next : blockPoints;
     }
 }

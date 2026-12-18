@@ -22,7 +22,11 @@ class PointPreviewTest {
     void filledBlockPreviewsTheNextPoint() {
         assertEquals(3, PointPreview.block(1, 2, 3));
         assertEquals(3, PointPreview.block(2, 2, 3));
-        assertEquals(-1, PointPreview.block(5, 5, -1));
+    }
+
+    @Test
+    void fullRankFilledBlockKeepsItsOwnLevel() {
+        assertEquals(3, PointPreview.block(3, 5, -1));
     }
 
     @Test
