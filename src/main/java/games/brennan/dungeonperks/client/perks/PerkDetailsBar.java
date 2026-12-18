@@ -70,6 +70,8 @@ final class PerkDetailsBar {
     private boolean noUnlock;
     /** The menu in play: the tab is Activate, not Unlock; unlock points are spent after death. */
     private boolean activeOnly;
+    /** The sky view's crosshair is on the star already selected: preview the point a second click puts in. */
+    private boolean previewNext;
     private String builtFor = "";
     private PointsGraph graph;
     private int graphX, graphY, graphW, graphHover = -1;
@@ -114,6 +116,16 @@ final class PerkDetailsBar {
         if (on == activeOnly) return;
         activeOnly = on;
         builtFor = "";
+    }
+
+    /** Sky view only, set each frame: the crosshair is on the selected star, so the next point previews. */
+    void previewNext(boolean on) {
+        previewNext = on;
+    }
+
+    /** The tab on the bar's top edge (Activate in play, Unlock on death), or null. */
+    Button tab() {
+        return unlockButton;
     }
 
     /** The death menu's points are all spent: the Unlock tab and why-not line give way to its Next button. */
@@ -587,9 +599,13 @@ final class PerkDetailsBar {
 
     /**
      * With the Unlock tab hovered, the points the level it names holds when full (its stats at 100%);
-     * otherwise -1. Never for Activate, nor a coming-soon perk.
+     * in the sky view, looking at the selected star, the point a second click puts in; otherwise -1.
+     * Never for Activate, nor a coming-soon perk.
      */
     private int unlockPreview(PerkTree.Perk p, PerkMenuSnapshot snap) {
+        if (previewNext && !unlockOnly && PerkRegistry.isBuilt(p.id())) {
+            return PointPreview.next(snap.points(p.id()), snap.unlockLevel(p.id()));
+        }
         if (activeOnly || !PerkRegistry.isBuilt(p.id()) || !tabContains(mouseX, mouseY)) return -1;
         return snap.unlockLevel(p.id()) + 1;
     }
