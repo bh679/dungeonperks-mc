@@ -97,4 +97,24 @@ class PerkOverspendTest {
         PerkOverspend.Result r = PerkOverspend.trim(levels("health", 1, "speed", 1, "totem", 1), active, 2, TREE);
         assertEquals(java.util.List.of("speed", "health"), java.util.List.copyOf(r.active().keySet()));
     }
+
+    @Test
+    @DisplayName("on the real tree, every unlock a trim leaves still has its path from the Engine")
+    void neverStrandsOnBundledTree() throws java.io.IOException {
+        PerkTree tree;
+        try (var in = PerkOverspendTest.class.getResourceAsStream("/data/dungeontrain/perks/tree.json")) {
+            tree = PerkTreeLoader.parse(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+        }
+        Map<String, Integer> all = new LinkedHashMap<>();
+        int i = 0;
+        for (PerkTree.Perk p : tree.perks()) if (!p.isRoot()) all.put(p.id(), 1 + (i++ % 3));
+        int total = tree.unlockCostOf(all);
+        assertTrue(total > 0);
+        for (int earned = total; earned >= 0; earned -= 7) {
+            Map<String, Integer> left = PerkOverspend.trim(all, Map.of(), earned, tree).unlocks();
+            assertTrue(tree.unlockCostOf(left) <= earned, "fits " + earned);
+            java.util.Set<String> open = tree.openSet(left::containsKey, other -> false, false);
+            for (String id : left.keySet()) assertTrue(open.contains(id), id + " stranded at " + earned);
+        }
+    }
 }

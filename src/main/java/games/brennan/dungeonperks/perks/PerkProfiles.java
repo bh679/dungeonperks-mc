@@ -301,25 +301,38 @@ public final class PerkProfiles {
      */
     static int trimOverspend(ServerPlayer player, int earned) {
         if (!PerksGate.isOn() || skipsSave(player)) return 0;
-        PerkState state = Perks.state(player);
-        PerkOverspend.Result result = PerkOverspend.trim(state.unlocks(), state.active(), earned, PerkTreeLoader.get());
-        if (!result.changed()) return 0;
         UUID uuid = player.getUUID();
         String key = key(player);
-        int spentBefore = PerkSpend.unlockSpent(player);
-        Perks.replaceState(player, PerkState.of(result.unlocks(), result.active()));
-        // Level by level, so perks this build doesn't know keep their saved levels.
-        for (String id : state.unlocks().keySet()) {
-            int level = result.unlocks().getOrDefault(id, 0);
-            if (level != state.unlockLevel(id)) PerkProfileStore.setUnlockLevel(uuid, key, id, level);
-        }
-        if (result.refund() > 0) PerkPoints.addActive(player, result.refund());
+        // The save, not the live state: Free Play unlocks may still be live after Free Play ended, and
+        // must neither be counted here nor written into this save.
+        Map<String, Integer> saved = PerkProfileStore.unlocks(uuid, key);
+        PerkState state = Perks.state(player);
+        PerkOverspend.Result result = PerkOverspend.trim(saved, state.active(), earned, PerkTreeLoader.get());
+        if (!result.changed()) return 0;
+        PerkProfileStore.setUnlocks(uuid, key, result.unlocks());
+        PerkState next = PerkState.of(lowered(state.unlocks(), saved, result.unlocks()), state.active());
+        int refund = PerkRankCost.totalCost(PerkRankCost.ranksBought(state))
+            - PerkRankCost.totalCost(PerkRankCost.ranksBought(next));
+        Perks.replaceState(player, next);
+        if (refund > 0) PerkPoints.addActive(player, refund);
         PerksHost.get().progressChanged(player);
         LOGGER.warn("[DungeonTrain] perks: {} held unlocks costing {} Advancement Points but has earned {}; took back "
                 + "{} unlock level(s) ({} -> {}), refunded {} active point(s)",
-            player.getScoreboardName(), spentBefore, earned, result.levelsRemoved(),
-            state.unlocks(), result.unlocks(), result.refund());
+            player.getScoreboardName(), PerkTreeLoader.get().unlockCostOf(saved), earned, result.levelsRemoved(),
+            saved, result.unlocks(), Math.max(0, refund));
         return result.levelsRemoved();
+    }
+
+    /** {@code live} with each perk the trim lowered in the save no higher than its new saved level. */
+    static Map<String, Integer> lowered(Map<String, Integer> live, Map<String, Integer> before, Map<String, Integer> after) {
+        Map<String, Integer> out = new LinkedHashMap<>(live);
+        before.forEach((id, was) -> {
+            int now = after.getOrDefault(id, 0);
+            if (now >= was) return;
+            int level = Math.min(out.getOrDefault(id, 0), now);
+            if (level > 0) out.put(id, level); else out.remove(id);
+        });
+        return out;
     }
 
     /** Points spent on ranks of perks this build no longer has go back in the balance. */

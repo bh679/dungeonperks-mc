@@ -163,4 +163,12 @@ class PerkProfilesTest {
         assertEquals(Map.of("totem", 1), shared.get("perktest"));
         assertFalse(shared.containsKey("normal"));
     }
+
+    @Test
+    @DisplayName("a trim lowers the live levels it took from the save, and leaves Free Play's own alone")
+    void trimLowersLive() {
+        Map<String, Integer> live = Map.of("health", 3, "speed", 2, "jump", 4);
+        Map<String, Integer> out = PerkProfiles.lowered(live, Map.of("health", 3, "speed", 2), Map.of("health", 1));
+        assertEquals(Map.of("health", 1, "jump", 4), out);
+    }
 }

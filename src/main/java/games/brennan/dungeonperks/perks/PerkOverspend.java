@@ -3,6 +3,7 @@ package games.brennan.dungeonperks.perks;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Keeps Advancement Points honest: the unlock levels a player holds may never cost more than the
@@ -10,8 +11,9 @@ import java.util.Map;
  * restored backup can leave them short; {@link #trim} takes unlock levels back until they fit.
  *
  * <p>Levels come off the outermost tier first (then the highest level, then the perk furthest along the
- * tree's own order). Saves don't record which perk was unlocked last, and taking from the outside in never
- * leaves a perk standing behind one that was removed. Pure: every call returns new maps.</p>
+ * tree's own order), skipping a perk whose last level would cut another off from the Engine. Saves don't
+ * record which perk was unlocked last, and taking from the outside in never leaves a perk standing behind
+ * one that was removed. Pure: every call returns new maps.</p>
  */
 public final class PerkOverspend {
 
@@ -36,7 +38,7 @@ public final class PerkOverspend {
         int removed = 0;
         List<PerkTree.Perk> order = tree.perks();
         while (cost > Math.max(0, earned)) {
-            PerkTree.Perk next = nextToLower(levels, order);
+            PerkTree.Perk next = nextToLower(levels, order, tree);
             if (next == null) break;
             int level = levels.get(next.id()) - 1;
             if (level > 0) levels.put(next.id(), level); else levels.remove(next.id());
@@ -49,22 +51,42 @@ public final class PerkOverspend {
         return new Result(copy(levels), copy(kept), Math.max(0, refund), removed);
     }
 
-    /** The unlocked, paid-for perk to lower next: outermost tier, then highest level, then latest in tree order. */
-    private static PerkTree.Perk nextToLower(Map<String, Integer> levels, List<PerkTree.Perk> order) {
-        PerkTree.Perk best = null;
-        int bestLevel = 0;
+    /**
+     * The unlocked, paid-for perk to lower next: outermost tier, then highest level, then latest in tree
+     * order, skipping any whose last level would cut another unlocked perk off from the Engine. Null when
+     * nothing paid is left.
+     */
+    private static PerkTree.Perk nextToLower(Map<String, Integer> levels, List<PerkTree.Perk> order, PerkTree tree) {
+        List<PerkTree.Perk> candidates = new java.util.ArrayList<>();
         for (PerkTree.Perk perk : order) {
-            int level = levels.getOrDefault(perk.id(), 0);
-            if (level <= 0 || perk.unlockCost() <= 0) continue;
-            boolean better = best == null
-                || perk.tier() > best.tier()
-                || (perk.tier() == best.tier() && level >= bestLevel);
-            if (better) {
-                best = perk;
-                bestLevel = level;
-            }
+            if (levels.getOrDefault(perk.id(), 0) > 0 && perk.unlockCost() > 0) candidates.add(perk);
         }
-        return best;
+        if (candidates.isEmpty()) return null;
+        // Stable sort keeps tree order among equals, so the latest in tree order is last.
+        candidates.sort(java.util.Comparator.<PerkTree.Perk>comparingInt(PerkTree.Perk::tier)
+            .thenComparingInt(p -> levels.get(p.id())));
+        java.util.Collections.reverse(candidates);
+        Set<String> open = openSet(tree, levels.keySet());
+        for (PerkTree.Perk perk : candidates) {
+            if (levels.get(perk.id()) > 1 || keepsConnected(tree, levels.keySet(), open, perk.id())) return perk;
+        }
+        return candidates.get(0);
+    }
+
+    /** Would every perk {@code open} holds, bar {@code id}, still have its path from the Engine without {@code id}? */
+    private static boolean keepsConnected(PerkTree tree, Set<String> unlocked, Set<String> open, String id) {
+        Set<String> without = new java.util.HashSet<>(unlocked);
+        without.remove(id);
+        Set<String> after = openSet(tree, without);
+        for (String other : open) {
+            if (!other.equals(id) && without.contains(other) && !after.contains(other)) return false;
+        }
+        return true;
+    }
+
+    /** The unlocked perks with a solid path from the Engine, as buying them requires. */
+    private static Set<String> openSet(PerkTree tree, Set<String> unlocked) {
+        return tree.openSet(unlocked::contains, other -> false, false);
     }
 
     /** An unmodifiable copy that keeps the order (active ranks iterate in activation order). */

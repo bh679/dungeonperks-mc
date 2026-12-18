@@ -92,15 +92,16 @@ public interface PerksHost {
 
     /**
      * What this player's unlock points are counted from. The default is every advancement done on the
-     * live tree; a host that keeps advancements across worlds (Dungeon Train) answers from that record,
-     * so only the runs it banks count.
+     * live tree, untrusted: that tree is only this world's, while unlocks are saved across worlds, so a
+     * new world's low count must never take unlocks back. A host that keeps advancements across worlds
+     * (Dungeon Train) answers from that record, so only the runs it banks count.
      */
     default Credited creditedAdvancements(ServerPlayer player) {
         java.util.Set<ResourceLocation> done = new java.util.LinkedHashSet<>();
         for (net.minecraft.advancements.AdvancementHolder holder : player.server.getAdvancements().getAllAdvancements()) {
             if (player.getAdvancements().getOrStartProgress(holder).isDone()) done.add(holder.id());
         }
-        return new Credited(done, true);
+        return new Credited(done, false);
     }
 
     /** An advancement for finishing a whole set, which pays more. */
