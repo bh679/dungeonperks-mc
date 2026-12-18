@@ -77,6 +77,32 @@ public interface PerksHost {
     /** Does this advancement pay unlock points? */
     boolean paysUnlockPoints(ResourceLocation advancement);
 
+    /**
+     * The advancements this player's unlock points are counted from, each once.
+     *
+     * @param ids     the done advancements (the ones that pay nothing are filtered out by the caller)
+     * @param trusted false when part of the record could not be read, so a low count may be a read
+     *                failure rather than the truth: unlocks are then never taken back
+     */
+    record Credited(java.util.Set<ResourceLocation> ids, boolean trusted) {
+        public Credited {
+            ids = java.util.Set.copyOf(ids);
+        }
+    }
+
+    /**
+     * What this player's unlock points are counted from. The default is every advancement done on the
+     * live tree; a host that keeps advancements across worlds (Dungeon Train) answers from that record,
+     * so only the runs it banks count.
+     */
+    default Credited creditedAdvancements(ServerPlayer player) {
+        java.util.Set<ResourceLocation> done = new java.util.LinkedHashSet<>();
+        for (net.minecraft.advancements.AdvancementHolder holder : player.server.getAdvancements().getAllAdvancements()) {
+            if (player.getAdvancements().getOrStartProgress(holder).isDone()) done.add(holder.id());
+        }
+        return new Credited(done, true);
+    }
+
     /** An advancement for finishing a whole set, which pays more. */
     boolean isCapstone(ResourceLocation advancement);
 

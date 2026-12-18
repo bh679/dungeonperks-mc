@@ -37,6 +37,8 @@ final class PerkProfileStore {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     static final String TAG_UNLOCKS = "Unlocks";
+    /** Set once every difficulty's unlocks were folded into the shared set ({@link #shareUnlocks}). */
+    static final String TAG_UNLOCKS_SHARED = "UnlocksShared";
     static final String TAG_PARKED_ACTIVE = "ParkedActive";
     static final String TAG_PARKED_POINTS = "ParkedPoints";
     /** The parked perks in the order they were activated, which the {@link #TAG_PARKED_ACTIVE} compound forgets. */
@@ -77,6 +79,49 @@ final class PerkProfileStore {
     static Map<String, Map<String, Integer>> allUnlocks(UUID uuid) {
         CompoundTag root = LAST_SEEN.get(uuid);
         return allUnlocksIn(root != null ? root : read(uuid));
+    }
+
+    /**
+     * Once per save: fold every difficulty's unlocks (saves from before unlocks were shared) into
+     * {@link PerkProfiles#SHARED_KEY}, and their Free Play partitions into its Free Play partition, each
+     * perk at its highest level. The old per-difficulty sets are then removed, so a backup can't bring
+     * them back separately. Parked ranks and points stay where they are.
+     */
+    static void shareUnlocks(UUID uuid, java.util.Collection<String> difficulties) {
+        if (!exists(uuid)) return;
+        CompoundTag root = read(uuid);
+        CompoundTag next = withSharedUnlocks(root, difficulties);
+        if (next != root) write(uuid, next);
+    }
+
+    /** {@link #shareUnlocks} on a tag: returns {@code root} itself when already folded. */
+    static CompoundTag withSharedUnlocks(CompoundTag root, java.util.Collection<String> difficulties) {
+        if (root.getBoolean(TAG_UNLOCKS_SHARED)) return root;
+        String shared = PerkProfiles.SHARED_KEY;
+        String sharedFreePlay = PerkProfiles.freePlayKey(shared);
+        Map<String, Integer> all = unlocksIn(root, shared);
+        Map<String, Integer> allFreePlay = unlocksIn(root, sharedFreePlay);
+        CompoundTag next = root.copy();
+        for (String d : difficulties) {
+            all = PerkProfiles.higherOf(all, unlocksIn(root, d));
+            allFreePlay = PerkProfiles.higherOf(allFreePlay, unlocksIn(root, PerkProfiles.freePlayKey(d)));
+            next = withoutUnlocks(next, d);
+            next = withoutUnlocks(next, PerkProfiles.freePlayKey(d));
+        }
+        next = withUnlocks(next, shared, all);
+        next = withUnlocks(next, sharedFreePlay, allFreePlay);
+        next.putBoolean(TAG_UNLOCKS_SHARED, true);
+        return next;
+    }
+
+    /** {@code partition} without its unlock set; a partition left empty goes too. */
+    private static CompoundTag withoutUnlocks(CompoundTag root, String partition) {
+        if (!root.contains(partition)) return root;
+        CompoundTag next = root.copy();
+        CompoundTag tag = next.getCompound(partition);
+        tag.remove(TAG_UNLOCKS);
+        if (tag.isEmpty()) next.remove(partition); else next.put(partition, tag);
+        return next;
     }
 
     /** Raise each profile to the higher of its levels and {@code restored}'s; returns how many perks went up. */
