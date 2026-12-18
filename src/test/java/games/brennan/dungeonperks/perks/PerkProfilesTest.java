@@ -121,10 +121,54 @@ class PerkProfilesTest {
     @org.junit.jupiter.api.Disabled("checks Dungeon Train as the host; runs in Dungeon Train")
     @DisplayName("only profiles this game has take restored perks")
     void restorableProfiles() {
-        for (String key : java.util.List.of("peaceful", "easy", "normal", "hard", "hard_freeplay", "perktest", "perktest_freeplay")) {
+        for (String key : java.util.List.of("peaceful", "easy", "normal", "hard", "hard_freeplay", "perktest", "perktest_freeplay", "all", "all_freeplay")) {
             assertTrue(PerkProfiles.isProfile(key), key);
         }
         assertFalse(PerkProfiles.isProfile("PastLives"));
         assertFalse(PerkProfiles.isProfile("shared"));
+    }
+
+    @Test
+    @DisplayName("old per-difficulty unlocks fold into one shared set, once, each perk at its highest level")
+    void foldsDifficulties() {
+        CompoundTag root = PerkProfileStore.withUnlocks(new CompoundTag(), "normal", Map.of("health", 3, "speed", 1));
+        root = PerkProfileStore.withUnlocks(root, "hard", Map.of("health", 1, "jump", 2));
+        root = PerkProfileStore.withUnlocks(root, "hard_freeplay", Map.of("totem", 1));
+        root = PerkProfileStore.withParked(root, "hard", new PerkProfileStore.Parked(Map.of("health", 1), 4));
+        java.util.List<String> difficulties = java.util.List.of("peaceful", "easy", "normal", "hard");
+
+        CompoundTag folded = PerkProfileStore.withSharedUnlocks(root, difficulties);
+        assertEquals(Map.of("health", 3, "speed", 1, "jump", 2), PerkProfileStore.unlocksIn(folded, PerkProfiles.SHARED_KEY));
+        assertEquals(Map.of("totem", 1), PerkProfileStore.unlocksIn(folded, PerkProfiles.freePlayKey(PerkProfiles.SHARED_KEY)));
+        assertEquals(Map.of(), PerkProfileStore.unlocksIn(folded, "normal"));
+        assertEquals(Map.of(), PerkProfileStore.unlocksIn(folded, "hard"));
+        assertEquals(4, PerkProfileStore.parkedIn(folded, "hard").points(), "parked points stay on their difficulty");
+
+        // A second pass changes nothing, even if an old set somehow came back.
+        CompoundTag again = PerkProfileStore.withUnlocks(folded, "easy", Map.of("speed", 9));
+        assertTrue(again == PerkProfileStore.withSharedUnlocks(again, difficulties));
+    }
+
+    @Test
+    @DisplayName("an old backup's per-difficulty unlocks restore into the shared set")
+    void backupFoldsIntoShared() {
+        Map<String, Map<String, Integer>> restored = new java.util.LinkedHashMap<>();
+        restored.put("normal", Map.of("health", 2));
+        restored.put("hard", Map.of("health", 3, "speed", 1));
+        restored.put("hard_freeplay", Map.of("jump", 1));
+        restored.put("perktest", Map.of("totem", 1));
+        Map<String, Map<String, Integer>> shared = PerkProfiles.toShared(restored, java.util.List.of("normal", "hard"));
+        assertEquals(Map.of("health", 3, "speed", 1), shared.get(PerkProfiles.SHARED_KEY));
+        assertEquals(Map.of("jump", 1), shared.get("all_freeplay"));
+        assertEquals(Map.of("totem", 1), shared.get("perktest"));
+        assertFalse(shared.containsKey("normal"));
+    }
+
+    @Test
+    @DisplayName("a trim lowers the live levels it took from the save, and leaves Free Play's own alone")
+    void trimLowersLive() {
+        Map<String, Integer> live = Map.of("health", 3, "speed", 2, "jump", 4);
+        Map<String, Integer> out = PerkProfiles.lowered(live, Map.of("health", 3, "speed", 2), Map.of("health", 1));
+        assertEquals(Map.of("health", 1, "jump", 4), out);
     }
 }

@@ -23,6 +23,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * recomputes the total in one pass over the advancement tree. A login replays hundreds of earns, so
  * this keeps that to one recompute, and the first recompute after a login is silent (it is not a new
  * earn, just the existing ones being counted).</p>
+ *
+ * <p>The count comes from {@link PerksHost#creditedAdvancements}, so each advancement pays once however
+ * many profiles hold it. After the count, unlock levels the total no longer covers are taken back
+ * ({@link PerkProfiles#trimOverspend}): what is spent plus what is left always equals what was earned.</p>
  */
 @EventBusSubscriber(modid = PerksMod.MOD_ID)
 public final class PerkPointEvents {
@@ -68,27 +72,21 @@ public final class PerkPointEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         Boolean silent = DIRTY.remove(player.getUUID());
         if (silent == null) return;
-        int before = PerkPoints.unlockEarned(player);
-        int after = recompute(player);
+        PerksHost.Credited credited = PerksHost.get().creditedAdvancements(player);
+        int after = pointsFor(player, credited.ids())[1];
         player.setData(PerkAttachments.PERK_UNLOCK_EARNED.get(), after);
+        if (credited.trusted()) PerkProfiles.trimOverspend(player, after);
         PerkBalances.sync(player);
         // No chat line when the total grows: unlock points can only be spent after death. The
         // advancements screen's perks star shows the balance (AdvancementPerksButton).
     }
 
-    /** Sum of {@link UnlockPointLedger#weight} over every advancement this player has done. */
+    /**
+     * Sum of {@link UnlockPointLedger#weight} over every advancement the host credits this player with
+     * ({@link PerksHost#creditedAdvancements}), each counted once.
+     */
     static int recompute(ServerPlayer player) {
-        int total = 0;
-        for (AdvancementHolder holder : player.server.getAdvancements().getAllAdvancements()) {
-            DisplayInfo display = holder.value().display().orElse(null);
-            if (display == null || !PerksHost.get().paysUnlockPoints(holder.id())) continue;
-            if (!player.getAdvancements().getOrStartProgress(holder).isDone()) continue;
-            ResourceLocation id = holder.id();
-            boolean secretMenuHidden = display.isHidden()
-                && PerksHost.get().isSecretMenu(id);
-            total += UnlockPointLedger.weight(display.getType(), secretMenuHidden, PerksHost.get().isCapstone(id));
-        }
-        return total;
+        return pointsFor(player, PerksHost.get().creditedAdvancements(player).ids())[1];
     }
 
     /**
@@ -98,7 +96,7 @@ public final class PerkPointEvents {
      */
     public static int[] pointsFor(ServerPlayer player, java.util.Collection<ResourceLocation> ids) {
         int count = 0, points = 0;
-        for (ResourceLocation id : ids) {
+        for (ResourceLocation id : new java.util.LinkedHashSet<>(ids)) {
             if (!PerksHost.get().paysUnlockPoints(id)) continue;
             AdvancementHolder holder = player.server.getAdvancements().get(id);
             DisplayInfo display = holder == null ? null : holder.value().display().orElse(null);

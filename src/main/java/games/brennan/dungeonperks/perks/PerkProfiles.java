@@ -10,12 +10,14 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Keeps a player's live perk unlocks in step with their save for the current difficulty
- * ({@link PerkProfileStore}), the way {@code AdvancementProfiles} does for the advancement tree: each
- * difficulty has its own unlocks, because Advancement Points are earned per difficulty and an unlock
- * carried across would spend points that difficulty never earned.
+ * Keeps a player's live perk unlocks in step with their save ({@link PerkProfileStore}). One set of
+ * unlocks serves every difficulty ({@link #SHARED_KEY}), because Advancement Points are credited once
+ * across them all ({@code PerksHost#creditedAdvancements}). Saves from before that held one set per
+ * difficulty; the first login folds them together ({@link PerkProfileStore#shareUnlocks}) and
+ * {@link #trimOverspend} then takes back whatever the points don't cover. Active ranks and apple points
+ * still wait on the difficulty they were bought on ({@link #swap}).
  *
- * <p>The save follows the player across worlds, so a new world brings back that difficulty's unlocks.
+ * <p>The save follows the player across worlds, so a new world brings back the player's unlocks.
  * Free Play unlocks never reach that save, the same rule as Free Play advancements. They go to the
  * profile's own Free Play partition instead ({@link #freePlayKey}), so they last from one Free Play run
  * to the next. A Free Play run starts from the higher of the two.</p>
@@ -31,6 +33,9 @@ public final class PerkProfiles {
     /** The save partition perks test worlds use, apart from every difficulty's. */
     static final String TEST_KEY = PerksGate.TEST_PROFILE;
 
+    /** The save partition every difficulty's unlocks share. */
+    static final String SHARED_KEY = "all";
+
     /** Players whose live state already holds their Free Play save. Server thread only. */
     private static final java.util.Set<UUID> FREE_PLAY_LOADED = new java.util.HashSet<>();
 
@@ -38,7 +43,7 @@ public final class PerkProfiles {
 
     /** The partition this player's unlocks are saved to right now. */
     private static String key(ServerPlayer player) {
-        return PerksGate.isTestWorld() ? TEST_KEY : PerksHost.get().currentProfile(player);
+        return PerksGate.isTestWorld() ? TEST_KEY : SHARED_KEY;
     }
 
     /** Free Play keeps its unlocks apart from the profile's. Test mode is not Free Play: it saves to {@link #TEST_KEY}. */
@@ -87,6 +92,7 @@ public final class PerkProfiles {
     static void onLogin(ServerPlayer player) {
         if (!PerksGate.isOn()) return;
         UUID uuid = player.getUUID();
+        PerkProfileStore.shareUnlocks(uuid, difficultyKeys());
         String key = key(player);
         boolean freePlay = skipsSave(player);
         boolean hasSave = PerkProfileStore.exists(uuid);
@@ -151,7 +157,8 @@ public final class PerkProfiles {
     public static int restoreUnlocks(ServerPlayer player, Map<String, Map<String, Integer>> restored) {
         Map<String, Map<String, Integer>> usable = new LinkedHashMap<>();
         restored.forEach((profile, levels) -> { if (isProfile(profile)) usable.put(profile, levels); });
-        int raised = PerkProfileStore.mergeUnlocks(player.getUUID(), usable);
+        PerkProfileStore.shareUnlocks(player.getUUID(), difficultyKeys());
+        int raised = PerkProfileStore.mergeUnlocks(player.getUUID(), toShared(usable, difficultyKeys()));
         if (PerksGate.isOn()) {
             PerkState state = Perks.state(player);
             Map<String, Integer> saved = savedUnlocks(player.getUUID(), key(player), skipsSave(player));
@@ -163,9 +170,36 @@ public final class PerkProfiles {
         return raised;
     }
 
-    /** A difficulty's profile, the test profile, or either one's Free Play partition. */
+    /**
+     * A backup's unlocks with every difficulty's set (a backup from before unlocks were shared) folded
+     * into {@link #SHARED_KEY}, and each Free Play partition into the shared one's, the higher level winning.
+     */
+    static Map<String, Map<String, Integer>> toShared(Map<String, Map<String, Integer>> restored,
+                                                     java.util.Collection<String> difficulties) {
+        Map<String, Map<String, Integer>> out = new LinkedHashMap<>();
+        restored.forEach((profile, levels) -> {
+            String into = profile;
+            if (difficulties.contains(profile)) into = SHARED_KEY;
+            else for (String d : difficulties) if (freePlayKey(d).equals(profile)) into = freePlayKey(SHARED_KEY);
+            out.merge(into, levels, PerkProfiles::higherOf);
+        });
+        return out;
+    }
+
+    /** Every difficulty's profile key, the ones saves from before shared unlocks were split by. */
+    static java.util.List<String> difficultyKeys() {
+        java.util.List<String> keys = new java.util.ArrayList<>();
+        for (net.minecraft.world.Difficulty d : net.minecraft.world.Difficulty.values()) {
+            String key = PerksHost.get().profileFor(d);
+            if (!keys.contains(key)) keys.add(key);
+        }
+        return keys;
+    }
+
+    /** The shared profile, a difficulty's (from an old backup), the test profile, or any one's Free Play partition. */
     static boolean isProfile(String key) {
         if (TEST_KEY.equals(key) || freePlayKey(TEST_KEY).equals(key)) return true;
+        if (SHARED_KEY.equals(key) || freePlayKey(SHARED_KEY).equals(key)) return true;
         for (net.minecraft.world.Difficulty d : net.minecraft.world.Difficulty.values()) {
             String profile = PerksHost.get().profileFor(d);
             if (profile.equals(key) || freePlayKey(profile).equals(key)) return true;
@@ -231,7 +265,8 @@ public final class PerkProfiles {
 
     /**
      * Move the player onto {@code to}'s perks: active ranks and apple points wait on {@code from} like
-     * the inventory does, and {@code to}'s unlocks and anything parked there come back.
+     * the inventory does, and anything parked on {@code to} comes back. Unlocks don't change: every
+     * difficulty shares them.
      *
      * <p>Takes explicit keys because the level still reports the old difficulty during
      * {@code DifficultyChangeEvent}. Call after {@code AdvancementProfiles.swap}: the swap revokes the old
@@ -247,11 +282,57 @@ public final class PerkProfiles {
             Perks.state(player).active(), PerkPoints.active(player));
         PerkProfileStore.Parked waiting = PerkProfileStore.swapParked(uuid, from, outgoing, to);
         PerkRetired.Result retired = PerkRetired.retire(waiting.active());
-        Perks.replaceState(player, PerkState.of(known(savedUnlocks(uuid, to, skipsSave(player))), retired.kept()));
+        // Unlocks are shared by every difficulty: they stay as they are.
+        Perks.replaceState(player, PerkState.of(Perks.state(player).unlocks(), retired.kept()));
         PerkPoints.setActive(player, waiting.points());
         refundRetired(player, retired);
         PerkPointEvents.markDirtySilently(player);
         PerkBalances.sync(player);
+    }
+
+    /**
+     * Unlocks may never cost more Advancement Points than the player has earned: take back the levels
+     * {@code earned} no longer covers ({@link PerkOverspend}), give back the active points of the ranks
+     * that go with them, and save the lower levels. Called after every recount. Perks off, Free Play (its
+     * unlocks never reach the live save, and its test aids grant them freely) and a balance that covers
+     * the unlocks all change nothing.
+     *
+     * @return the unlock levels taken back
+     */
+    static int trimOverspend(ServerPlayer player, int earned) {
+        if (!PerksGate.isOn() || skipsSave(player)) return 0;
+        UUID uuid = player.getUUID();
+        String key = key(player);
+        // The save, not the live state: Free Play unlocks may still be live after Free Play ended, and
+        // must neither be counted here nor written into this save.
+        Map<String, Integer> saved = PerkProfileStore.unlocks(uuid, key);
+        PerkState state = Perks.state(player);
+        PerkOverspend.Result result = PerkOverspend.trim(saved, state.active(), earned, PerkTreeLoader.get());
+        if (!result.changed()) return 0;
+        PerkProfileStore.setUnlocks(uuid, key, result.unlocks());
+        PerkState next = PerkState.of(lowered(state.unlocks(), saved, result.unlocks()), state.active());
+        int refund = PerkRankCost.totalCost(PerkRankCost.ranksBought(state))
+            - PerkRankCost.totalCost(PerkRankCost.ranksBought(next));
+        Perks.replaceState(player, next);
+        if (refund > 0) PerkPoints.addActive(player, refund);
+        PerksHost.get().progressChanged(player);
+        LOGGER.warn("[DungeonTrain] perks: {} held unlocks costing {} Advancement Points but has earned {}; took back "
+                + "{} unlock level(s) ({} -> {}), refunded {} active point(s)",
+            player.getScoreboardName(), PerkTreeLoader.get().unlockCostOf(saved), earned, result.levelsRemoved(),
+            saved, result.unlocks(), Math.max(0, refund));
+        return result.levelsRemoved();
+    }
+
+    /** {@code live} with each perk the trim lowered in the save no higher than its new saved level. */
+    static Map<String, Integer> lowered(Map<String, Integer> live, Map<String, Integer> before, Map<String, Integer> after) {
+        Map<String, Integer> out = new LinkedHashMap<>(live);
+        before.forEach((id, was) -> {
+            int now = after.getOrDefault(id, 0);
+            if (now >= was) return;
+            int level = Math.min(out.getOrDefault(id, 0), now);
+            if (level > 0) out.put(id, level); else out.remove(id);
+        });
+        return out;
     }
 
     /** Points spent on ranks of perks this build no longer has go back in the balance. */
