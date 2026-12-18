@@ -56,7 +56,8 @@ final class ClassesList {
 
     /** Drop the classes still hidden behind a neighbouring tier 1 ({@link PerkTree#classRevealed}). Call per frame. */
     void reveal(java.util.Map<String, Integer> unlocks) {
-        order = all.stream().filter(c -> tree.classRevealed(c.id(), id -> unlocks.getOrDefault(id, 0) > 0)).toList();
+        order = all.stream().filter(c -> tree.classRevealed(c.id(), id -> unlocks.getOrDefault(id, 0) > 0)
+            && games.brennan.dungeonperks.client.perks.host.PerksClientHost.get().listsClass(c.id())).toList();
     }
 
     /** Lay out for this screen; returns the list's left edge (the card keeps clear of it). */

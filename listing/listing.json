@@ -1,0 +1,36 @@
+{
+  "slug": "dungeon-perks",
+  "title": "Dungeon Perks",
+  "summary": "A constellation of 48 perks across 10 classes. Advancements unlock them, Cosmic Apples from chests switch them on for one life, and what you unlock carries into the next.",
+  "categories": [
+    "game-mechanics",
+    "adventure"
+  ],
+  "license_id": "LicenseRef-PolyForm-Shield-1.0.0",
+  "license_url": "https://polyformproject.org/licenses/shield/1.0.0",
+  "source_url": "https://github.com/bh679/dungeonperks-mc",
+  "issues_url": "https://dungeon.training/issues#dungeon-perks",
+  "discord_url": "https://discord.gg/hnj5G7duHU",
+  "wiki_url": "https://dungeon.training/custom-mods/dungeon-perks/",
+  "icon": "icon.png",
+  "screenshots": [
+    {
+      "file": "screenshots/01-perks-menu.png",
+      "title": "The constellation",
+      "description": "Spend unlock points on perks across 10 classes.",
+      "featured": true
+    },
+    {
+      "file": "screenshots/02-star-at-your-feet.png",
+      "title": "A star at your feet",
+      "description": "Eat a Cosmic Apple and your perks rise above a star on the ground.",
+      "featured": false
+    },
+    {
+      "file": "screenshots/03-tear-in-the-sky.png",
+      "title": "A tear in the sky",
+      "description": "Or the sky opens to show them, a life each.",
+      "featured": false
+    }
+  ]
+}

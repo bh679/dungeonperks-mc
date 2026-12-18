@@ -118,6 +118,13 @@ public final class StandalonePerksClientHost implements PerksClientHost {
         return StandaloneConfig.unlockAnyTime();
     }
 
+    /** Only classes with a perk built here: the Builder's perks need the train, so Builder is left out. */
+    @Override
+    public boolean listsClass(String classId) {
+        return games.brennan.dungeonperks.perks.PerkTreeLoader.get().perksOf(classId).stream()
+            .anyMatch(p -> games.brennan.dungeonperks.perks.PerkRegistry.isBuilt(p.id()));
+    }
+
     /** Unknown: without the train nothing counts a life's earnings. */
     @Override
     public int[] lifeEarnings() {

@@ -60,6 +60,10 @@ public final class StandaloneSelfTest {
     static final int WARM_UP_TICKS = 100;
     static final int STEP_TICKS = 60;
     static final String FIRST_PERK = "health";
+    /** Perks unlocked (a rank each pass) for the listing shots, across the classes. */
+    static final List<String> SHOWCASE = List.of("armour", "healing", "damage", "crits", "speed", "sprint-speed",
+        "haste", "luck", "looting", "pet-health", "friendliness", "enchant-cost", "stack-potions", "throwables",
+        "standless-brewing", "summon-mob", "reduced-reduction", "chest-sense");
     static final int LOOT_ROLLS = 400;
 
     private static final List<String> REPORT = new ArrayList<>();
@@ -93,6 +97,8 @@ public final class StandaloneSelfTest {
         if (mc.player == null && server == null && !worldRequested) createWorld(mc);
         if (mc.player == null || server == null) return;
         mc.options.pauseOnLostFocus = false;
+        // no chat in the shots: Player Mob messages can carry other players' names
+        mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN);
         if (mc.screen instanceof PauseScreen) mc.setScreen(null);
         tick++;
         if (tick < WARM_UP_TICKS) return;
@@ -111,6 +117,7 @@ public final class StandaloneSelfTest {
                 step = now;
                 run(mc, server, player, now);
             }
+            if (at >= STEP_TICKS - 20) mc.getToasts().clear(); // gone a few frames before the shot
             if (at == STEP_TICKS - 10) shoot(mc, now);
         } catch (Throwable t) {
             line("FAIL step " + now + ": " + t);
@@ -156,6 +163,7 @@ public final class StandaloneSelfTest {
             case 6 -> {
                 mc.setScreen(null);
                 games.brennan.dungeonperks.perks.PerkDisplay.set(player, games.brennan.dungeonperks.perks.PerkDisplayMode.THREE_D);
+                clearGround(server, player);
                 eat(mc, player, 30.0F);
             }
             case 7 -> {
@@ -199,6 +207,36 @@ public final class StandaloneSelfTest {
             }
             case 14 -> line("ate a cosmic apple (sky): active points " + PerkPoints.active(player)
                 + ", sky open " + games.brennan.dungeonperks.client.constellation.ConstellationClient.patchOpen());
+            // listing shots: a fuller constellation
+            case 15 -> {
+                // a tree at a time: "everything" at once tripped a concurrent-modification crash in advancement flushing
+                for (String tree : List.of("adventure", "nether", "end", "husbandry")) {
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
+                        "advancement grant " + player.getScoreboardName() + " from minecraft:" + tree + "/root");
+                }
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set noon");
+            }
+            case 16, 17, 18 -> {
+                for (String id : SHOWCASE) PacketDistributor.sendToServer(new PerkUnlockPacket(id));
+            }
+            case 19 -> {
+                line("unlock points after showcase: " + PerkPoints.unlockAvailable(player)
+                    + ", unlocked " + Perks.state(player).unlocks().size());
+                games.brennan.dungeonperks.perks.PerkDisplay.set(player, games.brennan.dungeonperks.perks.PerkDisplayMode.THREE_D);
+                clearGround(server, player);
+                eat(mc, player, 30.0F, new ItemStack(PerkItems.VIOLET_CORE.get()));
+            }
+            case 20 -> {
+                net.minecraft.core.BlockPos star = starAt(player, 4);
+                if (star != null) mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                    net.minecraft.world.phys.Vec3.atBottomCenterOf(star).add(0, 1.2, 0));
+            }
+            case 21 -> PerksScreen.open(false);
+            case 22 -> mc.setScreen(null);
+            case 23 -> {
+                games.brennan.dungeonperks.perks.PerkDisplay.set(player, games.brennan.dungeonperks.perks.PerkDisplayMode.SKY);
+                eat(mc, player, -35.0F);
+            }
             default -> finish(mc);
         }
     }
@@ -227,9 +265,21 @@ public final class StandaloneSelfTest {
         }
     }
 
+    /** A clear, flat patch of grass around the player, so a star shot shows the star and not leaves. */
+    private static void clearGround(MinecraftServer server, ServerPlayer player) {
+        var src = server.createCommandSourceStack().withPosition(player.position()).withLevel(player.serverLevel());
+        server.getCommands().performPrefixedCommand(src, "fill ~-7 ~ ~-7 ~7 ~12 ~7 air");
+        server.getCommands().performPrefixedCommand(src, "fill ~-7 ~-1 ~-7 ~7 ~-1 ~7 grass_block");
+        server.getCommands().performPrefixedCommand(src, "time set noon");
+    }
+
     /** Puts an apple in the hand and eats it the way a player does (the client starts it, 32 ticks). */
     private static void eat(Minecraft mc, ServerPlayer player, float pitch) {
-        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(PerkItems.COSMIC_APPLE.get()));
+        eat(mc, player, pitch, new ItemStack(PerkItems.COSMIC_APPLE.get()));
+    }
+
+    private static void eat(Minecraft mc, ServerPlayer player, float pitch, ItemStack apple) {
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, apple);
         eatPitch = pitch;
         eatAt = tick + EAT_DELAY; // once the hand's new item has reached the client
     }
@@ -253,6 +303,9 @@ public final class StandaloneSelfTest {
     }
 
     private static void shoot(Minecraft mc, int n) {
+        // no toasts or chat in the shots: they name the test player and cover the view
+        mc.getToasts().clear();
+        mc.gui.getChat().clearMessages(false);
         Screenshot.grab(mc.gameDirectory, String.format("%02d-step.png", n), mc.getMainRenderTarget(), msg -> {});
     }
 

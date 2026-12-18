@@ -58,6 +58,11 @@ public interface PerksClientHost {
         return false;
     }
 
+    /** Does the menu's class list show this class? Every class, unless the host plays without some. */
+    default boolean listsClass(String classId) {
+        return true;
+    }
+
     // ---- screens ----
 
     boolean isAdvancementsScreen(Screen screen);
