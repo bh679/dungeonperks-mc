@@ -15,9 +15,9 @@
   "icon": "icon.png",
   "screenshots": [
     {
-      "file": "screenshots/01-perks-menu.png",
+      "file": "screenshots/01-perks-tree.png",
       "title": "The constellation",
-      "description": "Spend unlock points on perks across 10 classes.",
+      "description": "48 perks across 10 classes, unlocked with points from advancements.",
       "featured": true
     },
     {

@@ -237,6 +237,14 @@ public final class StandaloneSelfTest {
                 games.brennan.dungeonperks.perks.PerkDisplay.set(player, games.brennan.dungeonperks.perks.PerkDisplayMode.SKY);
                 eat(mc, player, -35.0F);
             }
+            // the whole tree, for the store page: every built perk, a few rounds so each can reach the next
+            case 24, 25, 26, 27, 28, 29, 30, 31 -> {
+                for (var p : games.brennan.dungeonperks.perks.PerkTreeLoader.get().perks()) {
+                    if (!p.isRoot() && PerkRegistry.isBuilt(p.id())) PacketDistributor.sendToServer(new PerkUnlockPacket(p.id()));
+                }
+            }
+            case 32 -> PerksScreen.open(false);
+            case 33 -> mc.setScreen(new StoreArtScreen());
             default -> finish(mc);
         }
     }
