@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "minecraft:fortune",
+      "required": false
+    },
+    {
+      "id": "minecraft:looting",
+      "required": false
+    },
+    {
+      "id": "minecraft:luck_of_the_sea",
+      "required": false
+    },
+    {
+      "id": "minecraft:lure",
+      "required": false
+    }
+  ]
+}
