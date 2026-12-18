@@ -31,42 +31,42 @@ logoFile="logo.png"
     modId="sable"
     type="required"
     versionRange="[${sable_mod_version}]"
-    ordering="NONE"
+    ordering="AFTER"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="playermob"
     type="required"
     versionRange="[${playermob_min_version},)"
-    ordering="NONE"
+    ordering="AFTER"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="adventureitemnames"
     type="required"
     versionRange="[${adventureitemnames_min_version},)"
-    ordering="NONE"
+    ordering="AFTER"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="adventureitemstats"
     type="required"
     versionRange="[${adventureitemstats_min_version},)"
-    ordering="NONE"
+    ordering="AFTER"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="exposure"
     type="required"
     versionRange="[${exposure_min_version},)"
-    ordering="NONE"
+    ordering="AFTER"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="exposure_polaroid"
     type="required"
     versionRange="[${exposurepolaroid_min_version},)"
-    ordering="NONE"
+    ordering="AFTER"
     side="BOTH"
 
 [[mixins]]

@@ -49,6 +49,15 @@ standalone host (`host/standalone/`). Standalone play:
 Standalone listeners (`StandaloneEvents`, `StandaloneClientEvents`) are registered only when no host
 is installed, so none of them runs inside Dungeon Train.
 
+**No standalone fallback inside Dungeon Train.** With the `dungeontrain` jar installed, every host must be
+the train's: `HostLoader#requireHostsIfHosted` (run from the mod constructor, the client two on clients only)
+stops mod loading with a message naming the missing hosts. Quietly running standalone there would switch
+perks on for every player. So renaming a host interface needs a Dungeon Train release that renames its
+`META-INF/services` files too.
+
+**Load order.** The mod loads `AFTER` its required mods (Sable, PlayerMob, AIN, AIS, Exposure, Polaroid), as
+Dungeon Train does, so its listeners keep one order against theirs (mods with no ordering construct in parallel).
+
 ### Syncing from Dungeon Train
 
 `python3 scripts/sync-from-dt.py <dt-checkout> [--check]` copies the perk packages, the 12 perk
