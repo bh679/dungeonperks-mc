@@ -96,6 +96,14 @@ public interface PerksHost {
         return false;
     }
 
+    /**
+     * The host's own copy of a file this mod reads from its jar (the perk tree, the Engine Star layouts),
+     * so a host that edits that file keeps using its edits. Null: the mod reads its own copy.
+     */
+    default java.io.InputStream bundledResource(String path) {
+        return null;
+    }
+
     /** Respawned, but still in the room the death menu carries on in? */
     boolean isInDeathRoom(UUID player);
 

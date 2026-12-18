@@ -51,7 +51,7 @@ public final class PerkTreeLoader {
     }
 
     private static PerkTree loadBundled() {
-        try (InputStream in = PerkTreeLoader.class.getResourceAsStream(RESOURCE)) {
+        try (InputStream in = games.brennan.dungeonperks.perks.host.HostResources.open(PerkTreeLoader.class, RESOURCE)) {
             if (in == null) {
                 LOGGER.error("[DungeonTrain] perks tree missing: {}", RESOURCE);
                 return empty();
