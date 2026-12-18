@@ -90,6 +90,8 @@ neoForge {
             client()
             gameDirectory = project.file('run-selftest')
             systemProperty 'dungeonperks.selftest', 'true'
+            // a new player each run, so perks saved by an earlier run never carry in
+            programArguments.addAll('--username', 'Test' + (System.currentTimeMillis() % 100000000L))
         }
         server {
             server()

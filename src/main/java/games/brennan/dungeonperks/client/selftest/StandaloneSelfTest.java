@@ -66,6 +66,12 @@ public final class StandaloneSelfTest {
     private static boolean worldRequested;
     private static int tick;
     private static int step = -1;
+    private static int levelBefore;
+    static final int EAT_DELAY = 10;
+    /** Longer than eating takes (16 ticks for a fast food). */
+    static final int EAT_HOLD = 30;
+    private static int eatAt = -1;
+    private static float eatPitch;
 
     private StandaloneSelfTest() {}
 
@@ -95,6 +101,12 @@ public final class StandaloneSelfTest {
         ServerPlayer player = server.getPlayerList().getPlayer(mc.player.getUUID());
         if (player == null) return;
         try {
+            if (tick == eatAt) {
+                // held, as a player holds it: the client lets go of any use the key isn't holding
+                mc.player.setXRot(eatPitch);
+                mc.options.keyUse.setDown(true);
+            }
+            if (tick == eatAt + EAT_HOLD) mc.options.keyUse.setDown(false);
             if (at == 0 && now != step) {
                 step = now;
                 run(mc, server, player, now);
@@ -143,20 +155,50 @@ public final class StandaloneSelfTest {
             }
             case 6 -> {
                 mc.setScreen(null);
+                games.brennan.dungeonperks.perks.PerkDisplay.set(player, games.brennan.dungeonperks.perks.PerkDisplayMode.THREE_D);
+                eat(mc, player, 30.0F);
+            }
+            case 7 -> {
+                line("ate a cosmic apple (3D): active points " + PerkPoints.active(player));
+                line("engine star placed: " + starNear(player, 4));
+                net.minecraft.core.BlockPos star = starAt(player, 4);
+                if (star != null) mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                    net.minecraft.world.phys.Vec3.atBottomCenterOf(star).add(0, 1.5, 0));
+            }
+            case 8 -> {
                 setUnlockAnyTime(false);
                 line("unlock in play after config off: " + PerksHost.get().unlocksInPlay());
-                player.kill();
-            }
-            case 7 -> line("death screen: " + (mc.screen instanceof DeathScreen) + ", buttons "
-                + (mc.screen == null ? 0 : mc.screen.children().size()));
-            case 8 -> {
-                if (mc.screen instanceof DeathScreen death) PerksScreen.openForDeath(() -> death);
+                levelBefore = Perks.state(player).unlockLevel(FIRST_PERK);
+                PacketDistributor.sendToServer(new PerkUnlockPacket(FIRST_PERK));
             }
             case 9 -> {
+                line("alive unlock with config off refused: "
+                    + (Perks.state(player).unlockLevel(FIRST_PERK) == levelBefore));
+                player.kill();
+            }
+            case 10 -> {
+                line("death screen: " + (mc.screen instanceof DeathScreen) + ", buttons "
+                    + (mc.screen == null ? 0 : mc.screen.children().size()));
+                levelBefore = Perks.state(player).unlockLevel(FIRST_PERK);
+                PacketDistributor.sendToServer(new PerkUnlockPacket(FIRST_PERK));
+            }
+            case 11 -> {
+                line("dead unlock with config off: level " + levelBefore + " -> "
+                    + Perks.state(player).unlockLevel(FIRST_PERK));
+                if (mc.screen instanceof DeathScreen death) PerksScreen.openForDeath(() -> death);
+            }
+            case 12 -> {
+                line("engine star still there " + STEP_TICKS * 5 + " ticks after placing: " + starNear(player, 4));
                 setUnlockAnyTime(true);
                 mc.setScreen(null);
                 mc.player.respawn();
             }
+            case 13 -> {
+                games.brennan.dungeonperks.perks.PerkDisplay.set(player, games.brennan.dungeonperks.perks.PerkDisplayMode.SKY);
+                eat(mc, player, -35.0F);
+            }
+            case 14 -> line("ate a cosmic apple (sky): active points " + PerkPoints.active(player)
+                + ", sky open " + games.brennan.dungeonperks.client.constellation.ConstellationClient.patchOpen());
             default -> finish(mc);
         }
     }
@@ -183,6 +225,26 @@ public final class StandaloneSelfTest {
             }
             line("apples in " + LOOT_ROLLS + " rolls of " + table + ": " + apples);
         }
+    }
+
+    /** Puts an apple in the hand and eats it the way a player does (the client starts it, 32 ticks). */
+    private static void eat(Minecraft mc, ServerPlayer player, float pitch) {
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(PerkItems.COSMIC_APPLE.get()));
+        eatPitch = pitch;
+        eatAt = tick + EAT_DELAY; // once the hand's new item has reached the client
+    }
+
+    /** True when a dungeontrain:engine_star stands within {@code r} blocks of the player. */
+    private static boolean starNear(ServerPlayer player, int r) {
+        return starAt(player, r) != null;
+    }
+
+    private static net.minecraft.core.BlockPos starAt(ServerPlayer player, int r) {
+        net.minecraft.core.BlockPos at = player.blockPosition();
+        for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(at.offset(-r, -2, -r), at.offset(r, 2, r))) {
+            if (player.serverLevel().getBlockState(pos).is(games.brennan.dungeonperks.perks.block.PerkBlocks.ENGINE_STAR.get())) return pos.immutable();
+        }
+        return null;
     }
 
     private static void setUnlockAnyTime(boolean on) {

@@ -21,8 +21,9 @@ public final class StandaloneClientEvents {
 
     static final int BUTTON_W = 200;
     static final int BUTTON_H = 20;
-    /** Below Respawn and Title Screen, which vanilla puts at height / 4 + 72 and + 96. */
-    static final int BELOW_VANILLA = 120;
+    /** Below Respawn and Title Screen, which vanilla puts at height / 4 + 72 and + 96: the points line, then the button. */
+    static final int BELOW_VANILLA = 122;
+    static final int LINE_H = 14;
 
     private StandaloneClientEvents() {}
 
@@ -35,10 +36,10 @@ public final class StandaloneClientEvents {
         int points = PerkMenuSnapshot.current().unlockPoints();
         Component line = Component.translatable("gui.dungeontrain.perks.unlock_points", points);
         Minecraft mc = Minecraft.getInstance();
-        event.addListener(new StringWidget(x, y + BUTTON_H + 4, BUTTON_W, 10, line, mc.font).alignCenter());
+        event.addListener(new StringWidget(x, y, BUTTON_W, 10, line, mc.font).alignCenter());
         event.addListener(Button.builder(Component.translatable("gui.dungeontrain.perks.title"),
                 b -> PerksScreen.openForDeath(() -> back(death)))
-            .bounds(x, y, BUTTON_W, BUTTON_H).build());
+            .bounds(x, y + LINE_H, BUTTON_W, BUTTON_H).build());
     }
 
     /** Back to the same death screen, still dead. */
