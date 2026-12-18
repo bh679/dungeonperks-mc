@@ -18,19 +18,22 @@
       "file": "screenshots/01-perks-tree.png",
       "title": "The constellation",
       "description": "48 perks across 10 classes, unlocked with points from advancements.",
-      "featured": true
+      "featured": true,
+      "live_url": "https://cdn.modrinth.com/data/bp6emQG3/images/da93cfbfd1e63f817566c0750831f90d3762b444_350.webp"
     },
     {
       "file": "screenshots/02-star-at-your-feet.png",
       "title": "A star at your feet",
       "description": "Eat a Cosmic Apple and your perks rise above a star on the ground.",
-      "featured": false
+      "featured": false,
+      "live_url": "https://cdn.modrinth.com/data/bp6emQG3/images/3896ef70bb3267a03c0df456cc082fb8d66f75fa_350.webp"
     },
     {
       "file": "screenshots/03-tear-in-the-sky.png",
       "title": "A tear in the sky",
       "description": "Or the sky opens to show them, a life each.",
-      "featured": false
+      "featured": false,
+      "live_url": "https://cdn.modrinth.com/data/bp6emQG3/images/804af4008fafafca1858c1011b94aebaa2e0d729_350.webp"
     }
   ]
 }
