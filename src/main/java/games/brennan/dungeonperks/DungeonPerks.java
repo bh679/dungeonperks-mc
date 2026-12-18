@@ -11,6 +11,7 @@ import games.brennan.dungeonperks.perks.host.PerksHost;
 import games.brennan.dungeonperks.perks.net.PerkPackets;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -34,6 +35,9 @@ public final class DungeonPerks {
     /** The perk packets' version. Raise it when a packet's fields change. */
     public static final String PROTOCOL_VERSION = "1";
 
+    /** Dungeon Train's mod id: it always hosts perks when it is loaded. */
+    private static final String DUNGEON_TRAIN = "dungeontrain";
+
     private static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> LOOT_MODIFIERS =
         DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, PerksMod.MOD_ID);
 
@@ -47,11 +51,17 @@ public final class DungeonPerks {
         games.brennan.dungeonperks.perks.PerkBalances.install();
         LOOT_MODIFIERS.register(modBus);
         modBus.addListener(DungeonPerks::registerPayloads);
-        container.registerConfig(ModConfig.Type.SERVER, StandaloneConfig.SPEC);
-
         boolean hosted = HostLoader.installed(PerksHost.class);
         LOGGER.info("[DungeonPerks] {}", hosted ? "Hosted by a game mode." : "Standalone play.");
+        if (!hosted && ModList.get().isLoaded(DUNGEON_TRAIN)) {
+            // Dungeon Train always hosts perks: here it is loaded but its hosts weren't found, so perks
+            // would run as if alone (apples in vanilla chests, unlocks any time) inside the train.
+            LOGGER.error("[DungeonPerks] Dungeon Train is loaded but hosts no perks: perks run standalone. "
+                + "Check that Dungeon Train's META-INF/services files reach Dungeon Perks.");
+        }
         if (!hosted) {
+            // standalone play's own rules; a host has its own, so no config file lands in its worlds
+            container.registerConfig(ModConfig.Type.SERVER, StandaloneConfig.SPEC);
             games.brennan.dungeonperks.host.standalone.StandaloneBlocks.register(modBus);
             NeoForge.EVENT_BUS.register(StandaloneEvents.class);
             if (FMLEnvironment.dist.isClient()) ClientOnly.registerStandalone(modBus);

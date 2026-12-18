@@ -39,9 +39,12 @@ public final class HostLoader {
             .orElseGet(() -> standalone(type));
     }
 
-    /** Whether a game mode installed its own host for {@code type}. */
+    /**
+     * Whether a game mode installed its own host for {@code type}. Looks without creating the host: this
+     * runs while Dungeon Perks starts, before the game mode's own mod has started.
+     */
     public static boolean installed(Class<?> type) {
-        return ServiceLoader.load(type, type.getClassLoader()).findFirst().isPresent();
+        return ServiceLoader.load(type, type.getClassLoader()).stream().findAny().isPresent();
     }
 
     private static <T> T standalone(Class<T> type) {
