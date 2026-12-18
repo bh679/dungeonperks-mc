@@ -547,14 +547,14 @@ final class PerkDetailsBar {
             g.drawString(font, why, x, dy + (max - 1) * LINE, (a << 24) | 0xFFC9C9, false);
         }
         // a hovered point's preview of an aura takes the line's place beside the effects
-        boolean auraPreview = aura != null && !foot.reasonAbove() && unlockPreview(p, snap) < 0 && previewPoints(-1) > statPoints;
+        boolean auraPreview = aura != null && !foot.reasonAbove() && tabPreview(p, snap) < 0 && previewPoints(p, snap) > statPoints;
         if (unlockReason != null && !auraPreview && !(refused && foot.reasonAbove())) {
             // why the tab is greyed: beside the chips at the foot, or on the row above them (a refusal takes that row)
             renderReason(g, foot, x, footRight, foot.reasonAbove() ? dy + (max - 1) * LINE : top + HEIGHT - font.lineHeight - 3, a);
         }
         int chipRight = auraPreview ? footRight : foot.chipRight();
         int chipsEnd = stats.isEmpty() && icons.isEmpty() ? x
-            : renderStats(g, stats, icons, statPoints, unlockPreview(p, snap), x, chipY, chipRight, a);
+            : renderStats(g, stats, icons, statPoints, previewPoints(p, snap), x, chipY, chipRight, a);
         followingHit = null;
         if (PerksClientHost.get().showsCardButton(p.id(), snap.unlockLevel(p.id()))) {
             // on the free line under the description when there is one, else after the chips
@@ -565,7 +565,7 @@ final class PerkDetailsBar {
         }
         panes.renderButton(g, font, pane, contentRight, chipY, CHIP_H, CHIP_PAD, a, mouseX, mouseY);
         if (aura != null) {
-            AuraChips.render(g, font, aura, statPoints, previewPoints(unlockPreview(p, snap)), x, chipY + CHIP_H, chipRight,
+            AuraChips.render(g, font, aura, statPoints, previewPoints(p, snap), x, chipY + CHIP_H, chipRight,
                 auraIcon, CHIP_H, CHIP_PAD, CHIP_GAP, colour, SkyPalette.GOLD, a, !unlockOnly, mouseX, mouseY);
         }
         if (!stats.isEmpty() || !icons.isEmpty()) renderHover(p, pane, statPoints, chipY - 2, a);
@@ -587,11 +587,21 @@ final class PerkDetailsBar {
 
     /**
      * With the Unlock tab hovered, the points the level it names holds when full (its stats at 100%);
-     * otherwise -1. Never for Activate, nor a coming-soon perk.
+     * with Activate hovered (the tab in play, or the button at the right), the point it puts in;
+     * otherwise -1. Never for a coming-soon perk.
      */
-    private int unlockPreview(PerkTree.Perk p, PerkMenuSnapshot snap) {
-        if (activeOnly || !PerkRegistry.isBuilt(p.id()) || !tabContains(mouseX, mouseY)) return -1;
-        return snap.unlockLevel(p.id()) + 1;
+    private int tabPreview(PerkTree.Perk p, PerkMenuSnapshot snap) {
+        if (!PerkRegistry.isBuilt(p.id())) return -1;
+        if (tabContains(mouseX, mouseY)) return activeOnly ? nextPoint(p, snap) : snap.unlockLevel(p.id()) + 1;
+        Button b = activateButton;
+        boolean onButton = b != null && mouseX >= b.getX() && mouseX < b.getX() + b.getWidth()
+            && mouseY >= b.getY() && mouseY < b.getY() + b.getHeight();
+        return onButton ? nextPoint(p, snap) : -1;
+    }
+
+    /** The perk's points after one more goes in, or -1 when none can (locked, full, or unlocking only). */
+    private int nextPoint(PerkTree.Perk p, PerkMenuSnapshot snap) {
+        return PointPreview.next(unlockOnly, snap.points(p.id()), snap.unlockLevel(p.id()));
     }
 
     /**
@@ -599,8 +609,7 @@ final class PerkDetailsBar {
      * that value in gold ({@link StatChips}).
      */
     private int renderStats(GuiGraphics g, List<PerkStats.Stat> stats, List<net.minecraft.world.item.ItemStack> icons,
-                            int points, int unlockPreview, int x, int y, int right, int a) {
-        int preview = previewPoints(unlockPreview);
+                            int points, int preview, int x, int y, int right, int a) {
         return StatChips.render(g, font, perk.id(), stats, icons, iconsExpanded(), net.minecraft.Util.getMillis(), points, preview,
             x, y, right, CHIP_H, CHIP_PAD, CHIP_GAP, CHIP_BG, SkyPalette.FG, SkyPalette.GOLD, a);
     }
@@ -619,7 +628,7 @@ final class PerkDetailsBar {
                                                   int points, int x, int right) {
         int reasonW = unlockReason == null ? 0 : font.width(unlockReason);
         if (reasonW == 0) return FootRowLayout.place(x, right, width, 0, 0, 0, CHIP_GAP);
-        int preview = previewPoints(unlockPreview(p, snap));
+        int preview = previewPoints(p, snap);
         long now = net.minecraft.Util.getMillis();
         int full = 0, min = 0;
         if (!stats.isEmpty() || !icons.isEmpty()) {
@@ -657,10 +666,16 @@ final class PerkDetailsBar {
         g.pose().popPose();
     }
 
-    /** The points a hovered Unlock tab or graph block would give, or -1. */
-    private int previewPoints(int unlockPreview) {
-        return unlockPreview >= 0 ? unlockPreview
-            : graph != null && graph.holdsPoints(graphW, GRAPH_H, graphHover) ? graph.pointsAt(graphHover) : -1;
+    /**
+     * The points a hovered tab, Activate button or graph block would give, or -1. A block already filled
+     * puts in the next point when clicked, so it previews that point, as Activate does; an open block
+     * further on previews its own level.
+     */
+    private int previewPoints(PerkTree.Perk p, PerkMenuSnapshot snap) {
+        int tab = tabPreview(p, snap);
+        if (tab >= 0) return tab;
+        if (graph == null || !graph.holdsPoints(graphW, GRAPH_H, graphHover)) return -1;
+        return PointPreview.block(graph.pointsAt(graphHover), snap.points(p.id()), nextPoint(p, snap));
     }
 
     /** A perk's points as stars (fifties), moons (fives) and the five being filled, and one dark block for the next unlock. */
