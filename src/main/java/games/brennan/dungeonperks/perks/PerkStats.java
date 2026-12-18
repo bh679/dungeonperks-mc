@@ -172,7 +172,7 @@ public final class PerkStats {
     }
 
     /** Every perk id that has stats. */
-    static java.util.Set<String> perkIds() {
+    public static java.util.Set<String> perkIds() {
         BuiltPerks.bootstrap();
         synchronized (STATS) {
             return java.util.Set.copyOf(STATS.keySet());

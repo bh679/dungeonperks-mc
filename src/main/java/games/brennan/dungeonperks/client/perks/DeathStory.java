@@ -58,7 +58,7 @@ public record DeathStory(List<Component> lines, long[] beats) {
     }
 
     /** The line for beat {@code i}, or null. */
-    @Nullable Component line(int i) {
+    public @Nullable Component line(int i) {
         return i < 0 || i >= lines.size() ? null : lines.get(i);
     }
 }
