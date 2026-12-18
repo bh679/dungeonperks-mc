@@ -48,7 +48,7 @@ public final class EngineStarLayouts {
     }
 
     private static Map<String, Map<String, double[]>> load() {
-        try (InputStream in = EngineStarLayouts.class.getResourceAsStream(RESOURCE)) {
+        try (InputStream in = games.brennan.dungeonperks.perks.host.HostResources.open(EngineStarLayouts.class, RESOURCE)) {
             if (in == null) {
                 LOGGER.warn("[DungeonTrain] Engine Star layouts missing: {}", RESOURCE);
                 return Map.of();

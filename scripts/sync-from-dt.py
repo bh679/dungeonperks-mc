@@ -139,6 +139,8 @@ EXTRA_KEY_PREFIXES = ["message.dungeontrain.cosmic_apple.ender_chest."]
 # Edited here for standalone play (unlocksInPlay, the standalone hosts): a sync reports, never overwrites.
 KEPT_LOCAL = {
     "client/perks/ClassesList.java",  # asks the host which classes to list
+    "perks/PerkTreeLoader.java",  # reads the host's tree first (HostResources)
+    "client/enginestar/EngineStarLayouts.java",  # reads the host's layouts first (HostResources)
     "perks/PerksMod.java",
     "perks/host/HostLoader.java",
     "perks/host/PerksHost.java",
