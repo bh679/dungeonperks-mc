@@ -432,8 +432,16 @@ public final class PerksScreen extends Screen {
         if (!skyOnly || fade <= 0.03) return;
         PerkTree.Perk p = skyBarPerk();
         bar.update(w, h, p, p != null && p.id().equals(selected), null, last);
+        // the crosshair on the star already kept: a click puts a point in, so the bar shows it as if
+        // Activate were hovered (the tab lit, the next point previewed in gold)
+        boolean next = p != null && p.id().equals(hoveredPerk()) && p.id().equals(selected);
+        bar.previewNext(next);
         bar.render(g, last, fade);
-        for (net.minecraft.client.gui.components.Button b : bar.buttons()) b.render(g, -10_000, -10_000, partialTick);
+        net.minecraft.client.gui.components.Button tab = next ? bar.tab() : null;
+        for (net.minecraft.client.gui.components.Button b : bar.buttons()) {
+            if (b == tab) b.render(g, b.getX() + b.getWidth() / 2, b.getY() + b.getHeight() / 2, partialTick);
+            else b.render(g, -10_000, -10_000, partialTick);
+        }
         renderActivePointsChip(g, w, h - PerkDetailsBar.HEIGHT, last.activePoints(), fade);
     }
 
