@@ -47,11 +47,12 @@ public final class DungeonPerks {
         games.brennan.dungeonperks.perks.PerkBalances.install();
         LOOT_MODIFIERS.register(modBus);
         modBus.addListener(DungeonPerks::registerPayloads);
-        container.registerConfig(ModConfig.Type.SERVER, StandaloneConfig.SPEC);
 
         boolean hosted = HostLoader.installed(PerksHost.class);
         LOGGER.info("[DungeonPerks] {}", hosted ? "Hosted by a game mode." : "Standalone play.");
         if (!hosted) {
+            // a host (Dungeon Train) sets its own rules, so its players get no dungeonperks-server.toml
+            container.registerConfig(ModConfig.Type.SERVER, StandaloneConfig.SPEC);
             games.brennan.dungeonperks.host.standalone.StandaloneBlocks.register(modBus);
             NeoForge.EVENT_BUS.register(StandaloneEvents.class);
             if (FMLEnvironment.dist.isClient()) ClientOnly.registerStandalone(modBus);
