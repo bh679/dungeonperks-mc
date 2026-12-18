@@ -27,6 +27,11 @@ public final class StandaloneConfig {
 
     private StandaloneConfig() {}
 
+    /** Dev self-test only: switch the setting in the running world. */
+    public static void setForSelfTest(boolean on) {
+        UNLOCK_ANY_TIME.set(on);
+    }
+
     /** True when unlock points may be spent in play. Reads the default before the config loads. */
     public static boolean unlockAnyTime() {
         return SPEC.isLoaded() ? UNLOCK_ANY_TIME.get() : DEFAULT_UNLOCK_ANY_TIME;

@@ -80,7 +80,7 @@ public final class ChestApples {
     }
 
     /** True once any online player has spent an unlock point. */
-    static boolean open(MinecraftServer server) {
+    public static boolean open(MinecraftServer server) {
         if (server == null || !PerksGate.isOn()) return false;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (PerkSpend.unlockSpent(player) >= UNLOCK_SPENT_TO_OPEN) return true;

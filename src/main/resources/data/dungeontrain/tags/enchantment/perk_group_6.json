@@ -1,9 +1,21 @@
 {
   "replace": false,
   "values": [
-    "minecraft:knockback",
-    "minecraft:sweeping_edge",
-    "minecraft:wind_burst",
-    "minecraft:lunge"
+    {
+      "id": "minecraft:knockback",
+      "required": false
+    },
+    {
+      "id": "minecraft:sweeping_edge",
+      "required": false
+    },
+    {
+      "id": "minecraft:wind_burst",
+      "required": false
+    },
+    {
+      "id": "minecraft:lunge",
+      "required": false
+    }
   ]
 }

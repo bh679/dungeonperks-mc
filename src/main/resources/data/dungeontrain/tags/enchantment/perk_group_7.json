@@ -1,7 +1,13 @@
 {
   "replace": false,
   "values": [
-    "minecraft:unbreaking",
-    "deeperdarker:catalysis"
+    {
+      "id": "minecraft:unbreaking",
+      "required": false
+    },
+    {
+      "id": "deeperdarker:catalysis",
+      "required": false
+    }
   ]
 }

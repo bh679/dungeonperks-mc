@@ -85,6 +85,12 @@ neoForge {
                 programArguments.addAll '--quickPlaySingleplayer', project.property('quickWorld').toString()
             }
         }
+        // ./gradlew runSelfTest: plays standalone perks in a real client (client/selftest) and quits.
+        selfTest {
+            client()
+            gameDirectory = project.file('run-selftest')
+            systemProperty 'dungeonperks.selftest', 'true'
+        }
         server {
             server()
             programArgument '--nogui'

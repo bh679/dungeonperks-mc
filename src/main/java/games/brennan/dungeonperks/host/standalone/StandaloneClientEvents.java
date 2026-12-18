@@ -35,7 +35,7 @@ public final class StandaloneClientEvents {
         int points = PerkMenuSnapshot.current().unlockPoints();
         Component line = Component.translatable("gui.dungeontrain.perks.unlock_points", points);
         Minecraft mc = Minecraft.getInstance();
-        event.addListener(new StringWidget(x, y - 12, BUTTON_W, 10, line, mc.font).alignCenter());
+        event.addListener(new StringWidget(x, y + BUTTON_H + 4, BUTTON_W, 10, line, mc.font).alignCenter());
         event.addListener(Button.builder(Component.translatable("gui.dungeontrain.perks.title"),
                 b -> PerksScreen.openForDeath(() -> back(death)))
             .bounds(x, y, BUTTON_W, BUTTON_H).build());

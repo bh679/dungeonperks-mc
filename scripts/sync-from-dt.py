@@ -78,10 +78,32 @@ def disable_methods(text: str, methods) -> str:
 # Test helpers the copied tests need.
 TEST_HELPERS = ["RepoPaths.java"]
 
+# Copied tests that read a file this repo changes: (old, new) text swaps.
+TEST_PATCHES = {
+    # the perk_group tags' entries are optional objects here (see optional_tag)
+    "perks/effects/crafter/EnchantGroupsTest.java": [(
+        ".map(v -> v.getAsString())",
+        ".map(v -> v.isJsonObject() ? v.getAsJsonObject().get(\"id\").getAsString() : v.getAsString())",
+    )],
+}
+
+
+def patch_test(text: str, swaps) -> str:
+    for old, new in swaps:
+        if old not in text:
+            sys.exit(f"test patch no longer applies: {old}")
+        text = text.replace(old, new)
+    return text
+
 # Resources copied as they are (paths under src/main/resources; a trailing / copies the folder).
 RESOURCES = [
     "assets/dungeontrain/plural_rules.json",
     "assets/dungeontrain/engine_star/",
+    # the standalone host's own engine_star/constellation_window blocks wear DT's models
+    "assets/dungeontrain/blockstates/engine_star.json",
+    "assets/dungeontrain/blockstates/constellation_window.json",
+    "assets/dungeontrain/models/block/engine_star.json",
+    "assets/dungeontrain/models/block/constellation_window.json",
     "assets/dungeontrain/textures/gui/perks/",
     "assets/dungeontrain/shaders/post/chest_sense_outline.json",
     "assets/dungeontrain/shaders/program/chest_sense_edge.json",
@@ -197,7 +219,18 @@ def resources(dt: Path):
         if not files or not all(f.exists() for f in files):
             sys.exit(f"missing in Dungeon Train: {src}")
         for f in files:
-            yield f.relative_to(res), f.read_bytes()
+            data = f.read_bytes()
+            if f.parent == res / ENCHANT_GROUP_TAGS and f.name.startswith("perk_group_"):
+                data = optional_tag(data)
+            yield f.relative_to(res), data
+
+
+def optional_tag(data: bytes) -> bytes:
+    """Every entry optional: DT's tags name enchantments from mods (and backports) a standalone world
+    may not have, and one missing entry would drop the whole tag."""
+    tag = json.loads(data)
+    tag["values"] = [v if isinstance(v, dict) else {"id": v, "required": False} for v in tag["values"]]
+    return (json.dumps(tag, indent=2) + "\n").encode()
 
 
 def perk_keys(dt: Path, java_texts) -> set:
@@ -252,6 +285,7 @@ def plan(dt: Path, out: Path):
             continue
         src = dt / TEST / OLD_PKG.replace(".", "/") / rel
         text = disable_methods(rename(src.read_text()), DT_HOST_TEST_METHODS.get(rel.as_posix(), []))
+        text = patch_test(text, TEST_PATCHES.get(rel.as_posix(), []))
         yield out / TEST / NEW_PKG.replace(".", "/") / rel, text
     java_texts = [(dt / JAVA / OLD_PKG.replace(".", "/") / rel).read_text() for rel in java_sources(dt)]
     res = out / "src/main/resources"

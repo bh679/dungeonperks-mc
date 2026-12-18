@@ -43,6 +43,8 @@ public final class DungeonPerks {
 
     public DungeonPerks(IEventBus modBus, ModContainer container) {
         PerksMod.register(modBus);
+        // the "unlock points spent" rule; a host installs the same one, so installing it twice is harmless
+        games.brennan.dungeonperks.perks.PerkBalances.install();
         LOOT_MODIFIERS.register(modBus);
         modBus.addListener(DungeonPerks::registerPayloads);
         container.registerConfig(ModConfig.Type.SERVER, StandaloneConfig.SPEC);
@@ -50,8 +52,9 @@ public final class DungeonPerks {
         boolean hosted = HostLoader.installed(PerksHost.class);
         LOGGER.info("[DungeonPerks] {}", hosted ? "Hosted by a game mode." : "Standalone play.");
         if (!hosted) {
+            games.brennan.dungeonperks.host.standalone.StandaloneBlocks.register(modBus);
             NeoForge.EVENT_BUS.register(StandaloneEvents.class);
-            if (FMLEnvironment.dist.isClient()) ClientOnly.registerStandalone();
+            if (FMLEnvironment.dist.isClient()) ClientOnly.registerStandalone(modBus);
         }
     }
 
@@ -61,8 +64,13 @@ public final class DungeonPerks {
 
     /** Kept apart so a dedicated server never loads client classes. */
     private static final class ClientOnly {
-        static void registerStandalone() {
+        static void registerStandalone(IEventBus modBus) {
+            games.brennan.dungeonperks.host.standalone.StandaloneClientSetup.register(modBus, NeoForge.EVENT_BUS);
             NeoForge.EVENT_BUS.register(games.brennan.dungeonperks.host.standalone.StandaloneClientEvents.class);
+            // ./gradlew runSelfTest: dev builds only, never a release jar
+            if (Boolean.getBoolean("dungeonperks.selftest") && !net.neoforged.fml.loading.FMLLoader.isProduction()) {
+                NeoForge.EVENT_BUS.register(games.brennan.dungeonperks.client.selftest.StandaloneSelfTest.class);
+            }
         }
     }
 }

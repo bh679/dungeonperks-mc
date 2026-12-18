@@ -1,7 +1,13 @@
 {
   "replace": false,
   "values": [
-    "minecraft:fire_aspect",
-    "minecraft:flame"
+    {
+      "id": "minecraft:fire_aspect",
+      "required": false
+    },
+    {
+      "id": "minecraft:flame",
+      "required": false
+    }
   ]
 }

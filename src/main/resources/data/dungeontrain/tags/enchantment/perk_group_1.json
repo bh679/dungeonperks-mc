@@ -1,9 +1,21 @@
 {
   "replace": false,
   "values": [
-    "minecraft:protection",
-    "minecraft:fire_protection",
-    "minecraft:blast_protection",
-    "minecraft:projectile_protection"
+    {
+      "id": "minecraft:protection",
+      "required": false
+    },
+    {
+      "id": "minecraft:fire_protection",
+      "required": false
+    },
+    {
+      "id": "minecraft:blast_protection",
+      "required": false
+    },
+    {
+      "id": "minecraft:projectile_protection",
+      "required": false
+    }
   ]
 }

@@ -1,7 +1,13 @@
 {
   "replace": false,
   "values": [
-    "minecraft:loyalty",
-    "minecraft:riptide"
+    {
+      "id": "minecraft:loyalty",
+      "required": false
+    },
+    {
+      "id": "minecraft:riptide",
+      "required": false
+    }
   ]
 }

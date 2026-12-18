@@ -24,7 +24,7 @@ class EnchantGroupsTest {
         try (var in = EnchantGroupsTest.class.getResourceAsStream(path)) {
             JsonArray values = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
                 .getAsJsonObject().getAsJsonArray("values");
-            return values.asList().stream().map(v -> v.getAsString()).toList();
+            return values.asList().stream().map(v -> v.isJsonObject() ? v.getAsJsonObject().get("id").getAsString() : v.getAsString()).toList();
         }
     }
 
