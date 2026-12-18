@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "games.brennan.dungeonperks.mixin",
+  "plugin": "games.brennan.dungeonperks.mixin.NemoMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "dungeonperks.refmap.json",
+  "mixins": [],
+  "client": [
+    "client.nemo.NemoButtonsClearBrewMixin"
+  ],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

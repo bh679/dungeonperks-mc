@@ -1,0 +1,50 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "games.brennan.dungeonperks.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "dungeonperks.refmap.json",
+  "mixins": [
+    "AbstractFurnaceCookingTimeMixin",
+    "AbstractHorsePerkTameMixin",
+    "AnvilMenuCrafterMixin",
+    "BaseContainerBlockEntityCookingOwnerMixin",
+    "BlockDropsEnchantOwnerMixin",
+    "BrewingStandBrewmasterMixin",
+    "CampfireCookingTimeMixin",
+    "CatTameRollMixin",
+    "CraftingResultQuickMoveMixin",
+    "EnchantmentHelperCrafterMixin",
+    "EnchantmentMenuCrafterMixin",
+    "EnderChestSlotCosmicAppleMixin",
+    "ItemStackEnchantOwnerMixin",
+    "ItemStackPotionStackingMixin",
+    "LivingEntityEnchantOwnerMixin",
+    "LivingEntityLootingPerkMixin",
+    "MinionRestMixin",
+    "MinionSunlightMixin",
+    "OcelotTameRollMixin",
+    "ParrotTameRollMixin",
+    "PlayerMobFeelingMixin",
+    "PlayerMobFeelingsAccessor",
+    "PotionContentsMergeMixin",
+    "ProjectileThrowRangeMixin",
+    "VaultServerDataInvoker",
+    "VillagerVillageHeroMixin",
+    "WolfTameRollMixin"
+  ],
+  "client": [
+    "client.AbstractContainerScreenThrowableOutlineMixin",
+    "client.AnvilScreenCrafterCapMixin",
+    "client.EffectCardOrderMixin",
+    "client.EnchantmentScreenCrafterCostMixin",
+    "client.GuiThrowableOutlineMixin",
+    "client.LevelRendererConstellationCloudMixin",
+    "client.LevelRendererEntityTargetAccessor",
+    "client.MerchantScreenSelectionAccessor",
+    "client.MerchantScreenTradesTitleMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

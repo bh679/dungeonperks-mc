@@ -1,0 +1,204 @@
+// Dungeon Perks: NeoForge 1.21.1 gameplay mod.
+//
+// The perk constellation, earned from advancements and powered by cosmic apples. Dungeon Train
+// bundles it and answers its host questions (perks/host); without Dungeon Train the built-in
+// standalone hosts answer instead (perks/host/standalone).
+
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+version = mod_version
+group = mod_group_id
+
+// Jar name contract: build/libs/dungeonperks-neoforge-<version>.jar. Dungeon Train's ivy repository
+// resolves exactly that asset name from the GitHub release tagged v<version>. Never rename it.
+base {
+    archivesName = "${mod_id}-neoforge"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets.main.resources {
+    exclude '**/CLAUDE.md'
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    // Flat-named bh679 sibling releases: <module>-neoforge-<v>.jar.
+    ivy {
+        name = 'GitHubReleases'
+        url = 'https://github.com/'
+        patternLayout {
+            artifact '[organization]/[module]-mc/releases/download/v[revision]/[module]-neoforge-[revision].[ext]'
+        }
+        metadataSources { artifact() }
+        content {
+            includeGroup 'bh679'
+            excludeModule('bh679', 'playermob')
+            excludeModule('bh679', 'adventureitemnames')
+        }
+    }
+    // PlayerMob and AIN ship several MC versions per release: <module>-neoforge-<v>+<mc>.jar.
+    ivy {
+        name = 'GitHubReleasesMultiMc'
+        url = 'https://github.com/'
+        patternLayout {
+            artifact "[organization]/[module]-mc/releases/download/v[revision]/[module]-neoforge-[revision]+${minecraft_version}.[ext]"
+        }
+        metadataSources { artifact() }
+        content {
+            includeModule('bh679', 'playermob')
+            includeModule('bh679', 'adventureitemnames')
+        }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+            // ./gradlew runClient -PclientUsername=<name> to run a second, distinct client.
+            if (project.hasProperty('clientUsername')) {
+                programArguments.addAll '--username', project.property('clientUsername').toString()
+            }
+            if (project.hasProperty('quickWorld')) {
+                programArguments.addAll '--quickPlaySingleplayer', project.property('quickWorld').toString()
+            }
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+
+    unitTest {
+        enable()
+        testedMod = mods.named(mod_id)
+    }
+}
+
+configurations {
+    // Sable bundles its sable-companion library as a jar-in-jar; extract it so javac sees its types.
+    sableJar
+}
+
+dependencies {
+    sableJar "maven.modrinth:sable:${sable_version}"
+}
+
+tasks.register('extractSableCompanion', Copy) {
+    def sableJar = configurations.sableJar
+    inputs.files(sableJar)
+    from {
+        sableJar.collect { zipTree(it).matching { include 'META-INF/jarjar/sable-companion-common-*.jar' } }
+    }
+    into layout.buildDirectory.dir('extracted/sable-companion')
+    eachFile { details -> details.path = details.sourceName }
+    includeEmptyDirs = false
+}
+
+dependencies {
+    // Required mods, each a separate download (none bundled but Edible Backpacks).
+    implementation "maven.modrinth:sable:${sable_version}"
+    compileOnly fileTree(dir: layout.buildDirectory.dir('extracted/sable-companion'),
+                         include: '*.jar', builtBy: ['extractSableCompanion'])
+    implementation "bh679:playermob:${playermob_version}"
+    implementation "bh679:adventureitemnames:${adventureitemnames_version}"
+    implementation "bh679:adventureitemstats:${adventureitemstats_version}"
+    implementation "maven.modrinth:exposure:${exposure_version}"
+    implementation "maven.modrinth:exposure-polaroid:${exposurepolaroid_version}"
+
+    // Edible Backpacks: jarJar'd, as Dungeon Train does, until its listings are live.
+    implementation "bh679:ediblebackpacks:${ediblebackpacks_version}"
+    jarJar(group: 'bh679', name: 'ediblebackpacks', version: ediblebackpacks_version)
+
+    // Optional mods (compile-only): Trade Everything's item values on tooltips, Dungeon Totems' morph forms.
+    // -PwithOptional puts both in the dev runs.
+    compileOnly "bh679:tradeeverything:${tradeeverything_version}"
+    compileOnly "bh679:dungeontotems:${dungeontotems_version}"
+    if (project.hasProperty('withOptional')) {
+        runtimeOnly "bh679:tradeeverything:${tradeeverything_version}"
+        runtimeOnly "bh679:dungeontotems:${dungeontotems_version}"
+    }
+
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
+    testLogging { events 'failed' }
+    // Copied perk tests find the repo by this property (its Dungeon Train name, so syncs need no edit).
+    systemProperty 'dungeontrain.test.repoDir', project.projectDir.absolutePath
+}
+
+tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+        minecraft_version              : minecraft_version,
+        minecraft_version_range        : minecraft_version_range,
+        neo_version                    : neo_version,
+        loader_version_range           : loader_version_range,
+        mod_id                         : mod_id,
+        mod_name                       : mod_name,
+        mod_license                    : mod_license,
+        mod_version                    : mod_version,
+        mod_authors                    : mod_authors,
+        mod_description                : mod_description,
+        sable_mod_version              : sable_mod_version,
+        playermob_min_version          : playermob_min_version,
+        adventureitemnames_min_version : adventureitemnames_min_version,
+        adventureitemstats_min_version : adventureitemstats_min_version,
+        exposure_min_version           : exposure_min_version,
+        exposurepolaroid_min_version   : exposurepolaroid_min_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into "${layout.buildDirectory.get()}/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir tasks.named('generateModMetadata')
+neoForge.ideSyncTask tasks.named('generateModMetadata')
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+            'Specification-Title'    : mod_id,
+            'Specification-Vendor'   : mod_authors,
+            'Specification-Version'  : '1',
+            'Implementation-Title'   : project.name,
+            'Implementation-Version' : project.jar.archiveVersion,
+            'Implementation-Vendor'  : mod_authors,
+        ])
+    }
+}

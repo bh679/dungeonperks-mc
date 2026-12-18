@@ -1,0 +1,73 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+issueTrackerURL="https://dungeon.training/issues#dungeon-perks"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+description='''${mod_description}'''
+displayURL="https://dungeon.training/custom-mods/dungeon-perks/"
+logoFile="logo.png"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="${loader_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# Sable is pinned to exactly the build Dungeon Train tests against.
+[[dependencies.${mod_id}]]
+    modId="sable"
+    type="required"
+    versionRange="[${sable_mod_version}]"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="playermob"
+    type="required"
+    versionRange="[${playermob_min_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="adventureitemnames"
+    type="required"
+    versionRange="[${adventureitemnames_min_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="adventureitemstats"
+    type="required"
+    versionRange="[${adventureitemstats_min_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="exposure"
+    type="required"
+    versionRange="[${exposure_min_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="exposure_polaroid"
+    type="required"
+    versionRange="[${exposurepolaroid_min_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[mixins]]
+config="dungeonperks.mixins.json"

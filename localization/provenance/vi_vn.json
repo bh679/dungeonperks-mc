@@ -1,0 +1,2127 @@
+{
+  "effect.dungeontrain.totem_cooldown": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "4b0f2816a426e723"
+  },
+  "effect.dungeontrain.save_ally_cooldown": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d600df2bcdda57d8"
+  },
+  "effect.dungeontrain.convert_cooldown": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "64144641fc4ca1fe"
+  },
+  "effect.dungeontrain.chest_sense_cooldown": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "eb170773f7c3b35f"
+  },
+  "effect.dungeontrain.chest_sense": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "592fc7a01109fc97"
+  },
+  "effect.dungeontrain.perks": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "c339bf736e4a210b"
+  },
+  "effect.dungeontrain.perks.more": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "321f56a89860c650"
+  },
+  "gui.dungeontrain.death.continue": {
+    "author": "Opus 4.8 (Claude)",
+    "reviewer": "",
+    "source_hash": "44edff7ccedf638c"
+  },
+  "gui.dungeontrain.perks_test_world": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "2c08c839e4a8213b"
+  },
+  "gui.dungeontrain.options.star_layout.preview": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "67cc4b4f37115f99"
+  },
+  "key.categories.dungeontrain": {
+    "author": "Opus 4.8 (Claude)",
+    "reviewer": "",
+    "source_hash": "e48b62180976725b"
+  },
+  "tooltip.dungeontrain.enchant_damage.undead": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "bc6462a41eccb47f"
+  },
+  "tooltip.dungeontrain.enchant_damage.arthropods": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "7cafa662e0f78be4"
+  },
+  "tooltip.dungeontrain.enchant_damage.aquatic": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "85d457d3cbc224f9"
+  },
+  "tooltip.dungeontrain.perk_damage": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "a62e53b62e101875"
+  },
+  "tooltip.dungeontrain.throw.snowball": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "2122461e54269a50"
+  },
+  "tooltip.dungeontrain.throw.slimeball": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "cf24e3f4ec782d8f"
+  },
+  "tooltip.dungeontrain.throw.magma_cream": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "9b49d61870c688e0"
+  },
+  "tooltip.dungeontrain.throw.fire_charge": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "049105f22fd23c06"
+  },
+  "tooltip.dungeontrain.throw.egg": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "917801a083b8a3f0"
+  },
+  "tooltip.dungeontrain.throw.wind_charge": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "4eaac74483aee7c1"
+  },
+  "tooltip.dungeontrain.throw.ender_pearl": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "67de87dcf3596653"
+  },
+  "commands.dungeontrain.perks.off": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "ae08f7c2dda35e6a"
+  },
+  "commands.dungeontrain.perks.unknown_perk": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "583b95b6acdd909c"
+  },
+  "commands.dungeontrain.perks.unknown_class": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "a03e5902a79c6877"
+  },
+  "commands.dungeontrain.perks.granted": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "fdd5ee5074c66455"
+  },
+  "commands.dungeontrain.perks.revoked": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "51f04b7afa4237d0"
+  },
+  "commands.dungeontrain.perks.players": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "fe242dafad293583"
+  },
+  "commands.dungeontrain.perks.none": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "31aba89bb260af23"
+  },
+  "commands.dungeontrain.perks.points.unlimited": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "ac9fabe4e9165608"
+  },
+  "commands.dungeontrain.perks.points.normal": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f0c952c77b3715a0"
+  },
+  "commands.dungeontrain.perks.points.reset": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "644e942020f4ed77"
+  },
+  "commands.dungeontrain.perks.display.set": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "c13eb72ec3504f20"
+  },
+  "commands.dungeontrain.perks.display.current": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "24490275872c3626"
+  },
+  "commands.dungeontrain.perks.display.player_only": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "c362eaeb0b6917e8"
+  },
+  "commands.dungeontrain.perks.display.mode.2d": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "dadf0e3fe8334000"
+  },
+  "commands.dungeontrain.perks.display.mode.3d": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "c5b9dacaed2ccec4"
+  },
+  "commands.dungeontrain.perks.display.mode.sky": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "ad3856685f3be449"
+  },
+  "item.dungeontrain.cosmic_apple": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "12687e1fb03e7019"
+  },
+  "item.dungeontrain.cosmic_apple.tooltip": {
+    "author": "Fable 5.2 (Claude)",
+    "reviewer": "",
+    "source_hash": "e0a4755f57a2d5a9"
+  },
+  "message.dungeontrain.cosmic_apple.ender_chest.1": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0408dbcebd904181"
+  },
+  "message.dungeontrain.cosmic_apple.ender_chest.2": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "4fc7f854b6941835"
+  },
+  "message.dungeontrain.cosmic_apple.ender_chest.3": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "a4be9d184f3938b5"
+  },
+  "item.dungeontrain.celestial_bite": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "266ea31573398c78"
+  },
+  "item.dungeontrain.violet_core": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f50dfa30de285ea9"
+  },
+  "chat.dungeontrain.perks.active_gained": {
+    "author": "Fable 5.2 (Claude)",
+    "reviewer": "",
+    "source_hash": "e7288cf5761b7296"
+  },
+  "chat.dungeontrain.perks.ready_to_spend": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "845bfc89e99b97eb"
+  },
+  "gui.dungeontrain.advancements.points": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "4dccaed8fd50629f"
+  },
+  "gui.dungeontrain.perks.title": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "c339bf736e4a210b"
+  },
+  "key.dungeontrain.perks": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "3d2a76bc6fb542ba"
+  },
+  "gui.dungeontrain.perks.unlock_points": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "a12df9d9d399d0dd"
+  },
+  "gui.dungeontrain.perks.points": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "8208acbfb671e224"
+  },
+  "gui.dungeontrain.perks.point_to_spend": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "4ba1ed40571d8f45"
+  },
+  "gui.dungeontrain.perks.unlock_first": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "6fd6dbfc984ce406"
+  },
+  "gui.dungeontrain.perks.tier_cost": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "b245d8868b1b6817"
+  },
+  "gui.dungeontrain.perks.per_point": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "0ddcefa7bed51fb9"
+  },
+  "gui.dungeontrain.perks.needs": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "4d0560e850c5649f"
+  },
+  "gui.dungeontrain.perks.not_reachable": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "e70c13acfcd2f637"
+  },
+  "gui.dungeontrain.perks.locked_points": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "79f542f65b761e8e"
+  },
+  "gui.dungeontrain.perks.locked_short": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "61d51feb7ed72e11"
+  },
+  "gui.dungeontrain.perks.unlocked_points": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "7092d07002038715"
+  },
+  "gui.dungeontrain.perks.active_points": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "ec3c6e8006748e52"
+  },
+  "gui.dungeontrain.perks.unlock": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "4ac709aa58bcfe5d"
+  },
+  "gui.dungeontrain.perks.add_point": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "71c21386f37fcf2c"
+  },
+  "gui.dungeontrain.perks.full": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "bf4f0df71685b1ca"
+  },
+  "gui.dungeontrain.perks.eat_apple": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "4b59ff26b4e2dcde"
+  },
+  "gui.dungeontrain.perks.eat_debris": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "742dc405cc14eb6a"
+  },
+  "gui.dungeontrain.perks.not_built": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "9e3090de747039e6"
+  },
+  "gui.dungeontrain.perks.coming_soon": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "4f7d64017689437e"
+  },
+  "gui.dungeontrain.perks.links": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "035ae493b20a647a"
+  },
+  "gui.dungeontrain.perks.not_linked": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "a292c61bf87910c1"
+  },
+  "gui.dungeontrain.perks.the_start": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "918eab9ceda7b800"
+  },
+  "gui.dungeontrain.perks.hud_unlocked": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "2506f34c3a1a7e9d"
+  },
+  "gui.dungeontrain.perks.hud_points": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "8a977da5cd5bd994"
+  },
+  "gui.dungeontrain.perks.refused.unknown": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "3c26196362d11912"
+  },
+  "gui.dungeontrain.perks.refused.not_built": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "9e3090de747039e6"
+  },
+  "gui.dungeontrain.perks.refused.already": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "9f5005e4e8e0a9c1"
+  },
+  "gui.dungeontrain.perks.refused.reach": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "d859c864c5122879"
+  },
+  "gui.dungeontrain.perks.refused.points": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "fa3275aa2f62a878"
+  },
+  "gui.dungeontrain.perks.refused.locked": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "93cb24789b6bf016"
+  },
+  "gui.dungeontrain.perks.refused.full": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "bf4f0df71685b1ca"
+  },
+  "gui.dungeontrain.perks.refused.no_active": {
+    "author": "Fable 5.2 (Claude)",
+    "reviewer": "",
+    "source_hash": "4b59ff26b4e2dcde"
+  },
+  "perk.dungeontrain.stackable-book-quill.name": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "a98ca1acbec4ab8e"
+  },
+  "perk.dungeontrain.stackable-book-quill.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "b8885eb634a54a2a"
+  },
+  "perk.dungeontrain.extra-cam-shots.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "fb21c0e88b210dd5"
+  },
+  "perk.dungeontrain.extra-cam-shots.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "6d6bb771a2919a80"
+  },
+  "perk.dungeontrain.live-eye-armour.name": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "38395081218e27e4"
+  },
+  "perk.dungeontrain.live-eye-armour.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "46b8c5de722d4da6"
+  },
+  "perk.dungeontrain.vote-weight.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "9ab9c7d8fab4678e"
+  },
+  "perk.dungeontrain.vote-weight.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "33c39268e7760ac8"
+  },
+  "perk.dungeontrain.chest-sense.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "592fc7a01109fc97"
+  },
+  "perk.dungeontrain.chest-sense.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "9301e035b687d75e"
+  },
+  "perk.dungeontrain.pet-health.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "a503eec18aef8185"
+  },
+  "perk.dungeontrain.pet-health.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "17bdc36ca45c5aba"
+  },
+  "perk.dungeontrain.good-gifter.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "cbeb64325484241e"
+  },
+  "perk.dungeontrain.good-gifter.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "08f3fe774981eb69"
+  },
+  "perk.dungeontrain.friendliness.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "e9a71600be16750e"
+  },
+  "perk.dungeontrain.friendliness.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "75a99d96ca8bdb02"
+  },
+  "perk.dungeontrain.share-hearts.name": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "bb64c04bbd4255a9"
+  },
+  "perk.dungeontrain.share-hearts.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "bd9abf3ff044955a"
+  },
+  "perk.dungeontrain.spare-enemies.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "94856b5aea9d71ec"
+  },
+  "perk.dungeontrain.spare-enemies.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f42b201299f2d334"
+  },
+  "perk.dungeontrain.save-ally.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "a6dea73aa33a3af6"
+  },
+  "perk.dungeontrain.save-ally.desc": {
+    "author": "Fable 5.2 (Claude)",
+    "reviewer": "",
+    "source_hash": "aaa91a040b6464eb"
+  },
+  "perk.dungeontrain.see-trade-values.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "d8cbc7587944db89"
+  },
+  "perk.dungeontrain.see-trade-values.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d85f420bef4e22af"
+  },
+  "perk.dungeontrain.persuade-enemy.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "d1f1328f754a1ca1"
+  },
+  "perk.dungeontrain.persuade-enemy.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "da6eba359459499c"
+  },
+  "perk.dungeontrain.restock-villager.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "15531bdb3e911bf4"
+  },
+  "perk.dungeontrain.restock-villager.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "11cf0d53da17b339"
+  },
+  "perk.dungeontrain.bigger-backpacks.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "fc7c18d811b8a6da"
+  },
+  "perk.dungeontrain.bigger-backpacks.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "9cbc26f0228fdd64"
+  },
+  "perk.dungeontrain.luck.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "382e766581df7c49"
+  },
+  "perk.dungeontrain.luck.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "58c9407900c35c9a"
+  },
+  "perk.dungeontrain.looting.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "6de1e0ba18fffe85"
+  },
+  "perk.dungeontrain.looting.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "7c3767d2cd364913"
+  },
+  "perk.dungeontrain.craft-level-stats.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "1fc13e46160138d7"
+  },
+  "perk.dungeontrain.craft-level-stats.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "8cce20b8ca04e60a"
+  },
+  "perk.dungeontrain.enchant-cost.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "31bfd49dc966f1d5"
+  },
+  "perk.dungeontrain.enchant-cost.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "63e786b24090aff4"
+  },
+  "perk.dungeontrain.re-enchant.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "e68c8a8384d83720"
+  },
+  "perk.dungeontrain.re-enchant.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "89e35d5322aebf15"
+  },
+  "perk.dungeontrain.enchant-max.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "ce40633473ea16c4"
+  },
+  "perk.dungeontrain.enchant-max.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "02e09dec677e7ba8"
+  },
+  "perk.dungeontrain.enchant-bonus.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "14ef4f58b2423c7d"
+  },
+  "perk.dungeontrain.enchant-bonus.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "538662d8049d5c1e"
+  },
+  "perk.dungeontrain.health.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "55898449eb74fb2e"
+  },
+  "perk.dungeontrain.health.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "c16f052c5ab66f0a"
+  },
+  "perk.dungeontrain.armour.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "642ebd131f30be5b"
+  },
+  "perk.dungeontrain.armour.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "033100fa1f399aa8"
+  },
+  "perk.dungeontrain.totem.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "8f7ae0c026b1f667"
+  },
+  "perk.dungeontrain.totem.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "ef610cb3eefbb9c8"
+  },
+  "perk.dungeontrain.hunger.name": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "dda7fb9d6eb3cca7"
+  },
+  "perk.dungeontrain.hunger.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "1b630332f9d92442"
+  },
+  "perk.dungeontrain.speed.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "c372fee9b4566b85"
+  },
+  "perk.dungeontrain.speed.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "226f705e1e5e56a9"
+  },
+  "perk.dungeontrain.sprint-speed.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "2a2cae51d2ccda92"
+  },
+  "perk.dungeontrain.sprint-speed.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "1785132a0f048f3a"
+  },
+  "perk.dungeontrain.sprint-jump.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "226695904370da2a"
+  },
+  "perk.dungeontrain.sprint-jump.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f0fb6b7d7d56ce44"
+  },
+  "perk.dungeontrain.wind-resistance.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "dbd025f4ec313116"
+  },
+  "perk.dungeontrain.wind-resistance.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "50dbdc363a429002"
+  },
+  "perk.dungeontrain.haste.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "de3b46da4da8a98c"
+  },
+  "perk.dungeontrain.haste.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "60b75f5da9bfe3c5"
+  },
+  "perk.dungeontrain.damage.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "0c874f581a4534f1"
+  },
+  "perk.dungeontrain.damage.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "029b413bfdccadfc"
+  },
+  "perk.dungeontrain.debuff-aura.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "764f69dceed4fd6c"
+  },
+  "perk.dungeontrain.debuff-aura.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0963d41a59649ca7"
+  },
+  "perk.dungeontrain.crits.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "da5ca2a482cf9a94"
+  },
+  "perk.dungeontrain.crits.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "2ba917972de9696e"
+  },
+  "perk.dungeontrain.kill-buff.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "e5680567a8803b60"
+  },
+  "perk.dungeontrain.kill-buff.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0e8b0110e0b1d3e3"
+  },
+  "perk.dungeontrain.vampirism.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "0618f90bfcfc7683"
+  },
+  "perk.dungeontrain.vampirism.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0efc8e515cba0570"
+  },
+  "perk.dungeontrain.drift-chance.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "1197c3e2d0a62a54"
+  },
+  "perk.dungeontrain.drift-chance.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "089e1f5e3198bb30"
+  },
+  "perk.dungeontrain.own-carriage-return.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "951d8136c0c3d8e7"
+  },
+  "perk.dungeontrain.own-carriage-return.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "6c5fc2be1492c2e2"
+  },
+  "perk.dungeontrain.bonus-blocks.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "75f88d16dd6e9ac4"
+  },
+  "perk.dungeontrain.bonus-blocks.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "4f7a9587416bb5af"
+  },
+  "perk.dungeontrain.drift-reach.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "acbc197b112eadc7"
+  },
+  "perk.dungeontrain.drift-reach.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d3a0a5cc2e9cdd55"
+  },
+  "perk.dungeontrain.keep-carriage.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "ac69e52979a9cd45"
+  },
+  "perk.dungeontrain.keep-carriage.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "6a2bb8fe110ce7c5"
+  },
+  "perk.dungeontrain.drift-gift-repaid.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "f5d1f2fbafefe9f4"
+  },
+  "perk.dungeontrain.drift-gift-repaid.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "29db0fcfe4fa4de2"
+  },
+  "perk.dungeontrain.reduced-reduction.name": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "efaffe35f15eb0cb"
+  },
+  "perk.dungeontrain.reduced-reduction.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "23a91f23b64185c9"
+  },
+  "perk.dungeontrain.healing.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "44bc3799892c50fa"
+  },
+  "perk.dungeontrain.healing.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d6e51d2eb8b57b89"
+  },
+  "perk.dungeontrain.cooking-time.name": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "885a25eba72703fa"
+  },
+  "perk.dungeontrain.cooking-time.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "199aa7f521a6b73b"
+  },
+  "perk.dungeontrain.cook-time.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "f6fe0b29986083b4"
+  },
+  "perk.dungeontrain.cook-time.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f92fb0c4434e4f2b"
+  },
+  "perk.dungeontrain.aura.name": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "224ea01e4a299102"
+  },
+  "perk.dungeontrain.aura.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "62729e7c4930faf1"
+  },
+  "perk.dungeontrain.throwables.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "8b7765d6a2c07d52"
+  },
+  "perk.dungeontrain.throwables.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f5b0a0f7f5ee68b2"
+  },
+  "perk.dungeontrain.summon-mob.name": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "bfd88f270755888b"
+  },
+  "perk.dungeontrain.summon-mob.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "46646dba7976b80d"
+  },
+  "perk.dungeontrain.stack-potions.name": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "80047a7f24b81119"
+  },
+  "perk.dungeontrain.stack-potions.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f629211f64737b8e"
+  },
+  "perk.dungeontrain.standless-brewing.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "16f717e9e5041209"
+  },
+  "perk.dungeontrain.standless-brewing.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "65ae59d742e5f7e3"
+  },
+  "perk.dungeontrain.brewmaster.name": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "bd69e217425cfef2"
+  },
+  "perk.dungeontrain.brewmaster.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "a08dd94abc609a68"
+  },
+  "perk.dungeontrain.summon-lightning.name": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "5c23d0fdd3892210"
+  },
+  "perk.dungeontrain.summon-lightning.desc": {
+    "author": "Fable 5.2 (Claude)",
+    "reviewer": "",
+    "source_hash": "278fb15ce2e38c6b"
+  },
+  "perk.dungeontrain.convert-mob.name": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "bed8f8720a5a7426"
+  },
+  "perk.dungeontrain.convert-mob.desc": {
+    "author": "Fable 5.2 (Claude)",
+    "reviewer": "",
+    "source_hash": "5e5842e5d0da5e4b"
+  },
+  "perk.dungeontrain.fav-author.name": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "8200f24f1400de02"
+  },
+  "perk.dungeontrain.fav-author.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "30dbafdd4184cc69"
+  },
+  "perk.dungeontrain.reroll-trades.name": {
+    "author": "Fable 5.2 (Claude)",
+    "reviewer": "",
+    "source_hash": "cd2601910af8abac"
+  },
+  "perk.dungeontrain.reroll-trades.desc": {
+    "author": "Fable 5.2 (Claude)",
+    "reviewer": "",
+    "source_hash": "5f0631d0115a6c39"
+  },
+  "perk.dungeontrain.class.c0": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "88188255522dd747"
+  },
+  "perk.dungeontrain.class.c3": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "63e677657b108e4c"
+  },
+  "perk.dungeontrain.class.c4": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "907bdf2f550bb0b4"
+  },
+  "perk.dungeontrain.class.c5": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "a8c5cd20f9399a6c"
+  },
+  "perk.dungeontrain.class.c6": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "adedc646019442f1"
+  },
+  "perk.dungeontrain.class.c7": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "c0b21fb164deefc9"
+  },
+  "perk.dungeontrain.class.c8": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "4ff84bd3ce82a2e0"
+  },
+  "perk.dungeontrain.class.c9": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "f24b52468bfaef30"
+  },
+  "perk.dungeontrain.class.cbuilder": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "090940e7325896cc"
+  },
+  "perk.dungeontrain.class.calchemist": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "b8b1293f82fafb0f"
+  },
+  "perk.dungeontrain.class.cwarlock": {
+    "author": "Fable 5.1 (Claude)",
+    "reviewer": "",
+    "source_hash": "6e7e607fb37564c5"
+  },
+  "perk.dungeontrain.restock_villager.button": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "79c873f7f0fd50b2"
+  },
+  "perk.dungeontrain.reroll_trades.tooltip_paid": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "5dc2bf2e41f51e51"
+  },
+  "perk.dungeontrain.reroll_trades.tooltip_free": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "4dc6ae917f7def6d"
+  },
+  "perk.dungeontrain.reroll_trades.tooltip_none": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "e5f021cab6bdc5a9"
+  },
+  "perk.dungeontrain.reroll_trades.free": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "19f1fa5ec989d121"
+  },
+  "gui.dungeontrain.perks.rank_cost": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "bc60319b0a9a12ec"
+  },
+  "gui.dungeontrain.perks.raise_limit": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "887f5c7c037f593c"
+  },
+  "gui.dungeontrain.perks.points_of": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "1aadb4eb3e46b8c4"
+  },
+  "gui.dungeontrain.perks.refused.gate": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d237f3015c430138"
+  },
+  "gui.dungeontrain.perks.refused.gate_short": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f47d95b1450dc773"
+  },
+  "gui.dungeontrain.perks.ap.other": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "3fb28742ea7fa730"
+  },
+  "gui.dungeontrain.perks.classes": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "84637286c5b731d7"
+  },
+  "gui.dungeontrain.perks.classes.hide": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "94dfc4b21751c6af"
+  },
+  "gui.dungeontrain.perks.classes.hide_all": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "b3e7c3e08f225977"
+  },
+  "gui.dungeontrain.perks.classes.show_all": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0734220551e808dc"
+  },
+  "gui.dungeontrain.perks.card.start": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "e4bb9f1ece9af926"
+  },
+  "gui.dungeontrain.perks.card.always_active": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "5a19961af34f55ae"
+  },
+  "gui.dungeontrain.perks.card.locked": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "62d974431e595211"
+  },
+  "gui.dungeontrain.perks.card.needs_path": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d65cfa6f97707a0d"
+  },
+  "gui.dungeontrain.perks.card.needs_active_path": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "608e8aafb89fb159"
+  },
+  "gui.dungeontrain.perks.card.you_hold": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "2fe269d9dd91d967"
+  },
+  "gui.dungeontrain.perks.card.click_unlock": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0d3d027f9c6a6a66"
+  },
+  "gui.dungeontrain.perks.card.points": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "35b2740d2505ff35"
+  },
+  "gui.dungeontrain.perks.card.next_cost": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "b36eb203b749cf43"
+  },
+  "gui.dungeontrain.perks.card.click_add": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "6c4db356864f0511"
+  },
+  "gui.dungeontrain.perks.card.gate": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "fe7ee37d3f0be2df"
+  },
+  "gui.dungeontrain.perks.card.again_cost": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "7db82b7db329105d"
+  },
+  "gui.dungeontrain.perks.card.click_again": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d7f1ef795cf2eccd"
+  },
+  "gui.dungeontrain.perks.counter.unlock.title": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "237f1238ebb6a7c1"
+  },
+  "gui.dungeontrain.perks.counter.unlock.body": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "92006f51f683b612"
+  },
+  "gui.dungeontrain.perks.counter.active.title": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "41d870d4d65f0244"
+  },
+  "gui.dungeontrain.perks.counter.active.body": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "2163e3d2b1b6eaea"
+  },
+  "gui.dungeontrain.perks.bar.unlock": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "4ac709aa58bcfe5d"
+  },
+  "gui.dungeontrain.perks.bar.activate": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "24433c70eba5b153"
+  },
+  "gui.dungeontrain.perks.bar.tier": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "6e8235b8e57e2291"
+  },
+  "gui.dungeontrain.perks.bar.engine.active": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "71f2ab7643ae4ea7"
+  },
+  "gui.dungeontrain.perks.bar.engine.advancements": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "ad4a47d7b4c4a19c"
+  },
+  "gui.dungeontrain.perks.bar.engine.apples": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "3e6522774d480db0"
+  },
+  "gui.dungeontrain.perks.stat.unit.seconds": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "c142d89262dadc6d"
+  },
+  "gui.dungeontrain.perks.stat.extra_shots": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "56892454d695a462"
+  },
+  "gui.dungeontrain.perks.stat.vote_weight": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "231c044769465737"
+  },
+  "gui.dungeontrain.perks.stat.authors": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "2c00c9aaa72c717a"
+  },
+  "gui.dungeontrain.perks.stat.their_share": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "ea01cd243c584cd1"
+  },
+  "gui.dungeontrain.perks.stat.level_cost": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d57d4ac6e2b42606"
+  },
+  "gui.dungeontrain.perks.stat.eat_time": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "aa3aa2df43bd7d58"
+  },
+  "gui.dungeontrain.perks.stat.cook_time": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "8ec95fef84dcd30d"
+  },
+  "gui.dungeontrain.perks.stat.reenchants": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "62ea716e069ecd80"
+  },
+  "gui.dungeontrain.perks.stat.extra_cost": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "16555b7c607196ea"
+  },
+  "gui.dungeontrain.enchant.nothing_new": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "cb239d61e3071ebc"
+  },
+  "gui.dungeontrain.enchant.more_shelves": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "9aa2f67f2965df2b"
+  },
+  "item.dungeontrain.reenchanted": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "4f5da0513cc33222"
+  },
+  "gui.dungeontrain.perks.stat.past_max": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "487d5ba61f71bcde"
+  },
+  "gui.dungeontrain.perks.stat.bonus_level": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d587622d277c4be4"
+  },
+  "gui.dungeontrain.perks.stat.crit_chance": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "b5fa2cac206b2561"
+  },
+  "gui.dungeontrain.perks.stat.crit": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "fa660418ddadd6a3"
+  },
+  "gui.dungeontrain.perks.stat.strength": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "63ee3a1b965a7bd2"
+  },
+  "gui.dungeontrain.perks.stat.duration": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "4fc52a3c4c558b51"
+  },
+  "gui.dungeontrain.perks.stat.blast": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "7223497e37180a35"
+  },
+  "gui.dungeontrain.perks.stat.egg_chance": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "372dd1fb4e5e2212"
+  },
+  "gui.dungeontrain.perks.stat.pearl_swap": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "72f933d9e21fd44a"
+  },
+  "gui.dungeontrain.perks.stat.throw_range": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "53cbc777bb48bffd"
+  },
+  "gui.dungeontrain.perks.stat.heal_chance": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "42d5f0f496cf8f87"
+  },
+  "gui.dungeontrain.perks.stat.pet_health": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "14a907cd6e7f0732"
+  },
+  "gui.dungeontrain.perks.stat.gift_strength": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "9257f8f204c79469"
+  },
+  "gui.dungeontrain.perks.stat.gift_warmth": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "5fdcc4b15ca72e81"
+  },
+  "gui.dungeontrain.perks.stat.discount": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "cb72ec985b5f3d75"
+  },
+  "gui.dungeontrain.perks.stat.trades": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "8d13393cf84e061c"
+  },
+  "gui.dungeontrain.perks.stat.restocks": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "935c971592d3a164"
+  },
+  "gui.dungeontrain.perks.stat.distract_10": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "205393a8a09b1ee8"
+  },
+  "gui.dungeontrain.perks.stat.distract_50": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "7cfe75049b0603a0"
+  },
+  "gui.dungeontrain.perks.gifts": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "67a025d8b0ecfeff"
+  },
+  "gui.dungeontrain.perks.throws": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "fe0508c2c62dc66e"
+  },
+  "gui.dungeontrain.perks.throws.snowball": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "509b1035c55fa2eb"
+  },
+  "gui.dungeontrain.perks.throws.egg": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d003dadb78981e29"
+  },
+  "gui.dungeontrain.perks.throws.wind_charge": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "731ce7ed808913b2"
+  },
+  "gui.dungeontrain.perks.throws.slimeball": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "4b2bebbf33aeb7ae"
+  },
+  "gui.dungeontrain.perks.throws.fire_charge": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "359a8477958d7f31"
+  },
+  "gui.dungeontrain.perks.throws.magma_cream": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "926c5b4314047434"
+  },
+  "gui.dungeontrain.perks.pane.enchants": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "ecb31b284daabe27"
+  },
+  "gui.dungeontrain.perks.pane.foods": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "83aace8640151214"
+  },
+  "gui.dungeontrain.perks.pane.buffs": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "966dac794eade9c3"
+  },
+  "gui.dungeontrain.perks.pane.debuffs": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "42e8bcf134343352"
+  },
+  "gui.dungeontrain.perks.pane.max": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "8b5aba9630c60c8a"
+  },
+  "gui.dungeontrain.perks.pane.level": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "220197767ff5c7f2"
+  },
+  "gui.dungeontrain.perks.pane.levels": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "92f7f723fccad5e7"
+  },
+  "gui.dungeontrain.perks.pane.tame_cat": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "322618d51797c25a"
+  },
+  "gui.dungeontrain.perks.pane.offer.right_food": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "19481ddcffaee7d2"
+  },
+  "gui.dungeontrain.perks.pane.offer.similar_food": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "b3acc9405d8a80ae"
+  },
+  "gui.dungeontrain.perks.pane.offer.other_animal_food": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "edc225fd79c3945d"
+  },
+  "gui.dungeontrain.perks.pane.offer.player_food": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "082b1d870d510878"
+  },
+  "gui.dungeontrain.perks.pane.offer.any_item": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "71723b9111deb4b9"
+  },
+  "gui.dungeontrain.perks.pane.offer.nothing": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "ed830451da39edf2"
+  },
+  "gui.dungeontrain.perks.pane.at_points": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "87303d45a63875a6"
+  },
+  "gui.dungeontrain.perks.pane.undrawn": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "fc433777b0e920f3"
+  },
+  "gui.dungeontrain.perks.pane.undrawn_life": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0ceeef49d9b02a8c"
+  },
+  "gui.dungeontrain.perks.throws.clay_ball": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "c83bec1f02849a09"
+  },
+  "gui.dungeontrain.perks.throws.nether_brick": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "64c82aaed1b4155e"
+  },
+  "gui.dungeontrain.perks.throws.wither_skull": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "cfb7f602aa54a062"
+  },
+  "gui.dungeontrain.perks.throws.ender_pearl": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "8669dc285b0b73f6"
+  },
+  "gui.dungeontrain.perks.throws.tip.freeze": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "4ea0b9801388e6d6"
+  },
+  "gui.dungeontrain.perks.throws.tip.effect": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "cac682e0bd1fcce3"
+  },
+  "gui.dungeontrain.perks.throws.tip.blind": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "9c4791869a0425fb"
+  },
+  "gui.dungeontrain.perks.throws.tip.blind_mobs": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "ceb6282136575517"
+  },
+  "gui.dungeontrain.perks.throws.tip.chicken": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f7213e941cd71ee2"
+  },
+  "gui.dungeontrain.perks.throws.tip.chicken_odds": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "e8e7a0f2b9532998"
+  },
+  "gui.dungeontrain.perks.throws.tip.burn": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f8a2bfb7e95fbce8"
+  },
+  "gui.dungeontrain.perks.throws.tip.push": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "bb40c601624de79e"
+  },
+  "gui.dungeontrain.perks.throws.tip.blast": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "fbdda25fb8428d10"
+  },
+  "gui.dungeontrain.perks.throws.tip.wither": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "34d8645bf2b0c107"
+  },
+  "gui.dungeontrain.perks.throws.tip.swap": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "215ee3f3610fb523"
+  },
+  "gui.dungeontrain.perks.stat.health": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "55898449eb74fb2e"
+  },
+  "gui.dungeontrain.perks.stat.speed": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "c372fee9b4566b85"
+  },
+  "gui.dungeontrain.perks.stat.damage": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0c874f581a4534f1"
+  },
+  "gui.dungeontrain.perks.stat.stack": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "e551641242ce7246"
+  },
+  "gui.dungeontrain.perks.stat.kinds": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d921748039dda047"
+  },
+  "gui.dungeontrain.perks.stat.stack_size": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "dfb19dbedffe6952"
+  },
+  "gui.dungeontrain.perks.stat.stack_size_range": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "bd8713f3ba223116"
+  },
+  "gui.dungeontrain.perks.stat.tame_chance": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "8dc104006265cbae"
+  },
+  "gui.dungeontrain.perks.stat.drift_groups": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "bb8dfb12c869aace"
+  },
+  "gui.dungeontrain.perks.stat.warmth": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f9bab88715f81e59"
+  },
+  "gui.dungeontrain.perks.stat.shows_up_to": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "09cdb82463f9bfac"
+  },
+  "gui.dungeontrain.perks.stat.extra_slots": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0775e45fdfde119f"
+  },
+  "gui.dungeontrain.perks.stat.best_roll": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "9636b42b989004af"
+  },
+  "gui.dungeontrain.perks.stat.average": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "b38ae2c5b84529e8"
+  },
+  "gui.dungeontrain.perks.stat.works_on": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "c85fc5a08232d6c1"
+  },
+  "gui.dungeontrain.perks.stat.armour": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "642ebd131f30be5b"
+  },
+  "gui.dungeontrain.perks.stat.heals_every": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "bf97d464ef37f258"
+  },
+  "gui.dungeontrain.perks.stat.heals": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "86092fa69cd03656"
+  },
+  "gui.dungeontrain.perks.stat.cooldown": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0924a671165fef5a"
+  },
+  "gui.dungeontrain.perks.stat.mobs": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "39317d9cdbaec169"
+  },
+  "gui.dungeontrain.perks.stat.luck_always": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "32429741c33d95e4"
+  },
+  "gui.dungeontrain.perks.stat.luck_chance": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "a5498be6cebc8c57"
+  },
+  "gui.dungeontrain.perks.stat.looting_always": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "aa43c8c564a9b8af"
+  },
+  "gui.dungeontrain.perks.stat.looting_chance": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f9251266821f8835"
+  },
+  "gui.dungeontrain.perks.stat.mining": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "bf94ba9e2d861e6c"
+  },
+  "gui.dungeontrain.perks.stat.sprint_speed": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "c3bfc4a0919bf09e"
+  },
+  "gui.dungeontrain.perks.stat.jump_distance": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "cf7e8045c4ae285d"
+  },
+  "gui.dungeontrain.perks.stat.wind_push": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "7e3f1da6d82d885f"
+  },
+  "gui.dungeontrain.perks.stat.end_frost": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d208adbf8ca60ee1"
+  },
+  "gui.dungeontrain.perks.stat.repaid": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "524a883758e640c9"
+  },
+  "gui.dungeontrain.perks.stat.rerolls": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "83a34fb734f8648b"
+  },
+  "gui.dungeontrain.perks.stat.free_rerolls": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f411a1fb62758b4c"
+  },
+  "gui.dungeontrain.perks.stat.bottle_slots": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "778ed50659236189"
+  },
+  "gui.dungeontrain.perks.stat.brew_time": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "10f05a84c9af1cdb"
+  },
+  "gui.dungeontrain.perks.stat.refuel_every": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "a1535874d66a2c4b"
+  },
+  "gui.dungeontrain.perks.stat.level_always": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "506e1a910485bccf"
+  },
+  "gui.dungeontrain.perks.stat.level_chance": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "260846814b790f0c"
+  },
+  "gui.dungeontrain.perks.stat.next_at": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "87303d45a63875a6"
+  },
+  "container.dungeontrain.pocket_brewing": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "c93353d2db841245"
+  },
+  "gui.dungeontrain.warlock.ready_in": {
+    "author": "Fable 5.2 (Claude)",
+    "reviewer": "",
+    "source_hash": "96ca5f03333277c5"
+  },
+  "gui.dungeontrain.warlock.convert.done": {
+    "author": "Fable 5.2 (Claude)",
+    "reviewer": "",
+    "source_hash": "c21c58955e1fced5"
+  },
+  "gui.dungeontrain.warlock.convert.immune": {
+    "author": "Fable 5.2 (Claude)",
+    "reviewer": "",
+    "source_hash": "ff522ab1f0b5ee2c"
+  },
+  "gui.dungeontrain.warlock.minion.fallen": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "5bcc721955f4a7a9"
+  },
+  "gui.dungeontrain.pocket_brewing.button": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "ab205b3f629484f1"
+  },
+  "gui.dungeontrain.pocket_brewing.refuel": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f94a4f1baa1fbc9d"
+  },
+  "gui.dungeontrain.pocket_brewing.page": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0afb6c2f702590f4"
+  },
+  "gui.dungeontrain.perks.stat.works_on.none": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "140bedbf9c3f6d56"
+  },
+  "gui.dungeontrain.perks.stat.works_on.all": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "5ef5ef0364b6939c"
+  },
+  "gui.dungeontrain.perks.stat.works_on.groups": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "df47d8d70dc61466"
+  },
+  "gui.dungeontrain.perks.stat.cost": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "204a5eb2cd28bcfd"
+  },
+  "gui.dungeontrain.perks.stat.cost_chance": {
+    "author": "Fable 5.2 (Claude)",
+    "reviewer": "",
+    "source_hash": "afdb360ddcff6864"
+  },
+  "gui.dungeontrain.perks.stat.gift": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "1a596a091cc50943"
+  },
+  "gui.dungeontrain.perks.stat.or": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "19e78e3ebea36938"
+  },
+  "gui.dungeontrain.perks.stat.flees_below": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "21b91861b8cee8fb"
+  },
+  "gui.dungeontrain.perks.stat.drop_chance": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "a241a80ae6a9ee9c"
+  },
+  "gui.dungeontrain.perks.stat.range": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "5de74a81b192304c"
+  },
+  "gui.dungeontrain.perks.stat.every": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "9b8617fdfbba933d"
+  },
+  "gui.dungeontrain.perks.aura.buff.hint": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "2008aa715c16789b"
+  },
+  "gui.dungeontrain.perks.aura.buff.new": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0a291bdb2061f05e"
+  },
+  "gui.dungeontrain.perks.aura.buff.all_new": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "eb31d7ad8b62cfa4"
+  },
+  "gui.dungeontrain.perks.aura.buff.all": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "e4a921016125b505"
+  },
+  "gui.dungeontrain.perks.aura.buff.level": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "ff2ad09597d7f6f4"
+  },
+  "gui.dungeontrain.perks.aura.buff.unknown": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "428fde61e0db3922"
+  },
+  "gui.dungeontrain.perks.aura.debuff.hint": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "49afe17cb157beb7"
+  },
+  "gui.dungeontrain.perks.aura.debuff.new": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "fa991d0650b00133"
+  },
+  "gui.dungeontrain.perks.aura.debuff.all_new": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "75159f3d471ef18a"
+  },
+  "gui.dungeontrain.perks.aura.debuff.all": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "e4a921016125b505"
+  },
+  "gui.dungeontrain.perks.aura.debuff.level": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "ff2ad09597d7f6f4"
+  },
+  "gui.dungeontrain.perks.aura.debuff.unknown": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "3a65a2128f9ea204"
+  },
+  "gui.dungeontrain.perks.enchant_group.1": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0e97ad021672d434"
+  },
+  "gui.dungeontrain.perks.enchant_group.2": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "87b180c8f2042d97"
+  },
+  "gui.dungeontrain.perks.enchant_group.3": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "382e766581df7c49"
+  },
+  "gui.dungeontrain.perks.enchant_group.4": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "49ba63e89af69e4d"
+  },
+  "gui.dungeontrain.perks.enchant_group.5": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "3f0b51a2492f73ec"
+  },
+  "gui.dungeontrain.perks.enchant_group.6": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "bb0db9f7893c418a"
+  },
+  "gui.dungeontrain.perks.enchant_group.7": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f220b6ee4b423145"
+  },
+  "gui.dungeontrain.perks.enchant_group.8": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "1d8251f6c395c42b"
+  },
+  "gui.dungeontrain.perks.enchant_group.9": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d20c5a45f3025088"
+  },
+  "gui.dungeontrain.perks.enchant_group.10": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "48fe032480f8bc36"
+  },
+  "gui.dungeontrain.perks.enchant_group.11": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "c141faa80e43a119"
+  },
+  "gui.dungeontrain.perks.stat.unit.plain": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f684c73cba75b2ba"
+  },
+  "gui.dungeontrain.perks.stat.unit.percent": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "eaf8695fa78c84b5"
+  },
+  "gui.dungeontrain.perks.stat.unit.minutes": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "a17a4ec4d615181f"
+  },
+  "gui.dungeontrain.perks.stat.unit.multiplier": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "06e89d7ce36e2c48"
+  },
+  "gui.dungeontrain.perks.stat.unit.blocks": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "7a361e6ebd0062fa"
+  },
+  "gui.dungeontrain.perks.zoom.out": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0d71cd6c5128531b"
+  },
+  "gui.dungeontrain.perks.zoom.in": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "7d9eb7acb13e2462"
+  },
+  "gui.dungeontrain.perks.zoom.closest": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "63eaa6b03cfe075b"
+  },
+  "gui.dungeontrain.perks.bar.full": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "7279d95a12417bfc"
+  },
+  "gui.dungeontrain.perks.bar.hint": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "9e73315360ac4082"
+  },
+  "gui.dungeontrain.perks.bar.no_active": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "b7f7c5c22425a977"
+  },
+  "gui.dungeontrain.perks.bar.some_active": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "4cc43af7d0d46604"
+  },
+  "gui.dungeontrain.perks.bar.not_ready": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "c9a4e154680be162"
+  },
+  "gui.dungeontrain.perks.counter.unlock.click": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "aa2572658db1e7d0"
+  },
+  "gui.dungeontrain.perks.death.kicker": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "716b6a2d0a4c5181"
+  },
+  "gui.dungeontrain.perks.death.question": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "93447c71fe43a630"
+  },
+  "gui.dungeontrain.perks.death.narration": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0532545791435741"
+  },
+  "gui.dungeontrain.perks.death.tile.ranks": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "16163b7f80d26624"
+  },
+  "gui.dungeontrain.perks.death.tile.perks": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d24e47371ec2aeb9"
+  },
+  "gui.dungeontrain.perks.death.tile.top": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "9c308d418bfd42a7"
+  },
+  "gui.dungeontrain.perks.death.unlock_hint": {
+    "author": "Opus 5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d510a34cfb9d143d"
+  },
+  "gui.dungeontrain.perks.death.skip": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "28d03596d24eeb4e"
+  },
+  "gui.dungeontrain.perks.death.next": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "1ff57a29d7c9d11b"
+  },
+  "gui.dungeontrain.perks.story.earned": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "115c3b0759ac18d2"
+  },
+  "gui.dungeontrain.perks.story.earned_points": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "460cba9200d0a727"
+  },
+  "gui.dungeontrain.perks.story.advancements.other": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "59ab534d5fc7014e"
+  },
+  "gui.dungeontrain.perks.story.points.other": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "a12df9d9d399d0dd"
+  },
+  "gui.dungeontrain.perks.story.next_life": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "4f9076530c302d93"
+  },
+  "gui.dungeontrain.perks.story.unlock": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "e8c55f6eb4464519"
+  },
+  "gui.dungeontrain.perks.story.select": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "a9f457e00826290b"
+  }
+}
