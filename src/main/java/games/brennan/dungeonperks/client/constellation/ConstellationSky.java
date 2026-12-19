@@ -652,7 +652,10 @@ public final class ConstellationSky {
         markedBlocks = false;
     }
 
-    /** This frame's crumble for a middle of {@code core}; its grid is worked out again only when {@linkplain ConstellationCrumbleGrid#due due}. */
+    /**
+     * This frame's crumble for a middle of {@code core}. Its grid is worked out again only when
+     * {@linkplain ConstellationCrumbleGrid#due due}.
+     */
     private static ConstellationCrumbleCells crumbleCells(float core, float[] sq, float gw, float gh) {
         boolean crack = crackPlaying();
         ConstellationCrumbleCells c = crack ? crackCrumble : plainCrumble;

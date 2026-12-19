@@ -16,10 +16,10 @@ import org.joml.Matrix4f;
 import java.util.List;
 
 /**
- * The patch's meshes that rarely change, kept on the GPU ({@link ConstellationPatchMesh}): the picture
- * over each star and label where clouds give way, the soft halo round each, the night's squares (kept
- * until the grid changes), and the tear (its line and sparks), built once a frame and drawn by every pass. Each frame's draw is then a single call at the
- * pass's own strength, instead of every vertex worked out again.
+ * The patch's meshes that rarely change, kept on the GPU ({@link ConstellationPatchMesh}): the night's
+ * squares (kept until the grid changes), the picture over each star and label where clouds give way, the
+ * soft halo round each, and the tear (its line and sparks, built once a frame). Every pass draws them in a
+ * single call at its own strength, instead of working out every vertex again.
  *
  * <p>Render thread only.</p>
  */
