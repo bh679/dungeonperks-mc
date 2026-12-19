@@ -17,7 +17,7 @@ import net.minecraft.util.RandomSource;
  */
 public final class KnightPerks {
 
-    /** Tier 2: 4% per rank chance a melee hit crits; past 100%, the overflow is the chance of a harder crit. */
+    /** Tier 2: 4% per rank chance a melee or ranged weapon hit crits; past 100%, the overflow is the chance of a harder crit. */
     public static final String CRITS = "crits";
     /** Tier 3: kills grant Strength; 3 s, each rank adding half the time the last did, one level stronger (time back to 3 s) every 10 ranks. */
     public static final String KILL_BUFF = "kill-buff";
