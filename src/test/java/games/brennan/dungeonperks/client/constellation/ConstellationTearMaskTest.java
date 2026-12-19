@@ -36,6 +36,12 @@ class ConstellationTearMaskTest {
     }
 
     @Test
+    void solidLineMatchesTheSkysOwnBand() {
+        assertEquals(2f * ConstellationCrack.SPREAD, ConstellationTearMask.SOLID * ConstellationCrack.LINE, 1e-6f);
+        assertTrue(ConstellationTearMask.SOLID <= ConstellationTearMask.BAND, "inside the band the shader searches");
+    }
+
+    @Test
     void shaderKeepsTheSameNumbers() throws Exception {
         String fsh;
         try (var in = getClass().getResourceAsStream("/assets/dungeontrain/shaders/core/block_tear.fsh")) {
