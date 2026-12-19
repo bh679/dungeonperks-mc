@@ -60,6 +60,11 @@ public final class EffectCardTooltip {
         return activeEffects > UNSQUEEZED_MAX ? SQUEEZED_SPAN / (activeEffects - 1) : STEP;
     }
 
+    /** How much of a card's height shows: up to where the next card starts, or all of it for the last card. */
+    public static int visibleHeight(int step, boolean last) {
+        return last ? CARD_HEIGHT : Math.min(step, CARD_HEIGHT);
+    }
+
     /**
      * The card under a point relative to the list's top left, or -1 for none. Where squeezed cards
      * overlap it is the one drawn on top, which is the later one.

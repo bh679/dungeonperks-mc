@@ -48,6 +48,14 @@ class EffectCardTooltipTest {
     }
 
     @Test
+    void onlyTheUncoveredPartOfACardShows() {
+        assertEquals(26, EffectCardTooltip.visibleHeight(EffectCardTooltip.step(6), false));
+        assertEquals(32, EffectCardTooltip.visibleHeight(EffectCardTooltip.step(6), true));
+        // unsqueezed cards don't overlap: all of each one shows
+        assertEquals(32, EffectCardTooltip.visibleHeight(EffectCardTooltip.step(5), false));
+    }
+
+    @Test
     void nothingOutsideTheList() {
         assertEquals(-1, row(0, 0, 0));
         assertEquals(-1, row(1, 1, -1));
