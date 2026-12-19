@@ -91,7 +91,7 @@ public final class HostLoader {
     public static boolean checkHosts(List<String> hostTypes) {
         if (!hostGameLoaded()) return false;
         Map<String, Set<String>> found = new LinkedHashMap<>();
-        for (String name : hostTypes) found.put(name, gapsOf(name));
+        for (String name : hostTypes) found.put(name, gapsOf(hostType(name)));
         HostFit fit = HostFit.of(found);
         if (fit == HostFit.FITS) return true;
         String message = describe(found, perksVersion(), hostGameVersion());
@@ -103,13 +103,16 @@ public final class HostLoader {
         return true;
     }
 
-    private static Set<String> gapsOf(String typeName) {
-        Class<?> type = hostType(typeName);
+    /**
+     * The names of the methods the installed host for {@code type} lacks: empty when it fits this build,
+     * {@code "*"} when there is no host. Dungeon Train's own tests ask too.
+     */
+    public static Set<String> gapsOf(Class<?> type) {
         try {
             Optional<?> host = find(type);
             return host.isPresent() ? HostFit.missingMethods(type, host.get().getClass()) : Set.of(HostFit.WHOLE_HOST);
         } catch (LinkageError e) {
-            LOGGER.error("[DungeonPerks] {} could not be read", simpleName(typeName), e);
+            LOGGER.error("[DungeonPerks] {} could not be read", type.getSimpleName(), e);
             return Set.of(HostFit.WHOLE_HOST);
         }
     }

@@ -94,7 +94,7 @@ public final class PerksGate {
         if (!overworld.dimension().equals(Level.OVERWORLD)) return;
         // Never lowers it: WorldLifecycleEvents may have marked this new world first.
         if (PerksHost.get().isPerksTestWorld(overworld)) testWorld = true;
-        if (testWorld) LOGGER.info("[DungeonTrain] Perks test world: Test mode (perks on, off the record).");
+        if (testWorld) LOGGER.info("[DungeonTrain] Perks test world: Test mode (perks {}, off the record).", isOn() ? "on" : "off");
     }
 
     /** Unit tests only: set the server-side test world flag without a level. */
