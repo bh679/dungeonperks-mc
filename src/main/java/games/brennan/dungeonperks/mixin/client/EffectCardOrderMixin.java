@@ -10,10 +10,12 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -67,10 +69,11 @@ public abstract class EffectCardOrderMixin extends AbstractContainerScreen<Abstr
         int top = this.topPos;
         graphics.pose().pushPose();
         try {
-            for (MobEffectInstance effect : effects) {
-                List<MobEffectInstance> one = List.of(effect);
+            Iterator<MobEffectInstance> cards = effects.iterator();
+            while (cards.hasNext()) {
+                List<MobEffectInstance> one = List.of(cards.next());
                 renderBackgrounds(graphics, x, step, one, wide);
-                renderIcons(graphics, x, step, one, wide);
+                dungeontrain$drawIconClipped(graphics, x, step, one, wide, !cards.hasNext());
                 if (wide) renderLabels(graphics, x, step, one);
                 this.topPos += step;
                 // Text sits slightly in front of its card (shadow offset), so the next card must sit
@@ -80,6 +83,23 @@ public abstract class EffectCardOrderMixin extends AbstractContainerScreen<Abstr
         } finally {
             graphics.pose().popPose();
             this.topPos = top;
+        }
+    }
+
+    /**
+     * Draws one card's icon, cut off where the next card starts. An item icon (the Perks apple) is drawn
+     * 150 in front of the screen, far past {@link #CARD_DEPTH}, so the next card can't cover it.
+     */
+    @Unique
+    private void dungeontrain$drawIconClipped(GuiGraphics graphics, int x, int step, List<MobEffectInstance> card,
+                                              boolean wide, boolean last) {
+        int width = wide ? EffectCardTooltip.WIDE_WIDTH : EffectCardTooltip.COMPACT_WIDTH;
+        int height = EffectCardTooltip.visibleHeight(step, last);
+        graphics.enableScissor(x, this.topPos, x + width, this.topPos + height);
+        try {
+            renderIcons(graphics, x, step, card, wide);
+        } finally {
+            graphics.disableScissor();
         }
     }
 
