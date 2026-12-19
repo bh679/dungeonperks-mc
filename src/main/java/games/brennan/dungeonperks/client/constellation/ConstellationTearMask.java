@@ -147,6 +147,26 @@ public final class ConstellationTearMask {
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
     }
 
+    /**
+     * The cut from pixels already marked with stencil {@code bit} on the frame, before the cover clears
+     * them, in place of the cubes; then {@link #endMask}. Back on the frame when it returns.
+     */
+    static void cutMarked(int bit) {
+        resumeMask();
+        GL11.glEnable(GL11.GL_STENCIL_TEST);
+        RenderSystem.stencilMask(0x00);
+        RenderSystem.stencilFunc(GL11.GL_EQUAL, bit, bit);
+        RenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
+        RenderSystem.depthFunc(GL11.GL_ALWAYS);
+        cutColour();
+        fullScreen(GameRenderer::getPositionShader);
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        GL11.glDisable(GL11.GL_STENCIL_TEST);
+        RenderSystem.stencilMask(0xFF);
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+    }
+
     /** The colour the hidden blocks' cubes are drawn in, as shader colour: red. */
     static void cutColour() {
         RenderSystem.disableBlend();

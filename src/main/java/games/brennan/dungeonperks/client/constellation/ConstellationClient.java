@@ -171,9 +171,10 @@ public final class ConstellationClient {
         Waiting now = new Waiting(new Matrix4f(event.getModelViewMatrix()), new Matrix4f(event.getProjectionMatrix()),
             event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
         if (ConstellationDrawStage.pick(SkyHost.get().shadersActive()) == ConstellationDrawStage.LEVEL_DONE) {
+            ConstellationSky.markBlocksInPack(now.view(), now.projection(), now.cam(), now.partialTick());
             waiting = now;
         } else {
-            drawPatch(now);
+            drawPatch(now, false);
         }
     }
 
@@ -187,12 +188,12 @@ public final class ConstellationClient {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || waiting == null) return;
         Waiting kept = waiting;
         waiting = null;
-        drawPatch(kept);
+        drawPatch(kept, true);
     }
 
-    private static void drawPatch(Waiting at) {
+    private static void drawPatch(Waiting at, boolean afterPack) {
         ConstellationSky.drawPatch(at.view(), at.projection(), alpha, ConstellationEdge.current(), at.cam(),
-            at.partialTick());
+            at.partialTick(), afterPack);
     }
 
     @SubscribeEvent
