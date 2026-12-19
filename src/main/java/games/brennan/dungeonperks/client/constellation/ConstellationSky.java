@@ -1,5 +1,6 @@
 package games.brennan.dungeonperks.client.constellation;
 
+import games.brennan.dungeonperks.client.perks.host.PerksClientHost;
 import games.brennan.dungeonperks.client.perks.host.SkyHost;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -663,7 +664,8 @@ public final class ConstellationSky {
         ConstellationCrack.Opening op = crack ? ConstellationClient.OPENING : null;
         ConstellationCrumbleGrid grid = c == null ? null : c.grid();
         long now = net.minecraft.Util.getMillis();
-        if (ConstellationCrumbleGrid.due(grid, now, core, op, sq, gw, gh)) {
+        long keep = PerksClientHost.get().fasterSky() ? ConstellationCrumbleGrid.KEEP_MS : 0;
+        if (ConstellationCrumbleGrid.due(grid, now, keep, core, op, sq, gw, gh)) {
             grid = ConstellationCrumbleGrid.workOut(grid, now, core, op, sq, gw, gh,
                 labelCells(ConstellationCrumble.CELL), ConstellationCrumble.clock());
         }

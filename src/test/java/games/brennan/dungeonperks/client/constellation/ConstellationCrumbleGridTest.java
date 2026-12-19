@@ -25,6 +25,12 @@ class ConstellationCrumbleGridTest {
         return ConstellationCrumbleGrid.workOut(last, at, core, op, SQ, GW, GH, List.of(), seconds);
     }
 
+    /** {@link ConstellationCrumbleGrid#due} with the faster sky on. */
+    private static boolean due(ConstellationCrumbleGrid g, long now, float core, ConstellationCrack.Opening op,
+                               float[] sq, float gw, float gh) {
+        return ConstellationCrumbleGrid.due(g, now, ConstellationCrumbleGrid.KEEP_MS, core, op, sq, gw, gh);
+    }
+
     private static ConstellationCrack.Opening open(float seconds) {
         ConstellationCrack.Opening op = new ConstellationCrack.Opening();
         op.advance(seconds, true);
@@ -35,42 +41,51 @@ class ConstellationCrumbleGridTest {
     void keptWhileNothingChanges() {
         ConstellationCrack.Opening op = open(60f);
         ConstellationCrumbleGrid g = grid(null, 1000, 1f, 1500, op);
-        assertFalse(ConstellationCrumbleGrid.due(g, 1000, 1f, op, SQ, GW, GH));
-        assertFalse(ConstellationCrumbleGrid.due(g, 1000 + ConstellationCrumbleGrid.KEEP_MS - 1, 1f, op, SQ, GW, GH));
-        assertFalse(ConstellationCrumbleGrid.due(g, 1001, 1f + CELL / 5f, op, SQ, GW, GH), "a hair's move can wait");
+        assertFalse(due(g, 1000, 1f, op, SQ, GW, GH));
+        assertFalse(due(g, 1000 + ConstellationCrumbleGrid.KEEP_MS - 1, 1f, op, SQ, GW, GH));
+        assertFalse(due(g, 1001, 1f + CELL / 5f, op, SQ, GW, GH), "a hair's move can wait");
+    }
+
+    /** With the faster sky off every frame gets its own shape, even two frames in one millisecond. */
+    @Test
+    void neverKeptWithTheFasterSkyOff() {
+        ConstellationCrack.Opening op = open(60f);
+        ConstellationCrumbleGrid g = grid(null, 1000, 1f, 1500, op);
+        assertTrue(ConstellationCrumbleGrid.due(g, 1000, 0, 1f, op, SQ, GW, GH));
+        assertTrue(ConstellationCrumbleGrid.due(g, 1016, 0, 1f, op, SQ, GW, GH));
     }
 
     @Test
     void workedOutAgainWhenAnythingThatShapesItChanges() {
         ConstellationCrack.Opening op = open(60f);
         ConstellationCrumbleGrid g = grid(null, 1000, 1f, 1500, op);
-        assertTrue(ConstellationCrumbleGrid.due(null, 1000, 1f, op, SQ, GW, GH), "nothing yet");
-        assertTrue(ConstellationCrumbleGrid.due(g, 1000 + ConstellationCrumbleGrid.KEEP_MS, 1f, op, SQ, GW, GH), "time is up");
-        assertTrue(ConstellationCrumbleGrid.due(g, 1001, 1f + CELL / 3f, op, SQ, GW, GH), "the middle grew");
-        assertTrue(ConstellationCrumbleGrid.due(g, 1001, 1f, op, new float[] {321f, 180f, 150f}, GW, GH), "picture moved");
-        assertTrue(ConstellationCrumbleGrid.due(g, 1001, 1f, op, SQ, GW + 1f, GH), "picture resized");
-        assertTrue(ConstellationCrumbleGrid.due(g, 1001, 1f, null, SQ, GW, GH), "the crack ended");
+        assertTrue(due(null, 1000, 1f, op, SQ, GW, GH), "nothing yet");
+        assertTrue(due(g, 1000 + ConstellationCrumbleGrid.KEEP_MS, 1f, op, SQ, GW, GH), "time is up");
+        assertTrue(due(g, 1001, 1f + CELL / 3f, op, SQ, GW, GH), "the middle grew");
+        assertTrue(due(g, 1001, 1f, op, new float[] {321f, 180f, 150f}, GW, GH), "picture moved");
+        assertTrue(due(g, 1001, 1f, op, SQ, GW + 1f, GH), "picture resized");
+        assertTrue(due(g, 1001, 1f, null, SQ, GW, GH), "the crack ended");
         ConstellationCrack.Opening next = open(60f);
         next.reset();
         next.advance(60f, true);
-        assertTrue(ConstellationCrumbleGrid.due(g, 1001, 1f, next, SQ, GW, GH), "another crack");
+        assertTrue(due(g, 1001, 1f, next, SQ, GW, GH), "another crack");
     }
 
     @Test
     void workedOutEveryFrameWhileItMoves() {
         ConstellationCrack.Opening opening = open(0.5f);
         ConstellationCrumbleGrid g = grid(null, 1000, 1f, 1500, opening);
-        assertTrue(ConstellationCrumbleGrid.due(g, 1001, 1f, opening, SQ, GW, GH), "opening");
+        assertTrue(due(g, 1001, 1f, opening, SQ, GW, GH), "opening");
         ConstellationCrack.Opening op = open(60f);
         g = grid(null, 1000, 1f, 1500, op);
         op.size(0.8f);
-        assertTrue(ConstellationCrumbleGrid.due(g, 1001, 1f, op, SQ, GW, GH), "shrinking");
+        assertTrue(due(g, 1001, 1f, op, SQ, GW, GH), "shrinking");
         // worked out while still moving: the frame it stops on needs its own
         g = grid(g, 1001, 1f, 1500, op);
         op.size(1f);
-        assertTrue(ConstellationCrumbleGrid.due(g, 1002, 1f, op, SQ, GW, GH), "just stopped");
+        assertTrue(due(g, 1002, 1f, op, SQ, GW, GH), "just stopped");
         g = grid(g, 1002, 1f, 1500, op);
-        assertFalse(ConstellationCrumbleGrid.due(g, 1003, 1f, op, SQ, GW, GH), "still");
+        assertFalse(due(g, 1003, 1f, op, SQ, GW, GH), "still");
     }
 
     /** The meshes are kept by identity, so an unchanged grid must hand back the very same lists. */

@@ -1,5 +1,6 @@
 package games.brennan.dungeonperks.client.constellation;
 
+import games.brennan.dungeonperks.client.perks.host.PerksClientHost;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 
 import java.util.Arrays;
@@ -7,9 +8,10 @@ import java.util.List;
 
 /**
  * The crumbling rim's grid ({@link ConstellationCrumble}), kept between frames: which cells are night,
- * which of those lie on the picture, and the crack's tear. The shape creeps, so most frames would come
- * out the same; it is worked out again only when {@link #due}. Cells that come out the same keep the same
- * arrays, so the meshes made from them ({@link ConstellationSkyMeshes}) are kept too.
+ * which of those lie on the picture, and the crack's tear. It is worked out every frame, or only when
+ * {@link #due} under {@link PerksClientHost#fasterSky}. The shape creeps, so most times the cells come out
+ * the same: they then keep the same arrays, so the meshes made from them ({@link ConstellationSkyMeshes})
+ * are kept too.
  *
  * <p>Cells are packed as {@code i, j} pairs. Render thread only.</p>
  *
@@ -25,7 +27,7 @@ import java.util.List;
 record ConstellationCrumbleGrid(long at, float core, boolean crack, int seed, boolean moving, float[] square,
                                 int[] onPic, int[] offPic, ConstellationTearSpots tear) {
 
-    /** How long a still grid is kept, in milliseconds: the rim creeps in 20 steps a second. */
+    /** How long the faster sky keeps a still grid, in milliseconds: its rim creeps in 20 steps a second. */
     static final long KEEP_MS = 50;
     /** How far the middle may move before a kept grid is dropped early, in radii. */
     private static final float CORE_SLACK = ConstellationCrumble.CELL / 4f;
@@ -35,10 +37,10 @@ record ConstellationCrumbleGrid(long at, float core, boolean crack, int seed, bo
         void square(float x0, float y0, float x1, float y1);
     }
 
-    /** Must {@code g} be worked out again to draw at {@code now}, with a middle of {@code core}? */
-    static boolean due(ConstellationCrumbleGrid g, long now, float core, ConstellationCrack.Opening op,
-                       float[] sq, float gw, float gh) {
-        return g == null || g.moving || moving(op) || now - g.at >= KEEP_MS || Math.abs(core - g.core) > CORE_SLACK
+    /** Must {@code g}, kept {@code keepMs} at most (0: never), be worked out again to draw at {@code now}? */
+    static boolean due(ConstellationCrumbleGrid g, long now, long keepMs, float core,
+                       ConstellationCrack.Opening op, float[] sq, float gw, float gh) {
+        return g == null || g.moving || moving(op) || now - g.at >= keepMs || Math.abs(core - g.core) > CORE_SLACK
             || g.crack != (op != null) || g.seed != seed(op) || !Arrays.equals(g.square, square(sq, gw, gh));
     }
 
