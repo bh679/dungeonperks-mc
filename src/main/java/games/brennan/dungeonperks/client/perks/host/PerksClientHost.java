@@ -31,6 +31,11 @@ public interface PerksClientHost {
     /** The layout the Engine Star draws in, by id. */
     String starLayout();
 
+    /** Draw the perk sky's edge as one still white line, which is faster, instead of moving sparks? */
+    default boolean solidSkyEdge() {
+        return false;
+    }
+
     /** The Controls category the perks key sits in. */
     String keyCategory();
 

@@ -62,6 +62,36 @@ class ConstellationTearSpotsTest {
     }
 
     @Test
+    void solidBandIsAsWideAsTheSparksAndNeverOverlaps() {
+        float cell = ConstellationCrumble.CELL, step = cell / ConstellationCrack.SUB;
+        // night left of x = 0: the band runs straight down the middle
+        int n = 6;
+        boolean[][] night = new boolean[2 * n][2 * n];
+        for (int i = 0; i < n; i++) java.util.Arrays.fill(night[i], true);
+        List<float[]> squares = new ArrayList<>();
+        ConstellationTearSpots.of(night, n, cell, 3).fill((x0, y0, x1, y1) -> squares.add(new float[] {x0, y0, x1, y1}));
+        float lo = Float.MAX_VALUE, hi = -Float.MAX_VALUE;
+        for (float[] s : squares) {
+            if (Math.abs(s[1]) > cell) continue; // clear of the grid's top and bottom edges
+            if (s[0] < -cell) continue;          // and of its left one
+            lo = Math.min(lo, s[0]);
+            hi = Math.max(hi, s[2]);
+        }
+        assertEquals(2f * ConstellationCrack.SPREAD, hi - lo, 1e-4f, "as wide as the spark band");
+        assertEquals(-step, lo, 1e-5f, "one square over the night, the rest over the sky");
+
+        for (int g = 0; g < 3; g++) {
+            java.util.Set<Long> seen = new java.util.HashSet<>();
+            ConstellationTearSpots.of(blob(10, 6, g), 10, cell, g).fill((x0, y0, x1, y1) -> {
+                long at = ((long) Math.round(x0 / step) << 32) ^ (Math.round(y0 / step) & 0xffffffffL);
+                assertEquals(true, seen.add(at), "one square per spot");
+                assertEquals(step, x1 - x0, 1e-5f);
+            });
+            assertEquals(true, seen.size() > 100);
+        }
+    }
+
+    @Test
     void patchMatrixPutsThePlaneOnThePatch() {
         ConstellationGeometry.aimAt(37f, 20f);
         Matrix4f m = ConstellationGeometry.patchMatrix(new Matrix4f());
