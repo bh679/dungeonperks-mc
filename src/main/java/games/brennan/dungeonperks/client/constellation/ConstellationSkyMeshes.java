@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import games.brennan.dungeonperks.client.perks.draw.SkyDomeDraw;
+import games.brennan.dungeonperks.client.perks.host.PerksClientHost;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
@@ -35,6 +36,9 @@ final class ConstellationSkyMeshes {
     private static final ConstellationPatchMesh DISCS = new ConstellationPatchMesh(VertexBuffer.Usage.STATIC);
     private static final ConstellationPatchMesh HALOS = new ConstellationPatchMesh(VertexBuffer.Usage.STATIC);
     private static final ConstellationPatchMesh TEAR = new ConstellationPatchMesh(VertexBuffer.Usage.DYNAMIC);
+    /** The solid tear ({@link PerksClientHost#solidSkyEdge}): kept until the night grid changes. */
+    private static final ConstellationPatchMesh SOLID_TEAR = new ConstellationPatchMesh(VertexBuffer.Usage.DYNAMIC);
+    private static final float[] SOLID_KEY = new float[1];
     private static float[] key = new float[64];
 
     private ConstellationSkyMeshes() {}
@@ -106,6 +110,10 @@ final class ConstellationSkyMeshes {
     /** The tear at {@code alpha}: its thin white line round the night, and the sparks just outside. */
     static void drawTear(Matrix4f view, float alpha, ConstellationCrumbleCells c) {
         if (alpha <= 0f || c.tear() == null) return;
+        if (PerksClientHost.get().solidSkyEdge()) {
+            drawSolidTear(view, alpha, c.tear());
+            return;
+        }
         if (!TEAR.builtFor(c)) {
             BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             float[] line = c.tear().line();
@@ -121,11 +129,23 @@ final class ConstellationSkyMeshes {
         TEAR.draw(view, GameRenderer.getPositionColorShader(), alpha);
     }
 
+    /** The tear as one still white band, as wide as the sparks' own ({@link ConstellationTearSpots#fill}). */
+    private static void drawSolidTear(Matrix4f view, float alpha, ConstellationTearSpots tear) {
+        SOLID_KEY[0] = tear.builds();
+        if (!SOLID_TEAR.matches(SOLID_KEY, 1)) {
+            BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            tear.fill((x0, y0, x1, y1) -> quad(bb, x0, y0, x1, y1, WHITE));
+            SOLID_TEAR.upload(bb, SOLID_KEY, 1);
+        }
+        SOLID_TEAR.draw(view, GameRenderer.getPositionColorShader(), alpha);
+    }
+
     /** Free the GPU buffers: the patch has let its picture go. */
     static void close() {
         DISCS.close();
         HALOS.close();
         TEAR.close();
+        SOLID_TEAR.close();
     }
 
     private static void drawPicture(ConstellationPatchMesh mesh, Matrix4f view, float alpha, ResourceLocation picture) {
