@@ -1,5 +1,6 @@
 package games.brennan.dungeonperks.perks;
 
+import games.brennan.dungeonperks.perks.host.HostMismatch;
 import games.brennan.dungeonperks.perks.host.PerksHost;
 import com.mojang.logging.LogUtils;
 import net.minecraft.server.level.ServerLevel;
@@ -20,6 +21,9 @@ import org.slf4j.Logger;
  * line, the perks menu and its buttons, the perks death screen, cosmic apples and tribute rooms.
  *
  * <p>Launch day flips {@link PerksHost#launched} to {@code true} and perks are on in every world.</p>
+ *
+ * <p>Off everywhere while the host game's build doesn't fit this one ({@link HostMismatch}). A test world is
+ * still known as one then, so it stays off the record.</p>
  *
  * <p>The server side mirrors the world flag into a static at overworld load (as
  * {@code KeepInventoryIntegrity} does), so the hot paths never touch SavedData. The client side
@@ -47,7 +51,7 @@ public final class PerksGate {
 
     /** Server side: are perks on in the loaded world? */
     public static boolean isOn() {
-        return PerksHost.get().launched() || testWorld;
+        return !HostMismatch.present() && (PerksHost.get().launched() || testWorld);
     }
 
     /** Server side: is the loaded world a perks test world (Test mode: perks on, off the record, its own profile)? */
@@ -64,7 +68,7 @@ public final class PerksGate {
 
     /** Client side: did the server say perks are on in this world? */
     public static boolean isOnClient() {
-        return PerksHost.get().launched() || clientOn;
+        return !HostMismatch.present() && (PerksHost.get().launched() || clientOn);
     }
 
     /** Client side: the server's answer, from a {@code PerkStatePacket}. */
@@ -90,7 +94,7 @@ public final class PerksGate {
         if (!overworld.dimension().equals(Level.OVERWORLD)) return;
         // Never lowers it: WorldLifecycleEvents may have marked this new world first.
         if (PerksHost.get().isPerksTestWorld(overworld)) testWorld = true;
-        if (testWorld) LOGGER.info("[DungeonTrain] Perks test world: Test mode (perks on, off the record).");
+        if (testWorld) LOGGER.info("[DungeonTrain] Perks test world: Test mode (perks {}, off the record).", isOn() ? "on" : "off");
     }
 
     /** Unit tests only: set the server-side test world flag without a level. */

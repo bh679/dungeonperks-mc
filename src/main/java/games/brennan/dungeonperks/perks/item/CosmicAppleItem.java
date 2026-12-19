@@ -1,12 +1,16 @@
 package games.brennan.dungeonperks.perks.item;
 
+import games.brennan.dungeonperks.perks.host.HostMismatch;
 import games.brennan.dungeonperks.perks.host.PerksHost;
 import games.brennan.dungeonperks.perks.PerkBalances;
 import games.brennan.dungeonperks.perks.PerkPoints;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,6 +30,7 @@ public class CosmicAppleItem extends Item {
         .nutrition(1).saturationModifier(0.1f).alwaysEdible().fast().build();
 
     static final String KEY_GAINED = "chat.dungeontrain.perks.active_gained";
+    static final String KEY_KEPT = "chat.dungeontrain.perks_off.apple";
 
     private final int points;
 
@@ -41,6 +46,14 @@ public class CosmicAppleItem extends Item {
     /** Any of the three tiers: a perk point, not a meal, so it never breaks the melon diet. */
     public static boolean isCosmicApple(ItemStack stack) {
         return stack.getItem() instanceof CosmicAppleItem;
+    }
+
+    /** Not while a mismatch has perks off: the points could not be spent, so the apple is kept. */
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (!HostMismatch.present()) return super.use(level, player, hand);
+        if (!level.isClientSide) player.displayClientMessage(Component.translatable(KEY_KEPT), true);
+        return InteractionResultHolder.fail(player.getItemInHand(hand));
     }
 
     @Override

@@ -109,7 +109,7 @@ final class ThrowablesPane implements PerkPane {
     }
 
     /** An effect and its level, as the game writes it: "Slowness II". */
-    private static Component effect(Holder<MobEffect> effect, int level) {
+    static Component effect(Holder<MobEffect> effect, int level) {
         return Component.translatable("potion.withAmplifier", Component.translatable(effect.value().getDescriptionId()),
             Component.translatable("enchantment.level." + level));
     }

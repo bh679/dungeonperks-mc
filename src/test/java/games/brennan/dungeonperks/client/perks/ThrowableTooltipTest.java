@@ -4,7 +4,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import games.brennan.dungeonperks.perks.effects.warlock.PerkThrow;
 import games.brennan.dungeonperks.perks.effects.warlock.WarlockPerks.ThrowKind;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
@@ -19,7 +21,7 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** What a thrown-before item's hover text says. */
+/** What a throwable item's hover text says, before and after its first throw. */
 final class ThrowableTooltipTest {
 
     @BeforeAll
@@ -45,7 +47,8 @@ final class ThrowableTooltipTest {
         assertEquals("3.5", shown(PerkThrow.SLIMEBALL, 3));
         assertEquals("3.5", shown(PerkThrow.MAGMA_CREAM, 3));
         assertEquals("1.5", shown(PerkThrow.FIRE_CHARGE, 3));
-        assertEquals("24", shown(PerkThrow.EGG, 3));
+        assertEquals("3.5", shown(PerkThrow.EGG, 3));
+        assertEquals("24", contents(ThrowableTooltip.effects(PerkThrow.EGG, 3).get(0)).getArgs()[1]);
     }
 
     @Test
@@ -61,14 +64,33 @@ final class ThrowableTooltipTest {
     void pearl() {
         assertEquals("2 ♥", shown(PerkThrow.ENDER_PEARL, 1));
         assertEquals("20 ♥", shown(PerkThrow.ENDER_PEARL, 10));
-        assertEquals(2, ThrowableTooltip.lines(PerkThrow.ENDER_PEARL, 1).size());
+        assertEquals(1, ThrowableTooltip.lines(PerkThrow.ENDER_PEARL, 1).size());
     }
 
     @Test
     @DisplayName("a skull says its blast and its wither")
     void skull() {
         assertEquals("1", shown(PerkThrow.WITHER_SKULL, 1));
-        assertEquals(4, ThrowableTooltip.lines(PerkThrow.WITHER_SKULL, 1).size());
+        assertEquals(3, ThrowableTooltip.lines(PerkThrow.WITHER_SKULL, 1).size());
+    }
+
+    @Test
+    @DisplayName("an item never thrown only says it is throwable")
+    void unseen() {
+        assertEquals(1, ThrowableTooltip.unseen().size());
+        assertEquals(ThrowableTooltip.UNSEEN_KEY, contents(ThrowableTooltip.unseen().get(0)).getKey());
+    }
+
+    @Test
+    @DisplayName("everything is purple but a wind charge's knockback, which it has without the perk")
+    void colours() {
+        for (PerkThrow thrown : PerkThrow.values()) {
+            for (Component line : ThrowableTooltip.lines(thrown, 1)) {
+                boolean knockback = contents(line).getKey().equals(ThrowableTooltip.KEY + "wind_charge");
+                TextColor expected = knockback ? TextColor.fromLegacyFormat(ChatFormatting.GRAY) : TextColor.fromRgb(ThrowableTooltip.PERK_COLOUR);
+                assertEquals(expected, line.getStyle().getColor(), thrown + " " + contents(line).getKey());
+            }
+        }
     }
 
     @Test
@@ -76,6 +98,7 @@ final class ThrowableTooltipTest {
     void words() throws IOException {
         JsonObject lang = JsonParser.parseString(Files.readString(Path.of(System.getProperty("dungeontrain.test.repoDir", "."))
             .resolve("src/main/resources/assets/dungeontrain/lang/en_us.json"))).getAsJsonObject();
+        assertTrue(lang.has(ThrowableTooltip.UNSEEN_KEY));
         for (PerkThrow thrown : PerkThrow.values()) {
             for (Component line : ThrowableTooltip.lines(thrown, 1)) {
                 assertTrue(lang.has(contents(line).getKey()), thrown + " " + contents(line).getKey());

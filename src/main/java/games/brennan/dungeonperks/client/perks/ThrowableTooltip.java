@@ -8,7 +8,10 @@ import games.brennan.dungeonperks.perks.effects.warlock.WarlockPerks;
 import games.brennan.dungeonperks.perks.effects.warlock.WarlockPerks.ThrowKind;
 import games.brennan.dungeonperks.perks.effects.warlock.WarlockPerks.ThrowOutcome;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -22,17 +25,17 @@ import java.util.Locale;
 /**
  * Throwables' hover text: while the perk is active, an item it lets you throw says what the throw does and
  * how much it hurts at the points held, once that item has been thrown in any life ({@link ThrowsSeenClient}).
- * Until then only its outline ({@link ThrowableOutline}) hints at it.
+ * Until then it only says it is throwable. Purple is what the perk adds; what the item does without it is gray.
  */
 @EventBusSubscriber(modid = PerksMod.MOD_ID, value = Dist.CLIENT)
 public final class ThrowableTooltip {
 
     static final String KEY = "tooltip.dungeontrain.throw.";
-    private static final String NAME_KEY = "perk.dungeontrain.throwables.name";
+    static final String UNSEEN_KEY = KEY + "unseen";
     private static final String DAMAGE_KEY = "gui.dungeontrain.perks.stat.damage";
     private static final String SECONDS_KEY = "gui.dungeontrain.perks.stat.unit.seconds";
     private static final String HEART = " ♥";
-    private static final int NAME_COLOUR = 0xB48CFF;
+    static final int PERK_COLOUR = 0xB48CFF;
 
     private ThrowableTooltip() {}
 
@@ -40,22 +43,33 @@ public final class ThrowableTooltip {
     public static void onTooltip(ItemTooltipEvent event) {
         Player player = event.getEntity();
         PerkThrow thrown = ThrowableItems.of(event.getItemStack());
-        if (player == null || thrown == null || !ThrowsSeenClient.has(thrown)) return;
+        if (player == null || thrown == null) return;
         int points = Perks.rank(player, WarlockPerks.THROWABLES);
         if (points <= 0) return;
         List<Component> tooltip = event.getToolTip();
-        tooltip.addAll(Math.min(1, tooltip.size()), lines(thrown, points));
+        tooltip.addAll(Math.min(1, tooltip.size()), ThrowsSeenClient.has(thrown) ? lines(thrown, points) : unseen());
     }
 
-    /** The perk's name, what the throw does, and its damage when it has any, at {@code points}. */
+    /** All an item says until it has been thrown. */
+    static List<Component> unseen() {
+        return List.of(Component.translatable(UNSEEN_KEY).withColor(PERK_COLOUR));
+    }
+
+    /** What the throw does, and its damage when it has any, at {@code points}. */
     static List<Component> lines(PerkThrow thrown, int points) {
         List<Component> lines = new ArrayList<>();
-        lines.add(Component.translatable(NAME_KEY).withColor(NAME_COLOUR));
-        for (Component effect : effects(thrown, points)) lines.add(effect.copy().withStyle(ChatFormatting.GRAY));
+        for (Component effect : effects(thrown, points)) {
+            lines.add(isVanilla(thrown) ? effect.copy().withStyle(ChatFormatting.GRAY) : effect.copy().withColor(PERK_COLOUR));
+        }
         if (thrown.kind() != null) {
-            lines.add(Component.translatable(DAMAGE_KEY).append(" " + hearts(thrown.kind(), points) + HEART).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable(DAMAGE_KEY).append(" " + hearts(thrown.kind(), points) + HEART).withColor(PERK_COLOUR));
         }
         return List.copyOf(lines);
+    }
+
+    /** Whether the throw's effect is one the item has without the perk: only a wind charge's push. */
+    private static boolean isVanilla(PerkThrow thrown) {
+        return thrown == PerkThrow.WIND_CHARGE;
     }
 
     static List<Component> effects(PerkThrow thrown, int points) {
@@ -65,18 +79,22 @@ public final class ThrowableTooltip {
         }
         ThrowKind kind = thrown.kind();
         ThrowOutcome outcome = WarlockPerks.throwOutcome(kind, points);
+        Component time = Component.translatable(SECONDS_KEY, StatChips.number(outcome.ticks() / 20.0));
+        String blast = StatChips.number(outcome.blastPower());
         return switch (kind) {
-            case SNOWBALL, SLIMEBALL, MAGMA_CREAM -> List.of(line(kind,
-                Component.translatable(SECONDS_KEY, StatChips.number(outcome.ticks() / 20.0))));
-            case FIRE_CHARGE -> List.of(line(kind, StatChips.number(outcome.blastPower())));
-            case EGG -> List.of(line(kind,
+            case SNOWBALL, SLIMEBALL, MAGMA_CREAM, NETHER_BRICK -> List.of(line(kind, time));
+            case CLAY_BALL -> List.of(timed(MobEffects.DIG_SLOWDOWN, outcome.level(), time));
+            case FIRE_CHARGE -> List.of(line(kind, blast));
+            case EGG -> List.of(line(kind, time,
                 StatChips.number(WarlockPerks.eggChancePercent(points, WarlockPerks.EGG_CHANCE_SHOWN_HEALTH))));
             case WIND_CHARGE -> List.of(line(kind));
-            // in the words of the perk's own Throws screen, its first line only for a brick
-            case CLAY_BALL, NETHER_BRICK -> ThrowablesPane.details(kind, points).subList(0, 1);
-            case WITHER_SKULL -> List.of(line(ThrowKind.FIRE_CHARGE, StatChips.number(outcome.blastPower())),
-                ThrowablesPane.details(kind, points).get(1));
+            case WITHER_SKULL -> List.of(line(ThrowKind.FIRE_CHARGE, blast), timed(MobEffects.WITHER, outcome.level(), time));
         };
+    }
+
+    /** A potion effect, its level and how long it lasts: "Wither II 10s". */
+    private static Component timed(Holder<MobEffect> effect, int level, Component time) {
+        return Component.translatable(KEY + "effect", ThrowablesPane.effect(effect, level), time);
     }
 
     private static Component line(ThrowKind kind, Object... args) {
