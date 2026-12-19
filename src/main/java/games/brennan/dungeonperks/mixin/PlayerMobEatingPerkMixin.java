@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 @Mixin(value = EatFoodGoal.class, remap = false)
 public abstract class PlayerMobEatingPerkMixin {
 
-    @Shadow
+    @Shadow(remap = false)
     @Final
     private PlayerMobEntity mob;
 

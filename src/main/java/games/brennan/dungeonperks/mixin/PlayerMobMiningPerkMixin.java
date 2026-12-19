@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 }, remap = false)
 public abstract class PlayerMobMiningPerkMixin {
 
-    @Shadow
+    @Shadow(remap = false)
     @Final
     private PlayerMobEntity mob;
 
