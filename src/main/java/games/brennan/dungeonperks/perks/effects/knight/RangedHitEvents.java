@@ -1,12 +1,14 @@
 package games.brennan.dungeonperks.perks.effects.knight;
 
 import com.mojang.logging.LogUtils;
-import games.brennan.dungeonperks.perks.Perks;
 import games.brennan.dungeonperks.perks.PerksMod;
 import games.brennan.dungeonperks.perks.TierOnePerks;
-import net.minecraft.server.level.ServerPlayer;
+import games.brennan.dungeonperks.perks.echo.EchoPerks;
+import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -16,7 +18,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import org.slf4j.Logger;
 
 /**
- * Applies the Damage and Crits perks to a player's bow, crossbow and thrown trident hits
+ * Applies the Damage and Crits perks to a player's or echo's bow, crossbow and thrown trident hits
  * ({@link RangedHits}). Kill perks need nothing here: {@link KnightCombatEvents#onKill} already credits
  * a projectile's owner.
  *
@@ -37,11 +39,12 @@ public final class RangedHitEvents {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onIncoming(LivingIncomingDamageEvent event) {
         DamageSource source = event.getSource();
-        if (!(source.getEntity() instanceof ServerPlayer player) || event.getAmount() <= 0f) return;
+        if (!(source.getEntity() instanceof LivingEntity player) || event.getAmount() <= 0f) return;
+        if (player.level().isClientSide()) return;
         if (event.getEntity() == player || !RangedHits.isWeaponShot(source.getDirectEntity())) return;
 
-        int damageRank = Perks.rank(player, TierOnePerks.DAMAGE);
-        int critRank = Perks.rank(player, KnightPerks.CRITS);
+        int damageRank = EchoPerks.rank(player, TierOnePerks.DAMAGE);
+        int critRank = EchoPerks.rank(player, KnightPerks.CRITS);
         if (damageRank <= 0 && critRank <= 0) return;
 
         float before = event.getAmount();
@@ -59,9 +62,11 @@ public final class RangedHitEvents {
     public static void onLanded(LivingDamageEvent.Pre event) {
         if (pendingCrit == null || event.getContainer() != pendingCrit) return;
         pendingCrit = null;
-        if (event.getNewDamage() <= 0f || !(event.getSource().getEntity() instanceof ServerPlayer player)) return;
-        player.crit(event.getEntity());
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+        if (event.getNewDamage() <= 0f || !(event.getSource().getEntity() instanceof LivingEntity player)) return;
+        if (!(player.level() instanceof ServerLevel level)) return;
+        level.getChunkSource().broadcastAndSend(player,
+            new ClientboundAnimatePacket(event.getEntity(), ClientboundAnimatePacket.CRITICAL_HIT));
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
             SoundEvents.PLAYER_ATTACK_CRIT, player.getSoundSource(), 1.0F, 1.0F);
     }
 }
