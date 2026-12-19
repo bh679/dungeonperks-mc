@@ -426,5 +426,14 @@
   "gui.dungeontrain.perks.story.points.other": "%s mata buka kunci",
   "gui.dungeontrain.perks.story.next_life": "Apa yang akan anda bawa ke hayat seterusnya?",
   "gui.dungeontrain.perks.story.unlock": "Siapakah anda apabila menaiki semula?",
-  "gui.dungeontrain.perks.story.select": "Pilih perk untuk melihat isinya."
+  "gui.dungeontrain.perks.story.select": "Pilih perk untuk melihat isinya.",
+  "gui.dungeontrain.perks_off.title": "Perk dimatikan",
+  "gui.dungeontrain.perks_off.body": "Dungeon Perks %1$s tidak sepadan dengan Dungeon Train %2$s, jadi perk tidak akan berfungsi sehingga anda membetulkannya. Perk yang telah dibuka kekal selamat.",
+  "gui.dungeontrain.perks_off.harder": "Permainan lebih sukar tanpa perk.",
+  "gui.dungeontrain.perks_off.fix": "Untuk membetulkannya, kemas kini Dungeon Train, atau buang jar Dungeon Perks daripada folder mods. Dungeon Train sudah menyertakannya.",
+  "gui.dungeontrain.perks_off.update": "Dapatkan kemas kini",
+  "gui.dungeontrain.perks_off.play": "Main tanpa perk",
+  "gui.dungeontrain.perks_off.quit": "Keluar permainan",
+  "chat.dungeontrain.perks_off.apple": "Perk dimatikan, jadi ini disimpan untuk nanti.",
+  "chat.dungeontrain.perks_off.server": "Perk dimatikan di pelayan ini. Dungeon Perks dan Dungeon Train pelayan ini tidak sepadan."
 }

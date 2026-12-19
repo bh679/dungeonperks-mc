@@ -429,5 +429,14 @@
   "gui.dungeontrain.perks.story.points.other": "%s ontgrendelpunten",
   "gui.dungeontrain.perks.story.next_life": "Wat neem je mee naar je volgende leven?",
   "gui.dungeontrain.perks.story.unlock": "Wie ben je als je weer instapt?",
-  "gui.dungeontrain.perks.story.select": "Kies een perk om te zien wat erin zit."
+  "gui.dungeontrain.perks.story.select": "Kies een perk om te zien wat erin zit.",
+  "gui.dungeontrain.perks_off.title": "Perks staan uit",
+  "gui.dungeontrain.perks_off.body": "Dungeon Perks %1$s past niet bij Dungeon Train %2$s, dus perks werken niet tot je dit oplost. Je ontgrendelde perks zijn veilig.",
+  "gui.dungeontrain.perks_off.harder": "Ritten zijn moeilijker zonder perks.",
+  "gui.dungeontrain.perks_off.fix": "Werk Dungeon Train bij om dit op te lossen, of haal de Dungeon Perks-jar uit je mods-map. Dungeon Train heeft het al ingebouwd.",
+  "gui.dungeontrain.perks_off.update": "Update ophalen",
+  "gui.dungeontrain.perks_off.play": "Spelen zonder perks",
+  "gui.dungeontrain.perks_off.quit": "Spel afsluiten",
+  "chat.dungeontrain.perks_off.apple": "Perks staan uit, dus dit blijft bewaard voor later.",
+  "chat.dungeontrain.perks_off.server": "Perks staan uit op deze server. Dungeon Perks en Dungeon Train passen daar niet bij elkaar."
 }

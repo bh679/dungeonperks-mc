@@ -426,5 +426,14 @@
   "gui.dungeontrain.perks.story.points.other": "%s poin pembuka",
   "gui.dungeontrain.perks.story.next_life": "Apa yang akan kamu bawa ke hidup berikutnya?",
   "gui.dungeontrain.perks.story.unlock": "Siapa dirimu saat kamu naik lagi?",
-  "gui.dungeontrain.perks.story.select": "Pilih perk untuk melihat isinya."
+  "gui.dungeontrain.perks.story.select": "Pilih perk untuk melihat isinya.",
+  "gui.dungeontrain.perks_off.title": "Perk nonaktif",
+  "gui.dungeontrain.perks_off.body": "Dungeon Perks %1$s tidak cocok dengan Dungeon Train %2$s, jadi perk tidak akan berfungsi sampai kamu memperbaikinya. Perk yang sudah kamu buka tetap aman.",
+  "gui.dungeontrain.perks_off.harder": "Permainan lebih sulit tanpa perk.",
+  "gui.dungeontrain.perks_off.fix": "Untuk memperbaikinya, perbarui Dungeon Train, atau hapus jar Dungeon Perks dari folder mods. Dungeon Train sudah menyertakannya.",
+  "gui.dungeontrain.perks_off.update": "Dapatkan pembaruan",
+  "gui.dungeontrain.perks_off.play": "Main tanpa perk",
+  "gui.dungeontrain.perks_off.quit": "Keluar dari game",
+  "chat.dungeontrain.perks_off.apple": "Perk nonaktif, jadi ini disimpan untuk nanti.",
+  "chat.dungeontrain.perks_off.server": "Perk nonaktif di server ini. Dungeon Perks dan Dungeon Train di server ini tidak cocok."
 }

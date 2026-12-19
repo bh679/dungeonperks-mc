@@ -426,5 +426,14 @@
   "gui.dungeontrain.perks.story.points.other": "แต้มปลดล็อก %s แต้ม",
   "gui.dungeontrain.perks.story.next_life": "คุณจะนำอะไรไปสู่ชีวิตหน้า",
   "gui.dungeontrain.perks.story.unlock": "คุณจะเป็นใครเมื่อขึ้นรถไฟอีกครั้ง",
-  "gui.dungeontrain.perks.story.select": "เลือกพลังพิเศษเพื่อดูว่ามีอะไรอยู่ข้างใน"
+  "gui.dungeontrain.perks.story.select": "เลือกพลังพิเศษเพื่อดูว่ามีอะไรอยู่ข้างใน",
+  "gui.dungeontrain.perks_off.title": "พลังพิเศษปิดอยู่",
+  "gui.dungeontrain.perks_off.body": "Dungeon Perks %1$s ใช้กับ Dungeon Train %2$s ไม่ได้ พลังพิเศษจึงจะไม่ทำงานจนกว่าคุณจะแก้ไข พลังพิเศษที่ปลดล็อกไว้ยังปลอดภัย",
+  "gui.dungeontrain.perks_off.harder": "เล่นโดยไม่มีพลังพิเศษจะยากขึ้น",
+  "gui.dungeontrain.perks_off.fix": "วิธีแก้คืออัปเดต Dungeon Train หรือลบไฟล์ jar ของ Dungeon Perks ออกจากโฟลเดอร์ mods เพราะ Dungeon Train มีมาให้ในตัวแล้ว",
+  "gui.dungeontrain.perks_off.update": "รับอัปเดต",
+  "gui.dungeontrain.perks_off.play": "เล่นโดยไม่มีพลังพิเศษ",
+  "gui.dungeontrain.perks_off.quit": "ออกจากเกม",
+  "chat.dungeontrain.perks_off.apple": "พลังพิเศษปิดอยู่ จึงเก็บสิ่งนี้ไว้ใช้ทีหลัง",
+  "chat.dungeontrain.perks_off.server": "พลังพิเศษปิดอยู่ในเซิร์ฟเวอร์นี้ เพราะ Dungeon Perks กับ Dungeon Train ของเซิร์ฟเวอร์ไม่ตรงกัน"
 }

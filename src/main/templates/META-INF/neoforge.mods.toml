@@ -69,5 +69,14 @@ logoFile="logo.png"
     ordering="AFTER"
     side="BOTH"
 
+# Dungeon Train hosts these perks from 0.2562.0 on. Older ones carry their own copy under the same ids, so the
+# two cannot load together: the loader then names the version needed. No ordering: Dungeon Train loads AFTER this.
+[[dependencies.${mod_id}]]
+    modId="dungeontrain"
+    type="optional"
+    versionRange="[0.2562.0,)"
+    ordering="NONE"
+    side="BOTH"
+
 [[mixins]]
 config="dungeonperks.mixins.json"

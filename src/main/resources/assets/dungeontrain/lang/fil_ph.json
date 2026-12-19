@@ -426,5 +426,14 @@
   "gui.dungeontrain.perks.story.points.other": "%s unlock point",
   "gui.dungeontrain.perks.story.next_life": "Ano ang dadalhin mo sa susunod na buhay?",
   "gui.dungeontrain.perks.story.unlock": "Sino ka kapag sumakay ka ulit?",
-  "gui.dungeontrain.perks.story.select": "Pumili ng perk para makita ang laman nito."
+  "gui.dungeontrain.perks.story.select": "Pumili ng perk para makita ang laman nito.",
+  "gui.dungeontrain.perks_off.title": "Naka-off ang mga perk",
+  "gui.dungeontrain.perks_off.body": "Hindi tugma ang Dungeon Perks %1$s sa Dungeon Train %2$s, kaya hindi gagana ang mga perk hangga't hindi mo ito naaayos. Ligtas ang mga na-unlock mong perk.",
+  "gui.dungeontrain.perks_off.harder": "Mas mahirap ang mga run kapag walang perk.",
+  "gui.dungeontrain.perks_off.fix": "Para maayos ito, i-update ang Dungeon Train, o alisin ang Dungeon Perks jar sa mods folder mo. Kasama na ito sa Dungeon Train.",
+  "gui.dungeontrain.perks_off.update": "Kunin ang update",
+  "gui.dungeontrain.perks_off.play": "Maglaro nang walang perk",
+  "gui.dungeontrain.perks_off.quit": "Umalis sa laro",
+  "chat.dungeontrain.perks_off.apple": "Naka-off ang mga perk, kaya itatabi muna ito.",
+  "chat.dungeontrain.perks_off.server": "Naka-off ang mga perk sa server na ito. Hindi magkatugma ang Dungeon Perks at Dungeon Train nito."
 }

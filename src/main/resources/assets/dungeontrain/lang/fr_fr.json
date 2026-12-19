@@ -429,5 +429,14 @@
   "gui.dungeontrain.perks.story.points.other": "%s points de déblocage",
   "gui.dungeontrain.perks.story.next_life": "Qu'emporteras-tu dans ta prochaine vie ?",
   "gui.dungeontrain.perks.story.unlock": "Qui seras-tu quand tu remonteras à bord ?",
-  "gui.dungeontrain.perks.story.select": "Choisis un atout pour voir ce qu'il cache."
+  "gui.dungeontrain.perks.story.select": "Choisis un atout pour voir ce qu'il cache.",
+  "gui.dungeontrain.perks_off.title": "Les atouts sont désactivés",
+  "gui.dungeontrain.perks_off.body": "Dungeon Perks %1$s ne correspond pas à Dungeon Train %2$s : les atouts ne marcheront pas tant que ce n'est pas réglé. Tes atouts débloqués sont en sécurité.",
+  "gui.dungeontrain.perks_off.harder": "Les parties sont plus difficiles sans atouts.",
+  "gui.dungeontrain.perks_off.fix": "Pour régler ça, mets à jour Dungeon Train ou retire le fichier jar de Dungeon Perks de ton dossier mods. Dungeon Train l'a déjà intégré.",
+  "gui.dungeontrain.perks_off.update": "Obtenir la mise à jour",
+  "gui.dungeontrain.perks_off.play": "Jouer sans atouts",
+  "gui.dungeontrain.perks_off.quit": "Quitter le jeu",
+  "chat.dungeontrain.perks_off.apple": "Les atouts sont désactivés : garde ça pour plus tard.",
+  "chat.dungeontrain.perks_off.server": "Les atouts sont désactivés sur ce serveur. Ses versions de Dungeon Perks et de Dungeon Train ne correspondent pas."
 }

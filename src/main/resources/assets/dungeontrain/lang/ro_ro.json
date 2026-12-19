@@ -429,5 +429,14 @@
   "gui.dungeontrain.perks.story.points.other": "%s de puncte de deblocare",
   "gui.dungeontrain.perks.story.next_life": "Ce vei lua cu tine în viața următoare?",
   "gui.dungeontrain.perks.story.unlock": "Cine vei fi când te vei urca din nou?",
-  "gui.dungeontrain.perks.story.select": "Alege un avantaj ca să vezi ce ascunde."
+  "gui.dungeontrain.perks.story.select": "Alege un avantaj ca să vezi ce ascunde.",
+  "gui.dungeontrain.perks_off.title": "Avantajele sunt dezactivate",
+  "gui.dungeontrain.perks_off.body": "Dungeon Perks %1$s nu se potrivește cu Dungeon Train %2$s, așa că avantajele nu vor funcționa până nu rezolvi asta. Avantajele tale deblocate sunt în siguranță.",
+  "gui.dungeontrain.perks_off.harder": "Jocul e mai greu fără avantaje.",
+  "gui.dungeontrain.perks_off.fix": "Ca să rezolvi, actualizează Dungeon Train sau scoate fișierul jar Dungeon Perks din folderul mods. Dungeon Train îl are deja inclus.",
+  "gui.dungeontrain.perks_off.update": "Ia actualizarea",
+  "gui.dungeontrain.perks_off.play": "Joacă fără avantaje",
+  "gui.dungeontrain.perks_off.quit": "Ieși din joc",
+  "chat.dungeontrain.perks_off.apple": "Avantajele sunt dezactivate, așa că asta rămâne pentru mai târziu.",
+  "chat.dungeontrain.perks_off.server": "Avantajele sunt dezactivate pe acest server. Dungeon Perks și Dungeon Train de aici nu se potrivesc."
 }

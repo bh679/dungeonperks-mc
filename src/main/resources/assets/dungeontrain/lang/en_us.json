@@ -429,5 +429,14 @@
   "gui.dungeontrain.perks.story.points.other": "%s unlock points",
   "gui.dungeontrain.perks.story.next_life": "What will you carry into the next life?",
   "gui.dungeontrain.perks.story.unlock": "Who will you be when you board again?",
-  "gui.dungeontrain.perks.story.select": "Choose a perk to see what it holds."
+  "gui.dungeontrain.perks.story.select": "Choose a perk to see what it holds.",
+  "gui.dungeontrain.perks_off.title": "Perks are off",
+  "gui.dungeontrain.perks_off.body": "Dungeon Perks %1$s doesn't fit Dungeon Train %2$s, so perks won't work until you fix it. Your unlocked perks are safe.",
+  "gui.dungeontrain.perks_off.harder": "Runs are harder without perks.",
+  "gui.dungeontrain.perks_off.fix": "To fix it, update Dungeon Train, or remove the Dungeon Perks jar from your mods folder. Dungeon Train already has it built in.",
+  "gui.dungeontrain.perks_off.update": "Get the update",
+  "gui.dungeontrain.perks_off.play": "Play without perks",
+  "gui.dungeontrain.perks_off.quit": "Quit game",
+  "chat.dungeontrain.perks_off.apple": "Perks are off, so this is saved for later.",
+  "chat.dungeontrain.perks_off.server": "Perks are off on this server. Its Dungeon Perks and Dungeon Train don't match."
 }

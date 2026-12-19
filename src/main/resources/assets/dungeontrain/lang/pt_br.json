@@ -429,5 +429,14 @@
   "gui.dungeontrain.perks.story.points.other": "%s pontos de desbloqueio",
   "gui.dungeontrain.perks.story.next_life": "O que você vai levar para a próxima vida?",
   "gui.dungeontrain.perks.story.unlock": "Quem você será quando embarcar de novo?",
-  "gui.dungeontrain.perks.story.select": "Escolha uma vantagem para ver o que ela guarda."
+  "gui.dungeontrain.perks.story.select": "Escolha uma vantagem para ver o que ela guarda.",
+  "gui.dungeontrain.perks_off.title": "As vantagens estão desativadas",
+  "gui.dungeontrain.perks_off.body": "O Dungeon Perks %1$s não combina com o Dungeon Train %2$s, então as vantagens não vão funcionar até você corrigir isso. Suas vantagens desbloqueadas estão seguras.",
+  "gui.dungeontrain.perks_off.harder": "As partidas são mais difíceis sem vantagens.",
+  "gui.dungeontrain.perks_off.fix": "Para corrigir, atualize o Dungeon Train ou remova o jar do Dungeon Perks da sua pasta de mods. O Dungeon Train já vem com ele.",
+  "gui.dungeontrain.perks_off.update": "Obter a atualização",
+  "gui.dungeontrain.perks_off.play": "Jogar sem vantagens",
+  "gui.dungeontrain.perks_off.quit": "Sair do jogo",
+  "chat.dungeontrain.perks_off.apple": "As vantagens estão desativadas, então isto fica guardado para depois.",
+  "chat.dungeontrain.perks_off.server": "As vantagens estão desativadas neste servidor. O Dungeon Perks e o Dungeon Train dele não combinam."
 }

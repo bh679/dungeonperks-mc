@@ -2153,5 +2153,50 @@
     "author": "Opus 5.5 (Claude)",
     "reviewer": "",
     "source_hash": "a9f457e00826290b"
+  },
+  "gui.dungeontrain.perks_off.title": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "23926614d211867e"
+  },
+  "gui.dungeontrain.perks_off.body": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "df0615061380b0e0"
+  },
+  "gui.dungeontrain.perks_off.harder": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d54307a04a90af8b"
+  },
+  "gui.dungeontrain.perks_off.fix": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0e6aaa3f9110f9f6"
+  },
+  "gui.dungeontrain.perks_off.update": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "52638709509ef955"
+  },
+  "gui.dungeontrain.perks_off.play": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "bccaa89e450aa521"
+  },
+  "gui.dungeontrain.perks_off.quit": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "0fafcd03eb165094"
+  },
+  "chat.dungeontrain.perks_off.apple": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "a3aa746a73992c82"
+  },
+  "chat.dungeontrain.perks_off.server": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "ae33760b4df00c5d"
   }
 }
