@@ -51,7 +51,8 @@ is installed, so none of them runs inside Dungeon Train.
 
 **No standalone fallback inside Dungeon Train.** With the `dungeontrain` jar installed, every host must be
 the train's: `HostLoader#requireHostsIfHosted` (run from the mod constructor, the client two on clients only)
-stops mod loading with a message naming the missing hosts. Quietly running standalone there would switch
+stops mod loading with a message naming the missing hosts. A server prints it and stops; a client crashes in
+Veil before NeoForge's error screen shows, so there the message is only in `latest.log`. Quietly running standalone there would switch
 perks on for every player. So renaming a host interface needs a Dungeon Train release that renames its
 `META-INF/services` files too.
 
