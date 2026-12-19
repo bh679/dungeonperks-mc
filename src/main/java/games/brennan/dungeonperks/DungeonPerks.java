@@ -48,6 +48,10 @@ public final class DungeonPerks {
         LOOT_MODIFIERS.register(modBus);
         modBus.addListener(DungeonPerks::registerPayloads);
 
+        // Inside Dungeon Train every host must be the train's, or loading stops here: never a quiet standalone game.
+        HostLoader.requireHostsIfHosted(HostLoader.COMMON_HOSTS);
+        if (FMLEnvironment.dist.isClient()) HostLoader.requireHostsIfHosted(HostLoader.CLIENT_HOSTS);
+
         boolean hosted = HostLoader.installed(PerksHost.class);
         LOGGER.info("[DungeonPerks] {}", hosted ? "Hosted by a game mode." : "Standalone play.");
         if (!hosted) {
