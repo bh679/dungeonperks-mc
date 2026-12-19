@@ -52,7 +52,8 @@ import java.util.Optional;
  *
  * <p>The Damage perk is a modifier on the player, which the Attack Damage line leaves out (it counts
  * only the player's base value). It gets its own line under the number, so the item's own damage
- * still reads the same to every player.</p>
+ * still reads the same to every player. Bows and crossbows get the same line: the perk adds that much to
+ * a full-power shot ({@code RangedHitEvents}).</p>
  *
  * <p>Display only: this edits the tooltip's lines and leaves the stack's attributes alone. Writing the
  * bonus to an attribute would count it twice in combat.</p>
@@ -83,15 +84,14 @@ public final class EnchantDamageTooltip {
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
-        if (stack.getItem() instanceof ProjectileWeaponItem) {
-            if (stack.isEnchanted()) addPowerToRangedLine(event, stack);
-            return;
-        }
-
         // Every hovered item lands here every frame: skip the line walk when there is nothing to add.
         Optional<Component> perk = perkLine(Perks.rank(event.getEntity(), TierOnePerks.DAMAGE));
         boolean enchanted = stack.isEnchanted();
         if (!needsLines(perk.isPresent(), enchanted)) return;
+        if (stack.getItem() instanceof ProjectileWeaponItem) {
+            addRangedLines(event, stack, perk);
+            return;
+        }
 
         Attribute attackDamage = Attributes.ATTACK_DAMAGE.value();
         List<Component> lines = event.getToolTip();
@@ -138,14 +138,16 @@ public final class EnchantDamageTooltip {
         }
     }
 
-    /** Power's damage is conditional only in that it applies to arrows, which is all a bow fires. */
-    private static void addPowerToRangedLine(ItemTooltipEvent event, ItemStack stack) {
+    /** A bow or crossbow's lines: Power in the Ranged Damage number, the Damage perk on its own line below. */
+    private static void addRangedLines(ItemTooltipEvent event, ItemStack stack, Optional<Component> perk) {
         Optional<? extends Holder<Attribute>> rangedDamage = StatsModifier.rangedDamageAttribute();
         if (rangedDamage.isEmpty()) return;
         List<Component> lines = event.getToolTip();
         int index = baseDamageLine(lines, rangedDamage.get().value().getDescriptionId());
         if (index < 0) return;
+        perk.ifPresent(line -> lines.add(index + 1, line));
 
+        // Power's damage is conditional only in that it applies to arrows, which is all a bow fires.
         float powerBonus = 0F;
         for (Object2IntMap.Entry<Holder<Enchantment>> entry : stack.getEnchantments().entrySet()) {
             if (entry.getKey().is(Enchantments.POWER)) {
