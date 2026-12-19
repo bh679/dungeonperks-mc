@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import games.brennan.dungeonperks.client.perks.draw.SkyDomeDraw;
 import games.brennan.dungeonperks.client.perks.host.PerksClientHost;
+import games.brennan.dungeonperks.client.perks.PerksScreen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
@@ -15,10 +16,10 @@ import org.joml.Matrix4f;
 import java.util.List;
 
 /**
- * The patch's meshes that rarely change, kept on the GPU ({@link ConstellationPatchMesh}): the picture
- * over each star and label where clouds give way, the soft halo round each, and the tear (its line and
- * sparks), built once a frame and drawn by every pass. Each frame's draw is then a single call at the
- * pass's own strength, instead of every vertex worked out again.
+ * The patch's meshes that rarely change, kept on the GPU ({@link ConstellationPatchMesh}): the night's
+ * squares (kept until the grid changes), the picture over each star and label where clouds give way, the
+ * soft halo round each, and the tear (its line and sparks, built once a frame). Every pass draws them in a
+ * single call at its own strength, instead of working out every vertex again.
  *
  * <p>Render thread only.</p>
  */
@@ -39,6 +40,9 @@ final class ConstellationSkyMeshes {
     /** The solid tear ({@link PerksClientHost#solidSkyEdge}): kept until the night grid changes. */
     private static final ConstellationPatchMesh SOLID_TEAR = new ConstellationPatchMesh(VertexBuffer.Usage.DYNAMIC);
     private static final float[] SOLID_KEY = new float[1];
+    /** The night's squares, plain and with the picture on: {@code [1]} with the crack playing, {@code [0]} without. */
+    private static final ConstellationPatchMesh[] NIGHT = pair(), NIGHT_PICTURE = pair();
+    private static final int NIGHT_ARGB = SkyDomeDraw.argb(1f, PerksScreen.SKY_BG & 0xFFFFFF);
     private static float[] key = new float[64];
 
     private ConstellationSkyMeshes() {}
@@ -107,19 +111,56 @@ final class ConstellationSkyMeshes {
         drawPicture(HALOS, view, alpha, picture);
     }
 
+    /** The plain night squares of {@code g} at {@code alpha}, blended as the caller has set. */
+    static void drawNight(Matrix4f view, float alpha, ConstellationCrumbleGrid g) {
+        if (alpha <= 0f) return;
+        ConstellationPatchMesh mesh = NIGHT[g.crack() ? 1 : 0];
+        if (!mesh.builtFor(g.offPic())) {
+            BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            ConstellationCrumbleGrid.squares(g.offPic(), (x0, y0, x1, y1) -> quad(bb, x0, y0, x1, y1, NIGHT_ARGB));
+            mesh.upload(bb, g.offPic());
+        }
+        mesh.draw(view, GameRenderer.getPositionColorShader(), alpha);
+    }
+
+    /** The squares of {@code g} that lie on {@code picture}, at {@code alpha}, blended as the caller has set. */
+    static void drawNightPicture(Matrix4f view, float alpha, ConstellationCrumbleGrid g, ResourceLocation picture) {
+        if (alpha <= 0f) return;
+        ConstellationPatchMesh mesh = NIGHT_PICTURE[g.crack() ? 1 : 0];
+        if (!mesh.builtFor(g.onPic())) {
+            float[] sq = g.square();
+            float gw = sq[3], gh = sq[4];
+            BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            ConstellationCrumbleGrid.squares(g.onPic(), (x0, y0, x1, y1) -> {
+                vertex(bb, x0, y0, sq, gw, gh, WHITE);
+                vertex(bb, x1, y0, sq, gw, gh, WHITE);
+                vertex(bb, x1, y1, sq, gw, gh, WHITE);
+                vertex(bb, x0, y1, sq, gw, gh, WHITE);
+            });
+            mesh.upload(bb, g.onPic());
+        }
+        RenderSystem.setShaderTexture(0, picture);
+        mesh.draw(view, GameRenderer.getPositionTexColorShader(), alpha);
+    }
+
+    private static ConstellationPatchMesh[] pair() {
+        return new ConstellationPatchMesh[] {new ConstellationPatchMesh(VertexBuffer.Usage.DYNAMIC),
+            new ConstellationPatchMesh(VertexBuffer.Usage.DYNAMIC)};
+    }
+
     /** The tear at {@code alpha}: its thin white line round the night, and the sparks just outside. */
     static void drawTear(Matrix4f view, float alpha, ConstellationCrumbleCells c) {
-        if (alpha <= 0f || c.tear() == null) return;
+        if (alpha <= 0f || c.grid().tear() == null) return;
         if (PerksClientHost.get().solidSkyEdge()) {
-            drawSolidTear(view, alpha, c.tear());
+            drawSolidTear(view, alpha, c.grid().tear());
             return;
         }
         if (!TEAR.builtFor(c)) {
             BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-            float[] line = c.tear().line();
-            for (int k = 0; k + 3 < c.tear().lineLength(); k += 4) quad(bb, line[k], line[k + 1], line[k + 2], line[k + 3], WHITE);
+            float[] line = c.grid().tear().line();
+            for (int k = 0; k + 3 < c.grid().tear().lineLength(); k += 4) quad(bb, line[k], line[k + 1], line[k + 2], line[k + 3], WHITE);
             float half = ConstellationCrack.SPARK / 2f;
-            c.tear().roll(c.tearTime(), c.tearFlow(), (x, y, s) -> {
+            c.grid().tear().roll(c.tearTime(), c.tearFlow(), (x, y, s) -> {
                 if (s <= 0f) return;
                 int col = s >= 1f ? WHITE : SkyDomeDraw.argb(s, ConstellationCrack.GLOW_RGB);
                 quad(bb, x - half, y - half, x + half, y + half, col);
@@ -146,6 +187,8 @@ final class ConstellationSkyMeshes {
         HALOS.close();
         TEAR.close();
         SOLID_TEAR.close();
+        for (ConstellationPatchMesh mesh : NIGHT) mesh.close();
+        for (ConstellationPatchMesh mesh : NIGHT_PICTURE) mesh.close();
     }
 
     private static void drawPicture(ConstellationPatchMesh mesh, Matrix4f view, float alpha, ResourceLocation picture) {

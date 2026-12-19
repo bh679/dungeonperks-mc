@@ -36,6 +36,11 @@ public interface PerksClientHost {
         return false;
     }
 
+    /** Let the perk sky's edge creep 20 times a second, which is faster, instead of every frame? */
+    default boolean fasterSky() {
+        return false;
+    }
+
     /** The Controls category the perks key sits in. */
     String keyCategory();
 
