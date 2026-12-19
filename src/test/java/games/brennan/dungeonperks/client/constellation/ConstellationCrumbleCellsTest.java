@@ -160,14 +160,17 @@ class ConstellationCrumbleCellsTest {
     void distanceToNightIsZeroInsideAndToTheNearestCellOutside() {
         float cell = ConstellationCrumble.CELL;
         // night: cell (0, 0) on the picture, cell (2, 0) off it
-        ConstellationCrumbleCells c = new ConstellationCrumbleCells(0L, 0f, true, 4, new int[] {0, 0}, new int[] {2, 0},
-            new float[0], new float[0], new float[0], 1f, null, 0.0, ConstellationCrack.Flow.STILL, 0f);
+        ConstellationCrumbleCells c = night(new int[] {0, 0}, new int[] {2, 0});
         org.junit.jupiter.api.Assertions.assertEquals(0f, c.distanceToNight(cell / 2f, cell / 2f));
         org.junit.jupiter.api.Assertions.assertEquals(0f, c.distanceToNight(2.5f * cell, cell / 2f));
         org.junit.jupiter.api.Assertions.assertEquals(cell, c.distanceToNight(-cell, cell / 2f), 1e-6);
         org.junit.jupiter.api.Assertions.assertEquals(0.5f, c.distanceToNight(cell / 2f, cell + 0.5f), 1e-6);
-        ConstellationCrumbleCells none = new ConstellationCrumbleCells(0L, 0f, true, 4, new int[0], new int[0],
-            new float[0], new float[0], new float[0], 1f, null, 0.0, ConstellationCrack.Flow.STILL, 0f);
+        ConstellationCrumbleCells none = night(new int[0], new int[0]);
         org.junit.jupiter.api.Assertions.assertEquals(Float.MAX_VALUE, none.distanceToNight(0f, 0f));
+    }
+
+    private static ConstellationCrumbleCells night(int[] onPic, int[] offPic) {
+        return new ConstellationCrumbleCells(0L, new ConstellationCrumbleGrid(0L, 0f, true, 0, false, new float[5],
+            onPic, offPic, null), 1f, 0.0, ConstellationCrack.Flow.STILL, 0f);
     }
 }

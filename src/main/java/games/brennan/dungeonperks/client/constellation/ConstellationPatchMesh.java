@@ -72,12 +72,12 @@ final class ConstellationPatchMesh {
 
     /**
      * Draw at {@code alpha} (the shader colour; vertex colours carry each vertex's own share) with
-     * {@code shader}, the level's rotation {@code view} and the current projection. The caller sets blend,
+     * {@code shader}, the level's rotation {@code view} on top of the current model view, and the current projection. The caller sets blend,
      * cull, stencil and textures as for any patch draw.
      */
     void draw(Matrix4f view, ShaderInstance shader, float alpha) {
         if (buffer == null || empty || shader == null || alpha <= 0f) return;
-        MODEL_VIEW.set(view).mul(ConstellationGeometry.patchMatrix(PATCH));
+        MODEL_VIEW.set(RenderSystem.getModelViewMatrix()).mul(view).mul(ConstellationGeometry.patchMatrix(PATCH));
         RenderSystem.setShaderColor(1f, 1f, 1f, alpha);
         buffer.bind();
         buffer.drawWithShader(MODEL_VIEW, RenderSystem.getProjectionMatrix(), shader);

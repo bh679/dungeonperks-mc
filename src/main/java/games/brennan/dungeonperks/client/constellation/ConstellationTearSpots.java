@@ -133,16 +133,11 @@ final class ConstellationTearSpots {
         return lineLength;
     }
 
-    /** Takes one square of the solid band, corners {@code (x0, y0)} and {@code (x1, y1)} in radii. */
-    interface SquareSink {
-        void square(float x0, float y0, float x1, float y1);
-    }
-
     /**
      * The band the sparks cover, filled: every spot's whole square, always lit. Squares share their edges
      * exactly and never overlap, so a see-through band is one even shade, corners included.
      */
-    void fill(SquareSink out) {
+    void fill(ConstellationCrumbleGrid.SquareSink out) {
         float step = cell / ConstellationCrack.SUB;
         for (int k = 0; k < count; k++) {
             out.square(fi[k] * step, fj[k] * step, (fi[k] + 1) * step, (fj[k] + 1) * step);

@@ -634,24 +634,31 @@ public final class ConstellationSky {
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
     }
 
-    /** Counts frames, so the crumble is worked out once per frame ({@link ConstellationCrumbleCells}). */
+    /** Counts frames, so a frame's passes all draw the same crumble ({@link ConstellationCrumbleCells}). */
     private static long frame;
-    private static ConstellationCrumbleCells crumble;
+    /** The crumble as last drawn: with the crack (the patch), and without (a window block's sky). */
+    private static ConstellationCrumbleCells crackCrumble, plainCrumble;
 
-    /** A new frame has begun: the crumble is worked out afresh the first time it is drawn. */
+    /** A new frame has begun: the crumble is looked at afresh the first time it is drawn. */
     static void newFrame() {
         frame++;
     }
 
-    /** This frame's crumble for a middle of {@code core}, worked out on the first ask. */
+    /** This frame's crumble for a middle of {@code core}; its grid is worked out again only when {@linkplain ConstellationCrumbleGrid#due due}. */
     private static ConstellationCrumbleCells crumbleCells(float core, float[] sq, float gw, float gh) {
         boolean crack = crackPlaying();
-        ConstellationCrumbleCells c = crumble;
-        if (c == null || c.frame() != frame || c.core() != core || c.crack() != crack) {
-            c = ConstellationCrumbleCells.workOut(frame, core, crack ? ConstellationClient.OPENING : null, sq, gw, gh,
-                labelCells(ConstellationCrumble.CELL));
-            crumble = c;
+        ConstellationCrumbleCells c = crack ? crackCrumble : plainCrumble;
+        if (c != null && c.frame() == frame) return c;
+        ConstellationCrack.Opening op = crack ? ConstellationClient.OPENING : null;
+        ConstellationCrumbleGrid grid = c == null ? null : c.grid();
+        long now = net.minecraft.Util.getMillis();
+        if (ConstellationCrumbleGrid.due(grid, now, core, op, sq, gw, gh)) {
+            grid = ConstellationCrumbleGrid.workOut(grid, now, core, op, sq, gw, gh,
+                labelCells(ConstellationCrumble.CELL), ConstellationCrumble.clock());
         }
+        c = ConstellationCrumbleCells.of(frame, grid, op);
+        if (crack) crackCrumble = c;
+        else plainCrumble = c;
         return c;
     }
 
@@ -662,66 +669,15 @@ public final class ConstellationSky {
      */
     private static void drawCrumble(Matrix4f view, float alpha, float core) {
         float[] sq = SkyViewAccess.skySquare(texture.guiWidth(), texture.guiHeight());
-        float gw = texture.guiWidth(), gh = texture.guiHeight();
-        float cell = ConstellationCrumble.CELL;
-        ConstellationCrumbleCells c = crumbleCells(core, sq, gw, gh);
-        int night = SkyDomeDraw.argb(alpha, PerksScreen.SKY_BG & 0xFFFFFF);
-
+        ConstellationCrumbleCells c = crumbleCells(core, sq, texture.guiWidth(), texture.guiHeight());
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableCull();
-        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
-        // One builder at a time: they share the Tesselator's buffer.
-        int[] off = c.offPic();
-        if (off.length > 0) {
-            BufferBuilder fill = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-            for (int k = 0; k < off.length; k += 2) {
-                int i = off[k], j = off[k + 1];
-                corner(fill, view, c, i, j).setColor(night);
-                corner(fill, view, c, i + 1, j).setColor(night);
-                corner(fill, view, c, i + 1, j + 1).setColor(night);
-                corner(fill, view, c, i, j + 1).setColor(night);
-            }
-            RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            BufferUploader.drawWithShader(fill.buildOrThrow());
-        }
-        float picAlpha = alpha * c.picReveal();
-        int[] on = c.onPic();
-        if (on.length > 0 && picAlpha > 0f) {
-            int white = SkyDomeDraw.argb(picAlpha, 0xFFFFFF);
-            BufferBuilder pic = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            for (int k = 0; k < on.length; k += 2) {
-                int i = on[k], j = on[k + 1];
-                float x0 = i * cell, y0 = j * cell, x1 = x0 + cell, y1 = y0 + cell;
-                corner(pic, view, c, i, j).setUv(u(x0, sq, gw), v(y0, sq, gh)).setColor(white);
-                corner(pic, view, c, i + 1, j).setUv(u(x1, sq, gw), v(y0, sq, gh)).setColor(white);
-                corner(pic, view, c, i + 1, j + 1).setUv(u(x1, sq, gw), v(y1, sq, gh)).setColor(white);
-                corner(pic, view, c, i, j + 1).setUv(u(x0, sq, gw), v(y1, sq, gh)).setColor(white);
-            }
-            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-            RenderSystem.setShaderTexture(0, texture.location());
-            BufferUploader.drawWithShader(pic.buildOrThrow());
-        }
-        if (c.crack()) drawTear(view, alpha * c.tearGlow(), c);
+        ConstellationSkyMeshes.drawNight(view, alpha, c.grid());
+        ConstellationSkyMeshes.drawNightPicture(view, alpha * c.picReveal(), c.grid(), texture.location());
+        if (c.grid().crack()) drawTear(view, alpha * c.tearGlow(), c);
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
-    }
-
-    /** Cell corner {@code (i, j)} of {@code c}, its point already worked out. */
-    private static com.mojang.blaze3d.vertex.VertexConsumer corner(BufferBuilder bb, Matrix4f view,
-                                                                   ConstellationCrumbleCells c, int i, int j) {
-        int k = c.corner(i, j);
-        return bb.addVertex(view, c.px()[k], c.py()[k], c.pz()[k]);
-    }
-
-    /** The picture's {@code u} at patch {@code x} (radii). */
-    private static float u(float x, float[] sq, float gw) {
-        return (sq[0] + x * sq[2]) / gw;
-    }
-
-    /** The picture's {@code v} at patch {@code y} (radii). */
-    private static float v(float y, float[] sq, float gh) {
-        return (sq[1] - y * sq[2]) / gh;
     }
 
     /**
@@ -994,8 +950,8 @@ public final class ConstellationSky {
      * as last drawn: 0 inside it, else the distance to its edge in radii. Far off with no tear yet.
      */
     static float tearDistance(float[] hit) {
-        ConstellationCrumbleCells c = crumble;
-        if (hit == null || c == null || !c.crack()) return Float.MAX_VALUE;
+        ConstellationCrumbleCells c = crackCrumble;
+        if (hit == null || c == null) return Float.MAX_VALUE;
         return c.distanceToNight(hit[0], hit[1]);
     }
 
