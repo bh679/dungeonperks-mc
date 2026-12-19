@@ -1,5 +1,6 @@
 package games.brennan.dungeonperks.perks.tier1;
 
+import games.brennan.dungeonperks.perks.echo.EchoPerks;
 import games.brennan.dungeonperks.perks.Perks;
 import games.brennan.dungeonperks.perks.TierOnePerks;
 import net.minecraft.util.RandomSource;
@@ -35,9 +36,9 @@ public final class Friendliness {
         return (float) (recorded + (max - recorded) * gapClosed(rank));
     }
 
-    /** Friendliness rank of {@code target} as seen by a PlayerMob: 0 unless it is a player. */
+    /** Friendliness rank of {@code target} as seen by a PlayerMob: 0 unless it is a player or an echo. */
     public static int rankOf(LivingEntity target) {
-        return target instanceof Player player ? Perks.rank(player, TierOnePerks.FRIENDLINESS) : 0;
+        return EchoPerks.rank(target, TierOnePerks.FRIENDLINESS);
     }
 
     /**

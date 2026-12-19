@@ -1,5 +1,7 @@
 package games.brennan.dungeonperks.perks.effects.lover;
 
+import games.brennan.playermob.entity.PlayerMobEntity;
+import games.brennan.dungeonperks.perks.echo.EchoPerks;
 import games.brennan.dungeonperks.perks.PerksMod;
 import com.mojang.logging.LogUtils;
 import games.brennan.dungeonperks.perks.Perks;
@@ -62,10 +64,12 @@ public final class PetHealthEffects {
         if (!(event.getEntity() instanceof OwnableEntity ownable) || !(event.getEntity() instanceof LivingEntity pet)) return;
         UUID ownerId = ownable.getOwnerUUID();
         if (ownerId == null) return;
-        Player owner = event.getLevel().getServer() == null ? null
+        LivingEntity owner = event.getLevel().getServer() == null ? null
             : event.getLevel().getServer().getPlayerList().getPlayer(ownerId);
+        if (owner == null && event.getLevel() instanceof ServerLevel level
+                && level.getEntity(ownerId) instanceof PlayerMobEntity echo && !EchoPerks.of(echo).isEmpty()) owner = echo;
         if (owner == null) return;
-        apply(pet, Perks.rank(owner, LoverPerkIds.PET_HEALTH));
+        apply(pet, EchoPerks.rank(owner, LoverPerkIds.PET_HEALTH));
     }
 
     /** Re-applies the bonus to every loaded pet the player owns; rank changes are rare so a scan is fine. */

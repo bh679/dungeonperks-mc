@@ -1,7 +1,6 @@
 package games.brennan.dungeonperks.perks.aura;
 
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
 import java.util.List;
@@ -20,10 +19,10 @@ public record AuraDef(String perkId, List<ResourceLocation> pool, List<ResourceL
                       Set<ResourceLocation> noLevels, AuraLadder ladder, int durationTicks, int topUpTicks,
                       boolean particles, Targets targets, String langGroup, int chipColour) {
 
-    /** Who an aura's owner can give its effects to. Server side only. */
+    /** Who an aura's owner (a player or an echo) can give its effects to. Server side only. */
     @FunctionalInterface
     public interface Targets {
-        boolean test(ServerPlayer owner, LivingEntity entity);
+        boolean test(LivingEntity owner, LivingEntity entity);
     }
 
     public AuraDef {

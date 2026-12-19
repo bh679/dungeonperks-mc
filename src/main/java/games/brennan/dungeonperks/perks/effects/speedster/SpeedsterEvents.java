@@ -1,5 +1,6 @@
 package games.brennan.dungeonperks.perks.effects.speedster;
 
+import net.minecraft.world.entity.LivingEntity;
 import games.brennan.dungeonperks.perks.PerksMod;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -38,7 +39,11 @@ public final class SpeedsterEvents {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        Player p = event.getEntity();
+        tickSprintSpeed(event.getEntity());
+    }
+
+    /** Holds the bonus on a player or an echo while it sprints. */
+    public static void tickSprintSpeed(LivingEntity p) {
         AttributeInstance speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed == null) return;
         double bonus = p.isSprinting() ? SpeedsterPerks.sprintSpeedBonus(p) : 0.0;

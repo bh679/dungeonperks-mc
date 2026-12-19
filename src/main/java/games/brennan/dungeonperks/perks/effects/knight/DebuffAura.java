@@ -97,7 +97,8 @@ public final class DebuffAura {
      * Who the Knight's debuffs land on: hostile mobs; PlayerMobs and neutral mobs (spiders and piglins
      * included) only while they are aggressive toward the Knight. Never a player, a pet, or a boss.
      */
-    static boolean isTarget(ServerPlayer owner, LivingEntity e) {
+    static boolean isTarget(LivingEntity owner, LivingEntity e) {
+        if (owner instanceof PlayerMobEntity echo) return isEchoTarget(echo, e);
         if (e == owner || !e.isAlive() || e.isSpectator() || e instanceof Player) return false;
         if (isBoss(e.getType()) || games.brennan.dungeonperks.perks.effects.warlock.minion.Minions.isMinion(e)) return false;
         if (e instanceof OwnableEntity pet && pet.getOwnerUUID() != null) return false;
@@ -107,12 +108,19 @@ public final class DebuffAura {
         return e instanceof Enemy;
     }
 
+    /** An echo's debuffs land only on what it is fighting: its target, players included, and mobs after it. */
+    private static boolean isEchoTarget(PlayerMobEntity echo, LivingEntity e) {
+        if (e == echo || !e.isAlive() || e.isSpectator() || isBoss(e.getType())) return false;
+        if (e instanceof Player player && player.isCreative()) return false;
+        return echo.getTarget() == e || e instanceof Mob mob && mob.getTarget() == echo;
+    }
+
     /** Hostile by class but calm until provoked (spiders in daylight, piglins when you wear gold). */
     private static final Set<EntityType<?>> NATURALLY_NEUTRAL =
         Set.of(EntityType.SPIDER, EntityType.CAVE_SPIDER, EntityType.PIGLIN);
 
     /** Targeting the Knight, or a neutral mob angry at them. */
-    static boolean isAggressiveToward(LivingEntity e, ServerPlayer owner) {
+    static boolean isAggressiveToward(LivingEntity e, LivingEntity owner) {
         if (e instanceof Mob mob && mob.getTarget() == owner) return true;
         return e instanceof NeutralMob neutral && neutral.isAngryAt(owner);
     }

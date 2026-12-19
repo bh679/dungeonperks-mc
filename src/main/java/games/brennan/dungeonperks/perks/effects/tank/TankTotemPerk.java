@@ -1,9 +1,10 @@
 package games.brennan.dungeonperks.perks.effects.tank;
 
+import net.minecraft.world.entity.LivingEntity;
+import games.brennan.dungeonperks.perks.echo.EchoPerks;
 import games.brennan.dungeonperks.perks.host.PerksHost;
 import games.brennan.dungeonperks.perks.PerksMod;
 import com.mojang.logging.LogUtils;
-import games.brennan.dungeonperks.perks.Perks;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -48,9 +49,9 @@ public final class TankTotemPerk {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onDeath(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (event.isCanceled()) return;
-        int rank = Perks.rank(player, TankPerks.TOTEM);
+        LivingEntity player = event.getEntity(); // or an echo: anything else has rank 0
+        if (event.isCanceled() || player.level().isClientSide()) return;
+        int rank = EchoPerks.rank(player, TankPerks.TOTEM);
         if (rank <= 0) return;
         if (!canSave(player, event.getSource())) return;
         long now = player.level().getGameTime();
@@ -60,20 +61,20 @@ public final class TankTotemPerk {
         save(player);
         long readyAt = now + TankPerks.totemCooldownTicks(rank);
         player.getPersistentData().putLong(READY_AT_TAG, readyAt);
-        games.brennan.dungeonperks.perks.cooldown.PerkCooldownEffects.sync(player);
+        if (player instanceof ServerPlayer sp) games.brennan.dungeonperks.perks.cooldown.PerkCooldownEffects.sync(sp);
         LOGGER.info("[DungeonTrain] Totem perk (rank {}) saved {} from {}; ready again in {} min",
             rank, player.getName().getString(), event.getSource().getMsgId(), String.format(java.util.Locale.ROOT, "%.1f", TankPerks.totemCooldownMinutes(rank)));
     }
 
-    /** True when this player's own Totem perk would save them from {@code source} now (Save Ally defers to it). */
-    public static boolean wouldSave(ServerPlayer player, DamageSource source) {
-        return Perks.rank(player, TankPerks.TOTEM) > 0 && canSave(player, source)
+    /** True when this player's or echo's own Totem perk would save them from {@code source} now (Save Ally defers to it). */
+    public static boolean wouldSave(LivingEntity player, DamageSource source) {
+        return EchoPerks.rank(player, TankPerks.TOTEM) > 0 && canSave(player, source)
             && isReady(player.getPersistentData(), player.level().getGameTime());
     }
 
     /** The perk never overrides Free Play, forced deaths, or anything a real totem would not stop. */
-    static boolean canSave(ServerPlayer player, DamageSource source) {
-        if (PerksHost.get().isFreePlay(player)) return false;
+    static boolean canSave(LivingEntity player, DamageSource source) {
+        if (player instanceof ServerPlayer sp && PerksHost.get().isFreePlay(sp)) return false;
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         return !PerksHost.get().isAbandonedRun(source);
     }
@@ -92,7 +93,7 @@ public final class TankTotemPerk {
     }
 
     /** Mirror of vanilla's totem save: 1 HP, effects cleared, Regen II, Absorption II, Fire Resistance. */
-    private static void save(ServerPlayer player) {
+    private static void save(LivingEntity player) {
         player.setHealth(SAVED_HEALTH);
         player.removeAllEffects();
         player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, REGEN_TICKS, REGEN_AMPLIFIER));

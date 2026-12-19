@@ -1,10 +1,10 @@
 package games.brennan.dungeonperks.perks.effects.knight;
 
+import games.brennan.dungeonperks.perks.echo.EchoPerks;
 import games.brennan.dungeonperks.perks.host.PerksHost;
 import games.brennan.dungeonperks.perks.PerksMod;
 import com.mojang.logging.LogUtils;
 import games.brennan.dungeonperks.perks.Perks;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -54,23 +54,22 @@ public final class KnightCombatEvents {
         LivingEntity victim = event.getEntity();
         if (victim.level().isClientSide) return;
         if (!(PerksHost.get().killer(victim, event.getSource()).orElse(null)
-                instanceof ServerPlayer killer)) return;
+                instanceof LivingEntity killer)) return;
         if (victim == killer || !killer.isAlive()) return;
 
-        int killBuff = Perks.rank(killer, KnightPerks.KILL_BUFF);
+        int killBuff = EchoPerks.rank(killer, KnightPerks.KILL_BUFF);
         if (killBuff > 0) grantStrength(killer, killBuff);
         int vampirism = PerksHost.get().isLightningKill(victim, event.getSource()) ? 0
-            : Perks.rank(killer, KnightPerks.VAMPIRISM);
+            : EchoPerks.rank(killer, KnightPerks.VAMPIRISM);
+        if (killBuff <= 0 && vampirism <= 0) return;
         float heal = KnightPerks.rollVampirismHeal(vampirism, killer.getRandom());
         if (heal > 0f) killer.heal(heal);
-        if (killBuff > 0 || vampirism > 0) {
-            LOGGER.debug("[DT-Perks] kill by {}: kill-buff rank {} (strength {} for {} t), vampirism rank {} heal {}",
-                killer.getScoreboardName(), killBuff, KnightPerks.strengthAmplifier(killBuff) + 1,
-                KnightPerks.strengthDurationTicks(killBuff), vampirism, heal);
-        }
+        LOGGER.debug("[DT-Perks] kill by {}: kill-buff rank {} (strength {} for {} t), vampirism rank {} heal {}",
+            killer.getScoreboardName(), killBuff, KnightPerks.strengthAmplifier(killBuff) + 1,
+            KnightPerks.strengthDurationTicks(killBuff), vampirism, heal);
     }
 
-    private static void grantStrength(ServerPlayer player, int rank) {
+    private static void grantStrength(LivingEntity player, int rank) {
         int amplifier = KnightPerks.strengthAmplifier(rank);
         int ticks = KnightPerks.strengthDurationTicks(rank);
         MobEffectInstance current = player.getEffect(MobEffects.DAMAGE_BOOST);
