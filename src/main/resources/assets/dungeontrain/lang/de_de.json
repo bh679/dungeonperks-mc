@@ -426,5 +426,14 @@
   "gui.dungeontrain.perks.story.points.other": "%s Freischaltpunkte",
   "gui.dungeontrain.perks.story.next_life": "Was nimmst du mit ins nächste Leben?",
   "gui.dungeontrain.perks.story.unlock": "Wer wirst du sein, wenn du wieder einsteigst?",
-  "gui.dungeontrain.perks.story.select": "Wähle einen Perk, um zu sehen, was er birgt."
+  "gui.dungeontrain.perks.story.select": "Wähle einen Perk, um zu sehen, was er birgt.",
+  "gui.dungeontrain.perks_off.title": "Perks sind aus",
+  "gui.dungeontrain.perks_off.body": "Dungeon Perks %1$s passt nicht zu Dungeon Train %2$s. Perks funktionieren erst wieder, wenn du das behebst. Deine freigeschalteten Perks sind sicher.",
+  "gui.dungeontrain.perks_off.harder": "Ohne Perks sind Fahrten schwerer.",
+  "gui.dungeontrain.perks_off.fix": "Aktualisiere dazu Dungeon Train oder entferne die Dungeon-Perks-Jar aus deinem Mods-Ordner. Dungeon Train hat sie schon eingebaut.",
+  "gui.dungeontrain.perks_off.update": "Update holen",
+  "gui.dungeontrain.perks_off.play": "Ohne Perks spielen",
+  "gui.dungeontrain.perks_off.quit": "Spiel beenden",
+  "chat.dungeontrain.perks_off.apple": "Perks sind aus, also heb dir das für später auf.",
+  "chat.dungeontrain.perks_off.server": "Perks sind auf diesem Server aus. Dungeon Perks und Dungeon Train passen dort nicht zusammen."
 }

@@ -423,5 +423,14 @@
   "gui.dungeontrain.perks.story.points.other": " %s 解锁点数",
   "gui.dungeontrain.perks.story.next_life": "你会把什么带进下一生？",
   "gui.dungeontrain.perks.story.unlock": "再次登车时，你会是谁？",
-  "gui.dungeontrain.perks.story.select": "选择一项特权，看看其中有什么。"
+  "gui.dungeontrain.perks.story.select": "选择一项特权，看看其中有什么。",
+  "gui.dungeontrain.perks_off.title": "特权已关闭",
+  "gui.dungeontrain.perks_off.body": "Dungeon Perks %1$s 与 Dungeon Train %2$s 不匹配，修复之前特权无法使用。你已解锁的特权不会丢失。",
+  "gui.dungeontrain.perks_off.harder": "没有特权，游戏会更难。",
+  "gui.dungeontrain.perks_off.fix": "要修复，请更新 Dungeon Train，或从 mods 文件夹中移除 Dungeon Perks 的 jar 文件。Dungeon Train 已经内置了它。",
+  "gui.dungeontrain.perks_off.update": "获取更新",
+  "gui.dungeontrain.perks_off.play": "不用特权继续玩",
+  "gui.dungeontrain.perks_off.quit": "退出游戏",
+  "chat.dungeontrain.perks_off.apple": "特权已关闭，这个先留着以后用。",
+  "chat.dungeontrain.perks_off.server": "此服务器的特权已关闭。它的 Dungeon Perks 与 Dungeon Train 不匹配。"
 }

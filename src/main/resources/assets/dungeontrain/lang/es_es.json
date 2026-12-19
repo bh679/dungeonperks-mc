@@ -426,5 +426,14 @@
   "gui.dungeontrain.perks.story.points.other": "%s puntos de desbloqueo",
   "gui.dungeontrain.perks.story.next_life": "¿Qué te llevarás a la próxima vida?",
   "gui.dungeontrain.perks.story.unlock": "¿Quién serás cuando vuelvas a subir?",
-  "gui.dungeontrain.perks.story.select": "Elige una ventaja para ver lo que guarda."
+  "gui.dungeontrain.perks.story.select": "Elige una ventaja para ver lo que guarda.",
+  "gui.dungeontrain.perks_off.title": "Las ventajas están desactivadas",
+  "gui.dungeontrain.perks_off.body": "Dungeon Perks %1$s no encaja con Dungeon Train %2$s, así que las ventajas no funcionarán hasta que lo arregles. Tus ventajas desbloqueadas están a salvo.",
+  "gui.dungeontrain.perks_off.harder": "Las partidas son más difíciles sin ventajas.",
+  "gui.dungeontrain.perks_off.fix": "Para arreglarlo, actualiza Dungeon Train o quita el archivo jar de Dungeon Perks de tu carpeta de mods. Dungeon Train ya lo lleva incluido.",
+  "gui.dungeontrain.perks_off.update": "Obtener la actualización",
+  "gui.dungeontrain.perks_off.play": "Jugar sin ventajas",
+  "gui.dungeontrain.perks_off.quit": "Salir del juego",
+  "chat.dungeontrain.perks_off.apple": "Las ventajas están desactivadas, así que esto se guarda para luego.",
+  "chat.dungeontrain.perks_off.server": "Las ventajas están desactivadas en este servidor. Su Dungeon Perks y su Dungeon Train no encajan."
 }

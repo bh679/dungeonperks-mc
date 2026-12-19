@@ -423,5 +423,14 @@
   "gui.dungeontrain.perks.story.points.other": "해금 포인트 %s점",
   "gui.dungeontrain.perks.story.next_life": "다음 생으로 무엇을 가져가겠습니까?",
   "gui.dungeontrain.perks.story.unlock": "다시 탑승할 때, 당신은 누구일까요?",
-  "gui.dungeontrain.perks.story.select": "특성을 골라 무엇이 담겼는지 확인하세요."
+  "gui.dungeontrain.perks.story.select": "특성을 골라 무엇이 담겼는지 확인하세요.",
+  "gui.dungeontrain.perks_off.title": "특성이 꺼져 있습니다",
+  "gui.dungeontrain.perks_off.body": "Dungeon Perks %1$s 버전이 Dungeon Train %2$s 버전과 맞지 않아, 해결할 때까지 특성이 작동하지 않습니다. 잠금 해제한 특성은 안전합니다.",
+  "gui.dungeontrain.perks_off.harder": "특성이 없으면 플레이가 더 어렵습니다.",
+  "gui.dungeontrain.perks_off.fix": "해결하려면 Dungeon Train을 업데이트하거나 mods 폴더에서 Dungeon Perks jar 파일을 제거하세요. Dungeon Train에 이미 들어 있습니다.",
+  "gui.dungeontrain.perks_off.update": "업데이트 받기",
+  "gui.dungeontrain.perks_off.play": "특성 없이 플레이",
+  "gui.dungeontrain.perks_off.quit": "게임 종료",
+  "chat.dungeontrain.perks_off.apple": "특성이 꺼져 있어 나중을 위해 남겨 둡니다.",
+  "chat.dungeontrain.perks_off.server": "이 서버에서는 특성이 꺼져 있습니다. 서버의 Dungeon Perks와 Dungeon Train이 서로 맞지 않습니다."
 }

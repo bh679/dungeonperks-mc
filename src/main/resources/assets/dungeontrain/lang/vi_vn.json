@@ -423,5 +423,14 @@
   "gui.dungeontrain.perks.story.points.other": "%s điểm mở khóa",
   "gui.dungeontrain.perks.story.next_life": "Bạn sẽ mang gì sang đời sau?",
   "gui.dungeontrain.perks.story.unlock": "Bạn sẽ là ai khi lên tàu lần nữa?",
-  "gui.dungeontrain.perks.story.select": "Chọn một đặc quyền để xem bên trong có gì."
+  "gui.dungeontrain.perks.story.select": "Chọn một đặc quyền để xem bên trong có gì.",
+  "gui.dungeontrain.perks_off.title": "Đặc quyền đang tắt",
+  "gui.dungeontrain.perks_off.body": "Dungeon Perks %1$s không khớp với Dungeon Train %2$s, nên đặc quyền sẽ không hoạt động cho đến khi bạn sửa. Các đặc quyền đã mở khóa vẫn an toàn.",
+  "gui.dungeontrain.perks_off.harder": "Chơi không có đặc quyền sẽ khó hơn.",
+  "gui.dungeontrain.perks_off.fix": "Để sửa, hãy cập nhật Dungeon Train hoặc xóa tệp jar Dungeon Perks khỏi thư mục mods. Dungeon Train đã có sẵn nó.",
+  "gui.dungeontrain.perks_off.update": "Tải bản cập nhật",
+  "gui.dungeontrain.perks_off.play": "Chơi không có đặc quyền",
+  "gui.dungeontrain.perks_off.quit": "Thoát trò chơi",
+  "chat.dungeontrain.perks_off.apple": "Đặc quyền đang tắt, nên thứ này được để dành cho sau.",
+  "chat.dungeontrain.perks_off.server": "Đặc quyền đang tắt trên máy chủ này. Dungeon Perks và Dungeon Train của máy chủ không khớp nhau."
 }

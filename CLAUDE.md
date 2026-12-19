@@ -49,12 +49,19 @@ standalone host (`host/standalone/`). Standalone play:
 Standalone listeners (`StandaloneEvents`, `StandaloneClientEvents`) are registered only when no host
 is installed, so none of them runs inside Dungeon Train.
 
-**No standalone fallback inside Dungeon Train.** With the `dungeontrain` jar installed, every host must be
-the train's: `HostLoader#requireHostsIfHosted` (run from the mod constructor, the client two on clients only)
-stops mod loading with a message naming the missing hosts. A server prints it and stops; a client crashes in
-Veil before NeoForge's error screen shows, so there the message is only in `latest.log`. Quietly running standalone there would switch
-perks on for every player. So renaming a host interface needs a Dungeon Train release that renames its
-`META-INF/services` files too.
+**A Dungeon Train that doesn't fit: perks off, never standalone.** With the `dungeontrain` jar installed,
+`HostLoader#checkHosts` (first thing in the mod constructor; the client hosts on clients only) looks for hosts that are
+missing or lack a method this build calls:
+
+| Found | Result |
+|---|---|
+| Nothing missing | Perks run as Dungeon Train says |
+| Anything else missing | `HostMismatch` is set: `PerksGate` is off for the session, `GapFillingHost` has the standalone host answer what the train can't, the title screen shows `PerksOffScreen`, servers tell players in chat, cosmic apples can't be eaten |
+| `PerksHost` itself, or its `isPerksTestWorld` / `markPerksTestWorld` | Loading stops (message in `latest.log`): test worlds could not be kept off the record |
+
+Running standalone there would switch perks on for every player. A new host method needs a Dungeon Train release that
+answers it, or a default body. Never remove what Dungeon Train calls: nothing catches that. Dungeon Train before
+0.2562.0 has its own perks under the same ids, so `neoforge.mods.toml` refuses it.
 
 **Load order.** The mod loads `AFTER` its required mods (Sable, PlayerMob, AIN, AIS, Exposure, Polaroid), as
 Dungeon Train does, so its listeners keep one order against theirs (mods with no ordering construct in parallel).

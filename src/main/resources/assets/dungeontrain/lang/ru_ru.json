@@ -423,5 +423,14 @@
   "gui.dungeontrain.perks.story.points.one": "%s очко разблокировки",
   "gui.dungeontrain.perks.story.next_life": "Что ты возьмёшь в следующую жизнь?",
   "gui.dungeontrain.perks.story.unlock": "Кем ты станешь, когда снова сядешь в поезд?",
-  "gui.dungeontrain.perks.story.select": "Выбери перк, чтобы узнать, что в нём."
+  "gui.dungeontrain.perks.story.select": "Выбери перк, чтобы узнать, что в нём.",
+  "gui.dungeontrain.perks_off.title": "Перки отключены",
+  "gui.dungeontrain.perks_off.body": "Dungeon Perks %1$s не подходит к Dungeon Train %2$s, поэтому перки не будут работать, пока ты это не исправишь. Открытые перки в безопасности.",
+  "gui.dungeontrain.perks_off.harder": "Без перков играть сложнее.",
+  "gui.dungeontrain.perks_off.fix": "Чтобы исправить это, обнови Dungeon Train или убери jar-файл Dungeon Perks из папки mods. В Dungeon Train он уже встроен.",
+  "gui.dungeontrain.perks_off.update": "Скачать обновление",
+  "gui.dungeontrain.perks_off.play": "Играть без перков",
+  "gui.dungeontrain.perks_off.quit": "Выйти из игры",
+  "chat.dungeontrain.perks_off.apple": "Перки отключены, так что это останется на потом.",
+  "chat.dungeontrain.perks_off.server": "На этом сервере перки отключены. Его версии Dungeon Perks и Dungeon Train не подходят друг другу."
 }

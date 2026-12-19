@@ -7,6 +7,7 @@ import games.brennan.dungeonperks.host.standalone.StandaloneConfig;
 import games.brennan.dungeonperks.host.standalone.StandaloneEvents;
 import games.brennan.dungeonperks.perks.PerksMod;
 import games.brennan.dungeonperks.perks.host.HostLoader;
+import games.brennan.dungeonperks.perks.host.HostMismatch;
 import games.brennan.dungeonperks.perks.host.PerksHost;
 import games.brennan.dungeonperks.perks.net.PerkPackets;
 import net.neoforged.bus.api.IEventBus;
@@ -42,24 +43,27 @@ public final class DungeonPerks {
     }
 
     public DungeonPerks(IEventBus modBus, ModContainer container) {
+        // First, before any perk code asks a host: inside Dungeon Train a mismatch turns perks off, never standalone.
+        java.util.List<String> hostTypes = new java.util.ArrayList<>(HostLoader.COMMON_HOSTS);
+        if (FMLEnvironment.dist.isClient()) hostTypes.addAll(HostLoader.CLIENT_HOSTS);
+        boolean hosted = HostLoader.checkHosts(hostTypes) || HostLoader.installed(PerksHost.class);
+        LOGGER.info("[DungeonPerks] {}", hosted ? "Hosted by a game mode." : "Standalone play.");
         PerksMod.register(modBus);
         // the "unlock points spent" rule; a host installs the same one, so installing it twice is harmless
         games.brennan.dungeonperks.perks.PerkBalances.install();
         LOOT_MODIFIERS.register(modBus);
         modBus.addListener(DungeonPerks::registerPayloads);
 
-        // Inside Dungeon Train every host must be the train's, or loading stops here: never a quiet standalone game.
-        HostLoader.requireHostsIfHosted(HostLoader.COMMON_HOSTS);
-        if (FMLEnvironment.dist.isClient()) HostLoader.requireHostsIfHosted(HostLoader.CLIENT_HOSTS);
-
-        boolean hosted = HostLoader.installed(PerksHost.class);
-        LOGGER.info("[DungeonPerks] {}", hosted ? "Hosted by a game mode." : "Standalone play.");
         if (!hosted) {
             // a host (Dungeon Train) sets its own rules, so its players get no dungeonperks-server.toml
             container.registerConfig(ModConfig.Type.SERVER, StandaloneConfig.SPEC);
             games.brennan.dungeonperks.host.standalone.StandaloneBlocks.register(modBus);
             NeoForge.EVENT_BUS.register(StandaloneEvents.class);
             if (FMLEnvironment.dist.isClient()) ClientOnly.registerStandalone(modBus);
+        }
+        if (HostMismatch.present()) {
+            NeoForge.EVENT_BUS.register(games.brennan.dungeonperks.perks.PerksOffChat.class);
+            if (FMLEnvironment.dist.isClient()) ClientOnly.registerPerksOffNotice();
         }
     }
 
@@ -69,6 +73,10 @@ public final class DungeonPerks {
 
     /** Kept apart so a dedicated server never loads client classes. */
     private static final class ClientOnly {
+        static void registerPerksOffNotice() {
+            NeoForge.EVENT_BUS.register(games.brennan.dungeonperks.client.perks.PerksOffNotice.class);
+        }
+
         static void registerStandalone(IEventBus modBus) {
             games.brennan.dungeonperks.host.standalone.StandaloneClientSetup.register(modBus, NeoForge.EVENT_BUS);
             NeoForge.EVENT_BUS.register(games.brennan.dungeonperks.host.standalone.StandaloneClientEvents.class);

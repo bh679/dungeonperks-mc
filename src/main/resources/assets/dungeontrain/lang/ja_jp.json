@@ -423,5 +423,14 @@
   "gui.dungeontrain.perks.story.points.other": "解放ポイント %s",
   "gui.dungeontrain.perks.story.next_life": "次の命へ、何を持っていく？",
   "gui.dungeontrain.perks.story.unlock": "また乗り込むとき、あなたは誰になる？",
-  "gui.dungeontrain.perks.story.select": "パークを選んで、その中身を確かめよう。"
+  "gui.dungeontrain.perks.story.select": "パークを選んで、その中身を確かめよう。",
+  "gui.dungeontrain.perks_off.title": "パークは無効です",
+  "gui.dungeontrain.perks_off.body": "Dungeon Perks %1$s は Dungeon Train %2$s に対応していないため、直すまでパークは使えません。解放済みのパークは無事です。",
+  "gui.dungeontrain.perks_off.harder": "パークがないと難易度が上がります。",
+  "gui.dungeontrain.perks_off.fix": "直すには、Dungeon Train を更新するか、mods フォルダーから Dungeon Perks の jar を削除してください。Dungeon Train には最初から入っています。",
+  "gui.dungeontrain.perks_off.update": "更新を入手",
+  "gui.dungeontrain.perks_off.play": "パークなしで遊ぶ",
+  "gui.dungeontrain.perks_off.quit": "ゲームを終了",
+  "chat.dungeontrain.perks_off.apple": "パークが無効なので、これは後にとっておきます。",
+  "chat.dungeontrain.perks_off.server": "このサーバーではパークが無効です。サーバーの Dungeon Perks と Dungeon Train が合っていません。"
 }

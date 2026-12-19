@@ -426,5 +426,14 @@
   "gui.dungeontrain.perks.story.points.other": "%s punti sblocco",
   "gui.dungeontrain.perks.story.next_life": "Cosa porterai nella prossima vita?",
   "gui.dungeontrain.perks.story.unlock": "Chi sarai quando salirai di nuovo a bordo?",
-  "gui.dungeontrain.perks.story.select": "Scegli un vantaggio per vedere cosa contiene."
+  "gui.dungeontrain.perks.story.select": "Scegli un vantaggio per vedere cosa contiene.",
+  "gui.dungeontrain.perks_off.title": "I vantaggi sono disattivati",
+  "gui.dungeontrain.perks_off.body": "Dungeon Perks %1$s non è adatto a Dungeon Train %2$s, quindi i vantaggi non funzioneranno finché non risolvi. I vantaggi che hai sbloccato sono al sicuro.",
+  "gui.dungeontrain.perks_off.harder": "Le partite sono più difficili senza vantaggi.",
+  "gui.dungeontrain.perks_off.fix": "Per risolvere, aggiorna Dungeon Train o togli il file jar di Dungeon Perks dalla cartella mods. Dungeon Train lo include già.",
+  "gui.dungeontrain.perks_off.update": "Scarica l'aggiornamento",
+  "gui.dungeontrain.perks_off.play": "Gioca senza vantaggi",
+  "gui.dungeontrain.perks_off.quit": "Esci dal gioco",
+  "chat.dungeontrain.perks_off.apple": "I vantaggi sono disattivati, quindi questo resta da parte per dopo.",
+  "chat.dungeontrain.perks_off.server": "I vantaggi sono disattivati su questo server. Le sue versioni di Dungeon Perks e Dungeon Train non combaciano."
 }
