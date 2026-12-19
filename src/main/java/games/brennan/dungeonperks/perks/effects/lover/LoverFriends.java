@@ -1,5 +1,6 @@
 package games.brennan.dungeonperks.perks.effects.lover;
 
+import games.brennan.playermob.entity.DispositionResolver;
 import games.brennan.dungeonperks.perks.host.PerksHost;
 import games.brennan.playermob.entity.PlayerMobEntity;
 import net.minecraft.world.entity.Entity;
@@ -17,7 +18,7 @@ public final class LoverFriends {
     private LoverFriends() {}
 
     /** A living friend, for gifts and the aura. */
-    public static boolean isFriend(Player lover, Entity entity) {
+    public static boolean isFriend(LivingEntity lover, Entity entity) {
         return entity instanceof LivingEntity living && living.isAlive() && isFriendKind(lover, entity);
     }
 
@@ -26,8 +27,9 @@ public final class LoverFriends {
      * where the victim's health is already 0. A pet counts when its owner is a player (or not loaded);
      * a pet a PlayerMob or Echo owns does not.
      */
-    public static boolean isFriendKind(Player lover, Entity entity) {
+    public static boolean isFriendKind(LivingEntity lover, Entity entity) {
         if (lover == null || !(entity instanceof LivingEntity) || entity == lover || entity.isSpectator()) return false;
+        if (lover instanceof PlayerMobEntity echo) return isEchoFriend(echo, (LivingEntity) entity);
         if (entity instanceof Player) return true;
         if (entity instanceof OwnableEntity pet) {
             if (pet.getOwnerUUID() == null) return false;
@@ -36,6 +38,13 @@ public final class LoverFriends {
         }
         if (entity instanceof PlayerMobEntity mob) return likes(mob.feelingToward(lover));
         return false;
+    }
+
+    /** An echo's friends: its own pets, and the players and PlayerMobs it loves. */
+    private static boolean isEchoFriend(PlayerMobEntity echo, LivingEntity entity) {
+        if (entity instanceof OwnableEntity pet) return echo.getUUID().equals(pet.getOwnerUUID());
+        if (!(entity instanceof Player) && !(entity instanceof PlayerMobEntity)) return false;
+        return echo.getTarget() != entity && echo.feelingToward(entity) >= DispositionResolver.FEELING_LOVE;
     }
 
     /** True when a PlayerMob's feeling toward the Lover counts as friendly. */

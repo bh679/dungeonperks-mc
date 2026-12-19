@@ -1,9 +1,14 @@
 package games.brennan.dungeonperks.perks.effects.lover;
 
+import java.util.ArrayList;
+import java.util.List;
+import games.brennan.dungeonperks.perks.PerksGate;
+import games.brennan.playermob.entity.PlayerMobEntity;
+import games.brennan.dungeonperks.perks.echo.EchoPerksNbt;
+import games.brennan.dungeonperks.perks.echo.EchoPerks;
 import games.brennan.dungeonperks.perks.host.PerksHost;
 import games.brennan.dungeonperks.perks.PerksMod;
 import com.mojang.logging.LogUtils;
-import games.brennan.dungeonperks.perks.Perks;
 import games.brennan.dungeonperks.perks.effects.tank.TankTotemPerk;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -49,18 +54,18 @@ public final class SaveAllyEffects {
         if (!(victim.level() instanceof ServerLevel level)) return;
         if (!canSave(event.getSource())) return;
         // the friend's own Totem perk goes first (same priority, so whichever runs first, it wins)
-        if (victim instanceof ServerPlayer self && TankTotemPerk.wouldSave(self, event.getSource())) return;
+        if (TankTotemPerk.wouldSave(victim, event.getSource())) return;
         long now = level.getGameTime();
-        ServerPlayer lover = nearestReadyLover(level, victim, now);
+        LivingEntity lover = nearestReadyLover(level, victim, now);
         if (lover == null) return;
 
         event.setCanceled(true);
         save(victim);
-        int rank = Perks.rank(lover, LoverPerkIds.SAVE_ALLY);
+        int rank = EchoPerks.rank(lover, LoverPerkIds.SAVE_ALLY);
         lover.getPersistentData().putLong(READY_AT_TAG, now + SaveAllyMath.everyTicks(rank));
-        games.brennan.dungeonperks.perks.cooldown.PerkCooldownEffects.sync(lover);
+        if (lover instanceof ServerPlayer sp) games.brennan.dungeonperks.perks.cooldown.PerkCooldownEffects.sync(sp);
         LOGGER.info("[DungeonTrain] Save Ally (rank {}) by {} saved {} from {}", rank,
-            lover.getGameProfile().getName(), victim.getName().getString(), event.getSource().getMsgId());
+            lover.getScoreboardName(), victim.getName().getString(), event.getSource().getMsgId());
     }
 
     /** What a real totem also refuses: void and {@code /kill}, and every DT abandon cause. */
@@ -69,17 +74,23 @@ public final class SaveAllyEffects {
         return !PerksHost.get().isAbandonedRun(source);
     }
 
-    private static ServerPlayer nearestReadyLover(ServerLevel level, LivingEntity victim, long now) {
-        ServerPlayer best = null;
+    private static LivingEntity nearestReadyLover(ServerLevel level, LivingEntity victim, long now) {
+        if (!PerksGate.isOn()) return null;
+        List<LivingEntity> lovers = new ArrayList<>(level.players());
+        lovers.addAll(level.getEntitiesOfClass(PlayerMobEntity.class,
+            victim.getBoundingBox().inflate(SaveAllyMath.range(EchoPerksNbt.MAX_RANK)),
+            echo -> EchoPerks.rank(echo, LoverPerkIds.SAVE_ALLY) > 0));
+        LivingEntity best = null;
         double bestDist = Double.MAX_VALUE;
-        for (ServerPlayer p : level.players()) {
+        for (LivingEntity p : lovers) {
             if (p == victim || !p.isAlive() || p.isSpectator()) continue;
-            int rank = Perks.rank(p, LoverPerkIds.SAVE_ALLY);
+            int rank = EchoPerks.rank(p, LoverPerkIds.SAVE_ALLY);
             if (rank <= 0) continue;
             int range = SaveAllyMath.range(rank);
             double dist = p.distanceToSqr(victim);
             if (dist > (double) range * range || dist >= bestDist) continue;
-            if (!isReady(p.getPersistentData(), now) || PerksHost.get().isFreePlay(p)) continue;
+            if (!isReady(p.getPersistentData(), now)) continue;
+            if (p instanceof ServerPlayer sp && PerksHost.get().isFreePlay(sp)) continue;
             if (!LoverFriends.isFriendKind(p, victim)) continue;
             best = p;
             bestDist = dist;

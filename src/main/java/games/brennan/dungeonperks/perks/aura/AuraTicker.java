@@ -1,5 +1,8 @@
 package games.brennan.dungeonperks.perks.aura;
 
+import java.util.Set;
+import games.brennan.playermob.entity.PlayerMobEntity;
+import games.brennan.dungeonperks.perks.echo.EchoPerks;
 import net.neoforged.neoforge.network.PacketDistributor;
 import games.brennan.dungeonperks.perks.PerksMod;
 import games.brennan.dungeonperks.perks.registry.PerkAttachments;
@@ -54,13 +57,19 @@ public final class AuraTicker {
         }
     }
 
-    private static void tick(ServerPlayer player, AuraDef def) {
-        int rank = Perks.rank(player, def.perkId());
+    /** An echo's auras, once a second, spread over ticks by its id. */
+    public static void tickEcho(PlayerMobEntity echo) {
+        if ((echo.tickCount + echo.getId()) % PERIOD != 0) return;
+        for (AuraDef def : Auras.all()) tick(echo, def);
+    }
+
+    private static void tick(LivingEntity player, AuraDef def) {
+        int rank = EchoPerks.rank(player, def.perkId());
         if (rank <= 0) return;
         AuraLadder.Shape shape = def.ladder().shape(rank);
         if (shape.count() == 0) return;
         AuraDraws draws = ensureDraws(player, def, shape);
-        var off = player.getData(PerkAttachments.PERK_AURA_TOGGLES.get()).off(def.perkId());
+        Set<ResourceLocation> off = toggles(player).off(def.perkId());
 
         int count = Math.min(shape.count(), draws.effects().size());
         int maxRange = 0;
@@ -98,16 +107,30 @@ public final class AuraTicker {
     }
 
     /** Roll the player's draws forward to {@code shape}; stores and syncs only when something new was rolled. */
-    private static AuraDraws ensureDraws(ServerPlayer player, AuraDef def, AuraLadder.Shape shape) {
-        AuraState.Draws all = player.getData(PerkAttachments.PERK_AURA_DRAWS.get());
+    private static AuraDraws ensureDraws(LivingEntity player, AuraDef def, AuraLadder.Shape shape) {
+        AuraState.Draws all = draws(player);
         AuraDraws before = all.of(def.perkId());
-        var off = player.getData(PerkAttachments.PERK_AURA_TOGGLES.get()).off(def.perkId());
+        Set<ResourceLocation> off = toggles(player).off(def.perkId());
         AuraDraws after = AuraRoller.extend(def, before, shape, off, bound -> player.getRandom().nextInt(bound));
         if (!after.equals(before)) {
-            player.setData(PerkAttachments.PERK_AURA_DRAWS.get(), all.with(def.perkId(), after));
-            sync(player);
+            if (player instanceof PlayerMobEntity echo) {
+                EchoPerks.set(echo, EchoPerks.of(echo).withDraws(def.perkId(), after));
+            } else if (player instanceof ServerPlayer sp) {
+                sp.setData(PerkAttachments.PERK_AURA_DRAWS.get(), all.with(def.perkId(), after));
+                sync(sp);
+            }
         }
         return after;
+    }
+
+    private static AuraState.Draws draws(LivingEntity owner) {
+        return owner instanceof PlayerMobEntity echo ? EchoPerks.of(echo).draws()
+            : owner.getData(PerkAttachments.PERK_AURA_DRAWS.get());
+    }
+
+    private static AuraState.Toggles toggles(LivingEntity owner) {
+        return owner instanceof PlayerMobEntity echo ? EchoPerks.of(echo).toggles()
+            : owner.getData(PerkAttachments.PERK_AURA_TOGGLES.get());
     }
 
     /** A switched-on/off request from the player's menu. Only an effect they have drawn can flip. */

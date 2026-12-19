@@ -1,7 +1,7 @@
 package games.brennan.dungeonperks.perks.effects.crafter;
 
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayDeque;
 
@@ -30,7 +30,7 @@ public final class EnchantContext {
 
     /** Mobs and players without Enchant Bonus skip the stack (one volatile read) unless a bracket is already open on this thread. */
     public static void pushOwner(Entity entity) {
-        OWNERS.enter(entity, entity instanceof Player player && CrafterRank.enchantBonus(player) > 0);
+        OWNERS.enter(entity, CrafterRank.enchantBonus(entity) > 0);
     }
 
     /** Never re-reads the rank: pops only what this bracket pushed (see {@link OwnerStack}). */
@@ -38,9 +38,9 @@ public final class EnchantContext {
         OWNERS.exit();
     }
 
-    /** The player the current enchantment read is for, or null. */
-    public static Player owner() {
-        return OWNERS.top() instanceof Player player ? player : null;
+    /** The player or echo the current enchantment read is for, or null. */
+    public static LivingEntity owner() {
+        return OWNERS.top() instanceof LivingEntity living ? living : null;
     }
 
     /**

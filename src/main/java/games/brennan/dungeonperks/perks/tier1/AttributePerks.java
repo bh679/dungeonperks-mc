@@ -1,8 +1,9 @@
 package games.brennan.dungeonperks.perks.tier1;
 
+import net.minecraft.world.entity.LivingEntity;
+import games.brennan.dungeonperks.perks.echo.EchoPerks;
 import games.brennan.dungeonperks.perks.PerkAttributeModifiers;
 import games.brennan.dungeonperks.perks.PerkEffect;
-import games.brennan.dungeonperks.perks.Perks;
 import games.brennan.dungeonperks.perks.TierOnePerks;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -46,12 +47,17 @@ public final class AttributePerks implements PerkEffect {
 
     @Override
     public void onPlayerReady(ServerPlayer player) {
-        applyHealth(player, Perks.rank(player, TierOnePerks.HEALTH));
-        applySpeed(player, Perks.rank(player, TierOnePerks.SPEED));
-        applyDamage(player, Perks.rank(player, TierOnePerks.DAMAGE));
+        applyAll(player);
     }
 
-    private static void applyHealth(ServerPlayer player, int rank) {
+    /** Sets all three bonuses to the ranks {@code entity}, a player or an echo, holds now. */
+    public static void applyAll(LivingEntity entity) {
+        applyHealth(entity, EchoPerks.rank(entity, TierOnePerks.HEALTH));
+        applySpeed(entity, EchoPerks.rank(entity, TierOnePerks.SPEED));
+        applyDamage(entity, EchoPerks.rank(entity, TierOnePerks.DAMAGE));
+    }
+
+    private static void applyHealth(LivingEntity player, int rank) {
         float before = player.getMaxHealth();
         PerkAttributeModifiers.apply(player, Attributes.MAX_HEALTH, TierOnePerks.HEALTH,
             healthBonus(rank), AttributeModifier.Operation.ADD_VALUE);
@@ -64,12 +70,12 @@ public final class AttributePerks implements PerkEffect {
         }
     }
 
-    private static void applySpeed(ServerPlayer player, int rank) {
+    private static void applySpeed(LivingEntity player, int rank) {
         PerkAttributeModifiers.apply(player, Attributes.MOVEMENT_SPEED, TierOnePerks.SPEED,
             speedMultiplierBonus(rank), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
 
-    private static void applyDamage(ServerPlayer player, int rank) {
+    private static void applyDamage(LivingEntity player, int rank) {
         PerkAttributeModifiers.apply(player, Attributes.ATTACK_DAMAGE, TierOnePerks.DAMAGE,
             damageBonus(rank), AttributeModifier.Operation.ADD_VALUE);
     }

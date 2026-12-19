@@ -1,5 +1,7 @@
 package games.brennan.dungeonperks.perks.effects.tank;
 
+import games.brennan.playermob.entity.PlayerMobEntity;
+import games.brennan.dungeonperks.perks.echo.EchoPerks;
 import games.brennan.dungeonperks.perks.PerksMod;
 import games.brennan.dungeonperks.perks.Perks;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,6 +40,14 @@ public final class TankHealingPerk {
         if (waited < interval) return;
         TICKS_WAITED.put(player.getUUID(), 0);
         if (player.getHealth() < player.getMaxHealth()) player.heal(TankPerks.healAmount(rank));
+    }
+
+    /** The same heal for an echo, timed by its own age, so nothing is kept per mob. */
+    public static void tickEcho(PlayerMobEntity echo) {
+        int rank = EchoPerks.rank(echo, TankPerks.HEALING);
+        int interval = TankPerks.healIntervalTicks(rank);
+        if (interval <= 0 || echo.tickCount % interval != 0) return;
+        if (echo.getHealth() < echo.getMaxHealth()) echo.heal(TankPerks.healAmount(rank));
     }
 
     @SubscribeEvent

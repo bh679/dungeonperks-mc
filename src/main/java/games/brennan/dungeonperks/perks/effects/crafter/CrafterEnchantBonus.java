@@ -1,8 +1,8 @@
 package games.brennan.dungeonperks.perks.effects.crafter;
 
+import net.minecraft.world.entity.LivingEntity;
 import games.brennan.dungeonperks.perks.PerksMod;
 import net.minecraft.core.Holder;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -29,7 +29,7 @@ public final class CrafterEnchantBonus {
 
     @SubscribeEvent
     public static void onGetLevels(GetEnchantmentLevelEvent event) {
-        Player owner = EnchantContext.owner();
+        LivingEntity owner = EnchantContext.owner();
         if (owner == null) return;
         int rank = CrafterRank.enchantBonus(owner);
         if (rank <= 0) return;
