@@ -1,16 +1,19 @@
 package games.brennan.dungeonperks.client.constellation;
 
+import games.brennan.dungeonperks.client.perks.host.SkyHost;
 import games.brennan.dungeonperks.perks.PerksMod;
 import games.brennan.dungeonperks.perks.block.ConstellationBlocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
@@ -19,7 +22,8 @@ import org.joml.Vector3f;
  *
  * <p>Drawn at {@code AFTER_WEATHER}, the last level stage, so it covers terrain, carriages, entities,
  * particles and weather, but the hand and HUD still draw over it. Everything else on screen stays the
- * world: only the disc is the night sky.</p>
+ * world: only the disc is the night sky. Under a shader pack it waits for the pack's final pass
+ * ({@link ConstellationDrawStage}).</p>
  */
 @EventBusSubscriber(modid = PerksMod.MOD_ID, value = Dist.CLIENT)
 public final class ConstellationClient {
@@ -72,6 +76,7 @@ public final class ConstellationClient {
     @SubscribeEvent
     public static void onFrameStart(RenderFrameEvent.Pre event) {
         ConstellationSky.newFrame();
+        waiting = null; // a frame that never finished leaves nothing for this one
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (mc.level == null || player == null) {
@@ -152,21 +157,43 @@ public final class ConstellationClient {
         STARS.step(dt, wanted, target, starsEdge, view);
     }
 
+    /** The level's frame as the weather stage had it, for {@link #onLevelDone}; null when nothing waits. */
+    private record Waiting(Matrix4f view, Matrix4f projection, net.minecraft.world.phys.Vec3 cam, float partialTick) {}
+
+    private static Waiting waiting;
+
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
-            ConstellationSky.drawLateTear(); // only ever asked for under a shader pack
-            return;
-        }
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) return;
-        if (alpha <= 0f) return;
-        Minecraft mc = Minecraft.getInstance();
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || alpha <= 0f) return;
+        // Always here: they end at the tear's edge, and packs draw plain coloured shapes without fog.
         ShootingStarsDraw.draw(STARS.streaks(), ConstellationGeometry.forward(), starsEdge,
             event.getModelViewMatrix(), event.getProjectionMatrix());
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        net.minecraft.world.phys.Vec3 cam = event.getCamera().getPosition();
-        ConstellationSky.drawPatch(event.getModelViewMatrix(), event.getProjectionMatrix(), alpha,
-            ConstellationEdge.current(), cam, partial);
+        Waiting now = new Waiting(new Matrix4f(event.getModelViewMatrix()), new Matrix4f(event.getProjectionMatrix()),
+            event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+        if (ConstellationDrawStage.pick(SkyHost.get().shadersActive()) == ConstellationDrawStage.LEVEL_DONE) {
+            ConstellationSky.markBlocksInPack(now.view(), now.projection(), now.cam(), now.partialTick());
+            waiting = now;
+        } else {
+            drawPatch(now, false);
+        }
+    }
+
+    /**
+     * Under a shader pack, the patch: after the pack's final pass, in the frame the weather stage kept.
+     * Low priority, so it goes over what others add to the finished frame here (Dungeon Train's fog and
+     * skybox blocks), as it does over the level without a pack.
+     */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void onLevelDone(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || waiting == null) return;
+        Waiting kept = waiting;
+        waiting = null;
+        drawPatch(kept, true);
+    }
+
+    private static void drawPatch(Waiting at, boolean afterPack) {
+        ConstellationSky.drawPatch(at.view(), at.projection(), alpha, ConstellationEdge.current(), at.cam(),
+            at.partialTick(), afterPack);
     }
 
     @SubscribeEvent

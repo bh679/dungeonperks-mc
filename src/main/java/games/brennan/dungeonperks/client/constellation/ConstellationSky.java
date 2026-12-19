@@ -240,10 +240,16 @@ public final class ConstellationSky {
      *       only. Every other block draws as normal.</li>
      * </ol>
      *
+     * <p>Called at the stage {@link ConstellationDrawStage} picks, never inside a shader pack's own frame:
+     * there Iris swaps these passes' programs for the pack's and rebinds its framebuffer, so the picture
+     * is fogged away into sky colour and the tear's mask lands in the scene.</p>
+     *
      * @param view the level's camera-rotation matrix ({@code RenderLevelStageEvent#getModelViewMatrix})
+     * @param afterPack a shader pack has just finished the frame: blocks hide only where
+     *                  {@link #markBlocksInPack} marked them
      */
     static void drawPatch(Matrix4f view, Matrix4f projection, float alpha, ConstellationEdge edge,
-                          net.minecraft.world.phys.Vec3 cam, float partialTick) {
+                          net.minecraft.world.phys.Vec3 cam, float partialTick, boolean afterPack) {
         if (!hasPicture() || alpha <= 0f) {
             ConstellationClouds.frameDone();
             return;
@@ -252,28 +258,14 @@ public final class ConstellationSky {
         boolean clouds = ConstellationClouds.markedThisFrame();
         java.util.Map<Float, java.util.List<ConstellationOcclusion.Hidden>> fading =
             fadeStepsOf(ConstellationBlockFade.levels());
-        boolean shaders = SkyHost.get().shadersActive();
-        boolean blocks = !fading.isEmpty() && SkyHost.get().stencilAvailable()
-            && SkyHost.get().allowsHiddenBlocks()
-            && (!shaders || packFramebufferHasStencil());
-        // By the last level stage the model-view stack may already hold the camera rotation, and other
-        // passes may have left their own projection: draw in exactly the level's frame, once.
-        org.joml.Matrix4fStack modelView = RenderSystem.getModelViewStack();
-        modelView.pushMatrix();
-        modelView.identity();
-        RenderSystem.applyModelViewMatrix();
-        RenderSystem.backupProjectionMatrix();
-        RenderSystem.setProjectionMatrix(projection, com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN);
+        boolean marked = markedBlocks;
+        markedBlocks = false;
+        boolean blocks = marked || !afterPack && canHide(fading);
+        beginLevelFrame(projection);
         try {
             // 0. The tear's mask of solid blocks, before the cloud pass below clears the cloud marks.
-            // Under a pack Iris latches writes off for the tear's own shader until its final pass is
-            // done, so the frame's depth is kept now and the whole tear drawn at AFTER_LEVEL instead.
-            boolean torn = blocks && edge.soft() && crackPlaying();
-            boolean tear = torn && !shaders && ConstellationTearMask.beginMask(false);
-            if (torn && shaders && ConstellationTearMask.captureDepth()) {
-                lateTear = new LateTear(new Matrix4f(view), new Matrix4f(projection), cam, partialTick,
-                    alpha * crackReveal());
-            }
+            boolean tear = blocks && edge.soft() && crackPlaying() && ConstellationTearMask.beginMask();
+            if (tear && marked) ConstellationTearMask.cutMarked(HIDE_BIT);
             RenderSystem.enableDepthTest();
             RenderSystem.depthMask(false);
             GL11.glDepthRange(1.0, 1.0);
@@ -334,7 +326,7 @@ public final class ConstellationSky {
                 for (java.util.Map.Entry<Float, java.util.List<ConstellationOcclusion.Hidden>> step : fading.entrySet()) {
                     GL11.glDepthRange(0.0, 1.0);
                     RenderSystem.depthMask(false);
-                    markHidden(view, step.getValue(), subs, cam, partialTick);
+                    if (!marked) markHidden(view, step.getValue(), subs, cam, partialTick);
                     GL11.glDepthRange(1.0, 1.0);
                     GL11.glEnable(GL11.GL_STENCIL_TEST);
                     RenderSystem.stencilMask(0x00);
@@ -351,60 +343,71 @@ public final class ConstellationSky {
                     RenderSystem.stencilMask(0x00);
                     fillScreen(a);
                 }
-                if (tear) drawBlockTear(view, projection, subs, cam, partialTick, alpha * crackReveal());
+                if (tear) drawBlockTear(view, projection, subs, cam, partialTick, alpha * crackReveal(), marked);
             }
         } finally {
             cracking = false;
-            RenderSystem.stencilMask(0xFF);
-            RenderSystem.stencilFunc(GL11.GL_ALWAYS, 0, 0xFF);
-            RenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
-            GL11.glDisable(GL11.GL_STENCIL_TEST);
-            RenderSystem.colorMask(true, true, true, true);
             ConstellationClouds.frameDone();
-            GL11.glDepthRange(0.0, 1.0);
-            RenderSystem.depthFunc(GL11.GL_LEQUAL);
-            RenderSystem.depthMask(true);
-            RenderSystem.enableCull();
-            RenderSystem.restoreProjectionMatrix();
-            modelView.popMatrix();
-            RenderSystem.applyModelViewMatrix();
+            endLevelFrame();
         }
     }
 
-    /** What the weather stage kept for {@link #drawLateTear}, under a shader pack; null when nothing. */
-    private record LateTear(Matrix4f view, Matrix4f projection, net.minecraft.world.phys.Vec3 cam,
-                            float partialTick, float alpha) {}
-
-    private static LateTear lateTear;
-
     /**
-     * Under a shader pack, after Iris' final pass ({@code AFTER_LEVEL}): the tear along the hidden
-     * blocks, against the depth {@link ConstellationTearMask#captureDepth} kept at the weather stage.
-     * Draws nothing on a frame the patch didn't ask for one.
+     * Draw in exactly the level's frame: by the last level stage the model-view stack may already hold
+     * the camera rotation, and other passes may have left their own projection. Then
+     * {@link #endLevelFrame}.
      */
-    static void drawLateTear() {
-        LateTear t = lateTear;
-        lateTear = null;
-        if (t == null) return;
+    private static void beginLevelFrame(Matrix4f projection) {
         org.joml.Matrix4fStack modelView = RenderSystem.getModelViewStack();
         modelView.pushMatrix();
         modelView.identity();
         RenderSystem.applyModelViewMatrix();
         RenderSystem.backupProjectionMatrix();
-        RenderSystem.setProjectionMatrix(t.projection(), com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN);
+        RenderSystem.setProjectionMatrix(projection, com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN);
+    }
+
+    private static void endLevelFrame() {
+        RenderSystem.stencilMask(0xFF);
+        RenderSystem.stencilFunc(GL11.GL_ALWAYS, 0, 0xFF);
+        RenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
+        GL11.glDisable(GL11.GL_STENCIL_TEST);
+        RenderSystem.colorMask(true, true, true, true);
+        GL11.glDepthRange(0.0, 1.0);
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        RenderSystem.depthMask(true);
+        RenderSystem.enableCull();
+        RenderSystem.restoreProjectionMatrix();
+        RenderSystem.getModelViewStack().popMatrix();
+        RenderSystem.applyModelViewMatrix();
+    }
+
+    private static boolean canHide(java.util.Map<Float, java.util.List<ConstellationOcclusion.Hidden>> fading) {
+        return !fading.isEmpty() && SkyHost.get().stencilAvailable() && SkyHost.get().allowsHiddenBlocks();
+    }
+
+    /** {@link #markBlocksInPack} has marked this frame's hidden blocks, for {@link #drawPatch} to cover. */
+    private static boolean markedBlocks;
+
+    /**
+     * Under a shader pack, at the weather stage: mark the hidden blocks' pixels now, for
+     * {@link #drawPatch} to cover once the pack is done. Packs with temporal anti-aliasing shift the
+     * whole scene by part of a pixel each frame; here the pack's own program draws the cubes, shifted
+     * the same way, so they meet the depth exactly. Drawn after the pack they would miss it on some
+     * frames, and the blocks would flicker back.
+     */
+    static void markBlocksInPack(Matrix4f view, Matrix4f projection, net.minecraft.world.phys.Vec3 cam, float partialTick) {
+        markedBlocks = false;
+        java.util.Map<Float, java.util.List<ConstellationOcclusion.Hidden>> fading =
+            fadeStepsOf(ConstellationBlockFade.levels());
+        if (!hasPicture() || !canHide(fading) || !packFramebufferHasStencil()) return;
+        beginLevelFrame(projection);
         try {
-            if (ConstellationTearMask.beginMask(true)) {
-                drawBlockTear(t.view(), t.projection(), subLevels(), t.cam(), t.partialTick(), t.alpha());
-            }
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthMask(false);
+            markHidden(view, ConstellationBlockFade.levels().keySet(), subLevels(), cam, partialTick);
+            markedBlocks = true;
         } finally {
-            GL11.glDepthRange(0.0, 1.0);
-            RenderSystem.depthFunc(GL11.GL_LEQUAL);
-            RenderSystem.depthMask(true);
-            RenderSystem.colorMask(true, true, true, true);
-            RenderSystem.enableCull();
-            RenderSystem.restoreProjectionMatrix();
-            modelView.popMatrix();
-            RenderSystem.applyModelViewMatrix();
+            endLevelFrame();
         }
     }
 
@@ -525,18 +528,22 @@ public final class ConstellationSky {
     /**
      * The tear along the hidden blocks ({@link ConstellationTearMask}), after their cover: the cut added
      * to the mask of solid blocks begun before the patch drew, then the line and sparks on every solid
-     * block pixel next to the cut.
+     * block pixel next to the cut. {@code cutMarked}: the cut is in the mask already
+     * ({@link ConstellationTearMask#cutMarked}).
      */
     private static void drawBlockTear(Matrix4f view, Matrix4f projection,
                                       java.util.Map<java.util.UUID, dev.ryanhcode.sable.sublevel.ClientSubLevel> subs,
-                                      net.minecraft.world.phys.Vec3 cam, float partialTick, float alpha) {
+                                      net.minecraft.world.phys.Vec3 cam, float partialTick, float alpha,
+                                      boolean cutMarked) {
         float a = alpha * ConstellationCrack.glow(ConstellationClient.OPENING.seconds());
         java.util.Map<ConstellationOcclusion.Hidden, Float> levels = ConstellationBlockFade.levels();
         if (a <= 0f || levels.isEmpty()) return;
-        ConstellationTearMask.resumeMask();
         try {
-            ConstellationTearMask.cutColour();
-            drawHiddenCubes(view, levels.keySet(), subs, cam, partialTick, true);
+            if (!cutMarked) {
+                ConstellationTearMask.resumeMask();
+                ConstellationTearMask.cutColour();
+                drawHiddenCubes(view, levels.keySet(), subs, cam, partialTick, true);
+            }
         } finally {
             ConstellationTearMask.endMask();
         }
@@ -642,6 +649,7 @@ public final class ConstellationSky {
     /** A new frame has begun: the crumble is looked at afresh the first time it is drawn. */
     static void newFrame() {
         frame++;
+        markedBlocks = false;
     }
 
     /** This frame's crumble for a middle of {@code core}; its grid is worked out again only when {@linkplain ConstellationCrumbleGrid#due due}. */
