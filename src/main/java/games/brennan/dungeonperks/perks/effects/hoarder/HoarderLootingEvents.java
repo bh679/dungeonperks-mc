@@ -1,9 +1,8 @@
 package games.brennan.dungeonperks.perks.effects.hoarder;
 
+import games.brennan.dungeonperks.perks.echo.EchoPerks;
 import games.brennan.dungeonperks.perks.PerksMod;
-import games.brennan.dungeonperks.perks.Perks;
 import net.minecraft.core.Holder;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -29,7 +28,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class HoarderLootingEvents {
 
     /** Extra Looting for {@code player}'s main hand during one loot roll at {@code gameTime}. */
-    record Hold(Player player, int levels, long gameTime) {}
+    record Hold(LivingEntity player, int levels, long gameTime) {}
 
     /** What {@link #exit} restores: the hold found at {@link #enter}, and whether enter set a new one. */
     record Bracket(Hold previous, boolean pushed) {}
@@ -43,8 +42,8 @@ public final class HoarderLootingEvents {
 
     /** Called at the start of {@code victim}'s loot roll; returns the hold to restore at {@link #exit}. */
     public static Object enter(LivingEntity victim, DamageSource source) {
-        if (victim instanceof Player || !(source.getEntity() instanceof ServerPlayer killer)) return NOTHING;
-        int rank = Perks.rank(killer, HoarderLooting.PERK_ID);
+        if (victim instanceof Player || !(source.getEntity() instanceof LivingEntity killer)) return NOTHING;
+        int rank = EchoPerks.rank(killer, HoarderLooting.PERK_ID);
         if (rank <= 0) return NOTHING;
         int levels = HoarderLooting.rollLevels(rank, killer.getRandom());
         if (levels <= 0) return NOTHING;

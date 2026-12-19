@@ -1,5 +1,7 @@
 package games.brennan.dungeonperks.perks.effects.speedster;
 
+import net.minecraft.world.entity.LivingEntity;
+import games.brennan.dungeonperks.perks.echo.EchoPerks;
 import games.brennan.dungeonperks.perks.BuiltPerks;
 import games.brennan.dungeonperks.perks.PerkStats;
 import games.brennan.dungeonperks.perks.PerkStats.Unit;
@@ -107,8 +109,8 @@ public final class SpeedsterPerks {
         return hasteMultiplier(Perks.rank(p, HASTE));
     }
 
-    public static double sprintSpeedBonus(Player p) {
-        return sprintSpeedBonus(Perks.rank(p, SPRINT_SPEED));
+    public static double sprintSpeedBonus(LivingEntity p) {
+        return sprintSpeedBonus(EchoPerks.rank(p, SPRINT_SPEED));
     }
 
     public static double sprintJumpImpulse(Player p) {
@@ -117,5 +119,18 @@ public final class SpeedsterPerks {
 
     public static double windFactor(Player p) {
         return windFactor(Perks.rank(p, WIND_RESISTANCE));
+    }
+
+    // ---- players and echoes --------------------------------------------------------------------------------
+
+    /** Wind Resistance for a player or an echo; 1 for anything else. */
+    public static double windFactor(LivingEntity e) {
+        return windFactor(EchoPerks.rank(e, WIND_RESISTANCE));
+    }
+
+    /** Haste on a mob's own break timer: the same speed-up as a player's, never under a tick. */
+    public static int breakTicks(int ticks, LivingEntity e) {
+        int rank = EchoPerks.rank(e, HASTE);
+        return rank <= 0 ? ticks : Math.max(1, (int) Math.round(ticks / hasteMultiplier(rank)));
     }
 }
