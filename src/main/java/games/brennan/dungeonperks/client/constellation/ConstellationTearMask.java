@@ -1,5 +1,6 @@
 package games.brennan.dungeonperks.client.constellation;
 
+import games.brennan.dungeonperks.client.perks.host.PerksClientHost;
 import games.brennan.dungeonperks.perks.PerksMod;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -52,6 +53,12 @@ public final class ConstellationTearMask {
     static final float FOCUS = 1.2f;
     /** The share still lit at the band's outside (the shader's {@code SPARSEST}). */
     static final float SPARSEST = 0.04f;
+
+    /**
+     * The solid line's width, in line widths: the band the sky's own sparks cover
+     * ({@link ConstellationCrack#SPREAD} either side of its middle), so the two edges match.
+     */
+    static final float SOLID = 2f * ConstellationCrack.SPREAD / ConstellationCrack.LINE;
 
     private static ShaderInstance shader;
     private static int framebuffer, colour, width, height;
@@ -183,7 +190,8 @@ public final class ConstellationTearMask {
 
     /**
      * The line and sparks over the frame from the mask, white at {@code alpha}, the line
-     * {@code lineAngle} radians wide seen through {@code projection}.
+     * {@code lineAngle} radians wide seen through {@code projection}; or, with
+     * {@link PerksClientHost#solidSkyEdge}, one line {@link #SOLID} times as wide and no sparks.
      */
     static void drawEdges(Matrix4f projection, float alpha, float lineAngle, double time) {
         if (shader == null || framebuffer == 0 || alpha <= 0f) return;
@@ -194,6 +202,8 @@ public final class ConstellationTearMask {
         shader.getUniform("SparkPx").set(spark);
         shader.getUniform("Time").set((float) time);
         shader.getUniform("Alpha").set(alpha);
+        // safe: a resource pack's older copy of the shader has no such switch, and keeps its sparks
+        shader.safeGetUniform("Solid").set(PerksClientHost.get().solidSkyEdge() ? SOLID : 0f);
         RenderSystem.setShaderTexture(0, colour);
         GL11.glDisable(GL11.GL_STENCIL_TEST);
         RenderSystem.disableDepthTest();
