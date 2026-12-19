@@ -41,6 +41,15 @@ class ConstellationTearMaskTest {
         assertTrue(ConstellationTearMask.SOLID <= ConstellationTearMask.BAND, "inside the band the shader searches");
     }
 
+    /** Veil drops the brackets round a conditional when it reprints a shader: the solid line came out 2.5 pixels wide. */
+    @Test
+    void shaderHasNoConditionalForVeilToMisprint() throws Exception {
+        try (var in = getClass().getResourceAsStream("/assets/dungeontrain/shaders/core/block_tear.fsh")) {
+            String code = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).replaceAll("//[^\n]*", "");
+            assertTrue(code.indexOf('?') < 0, "use an if instead");
+        }
+    }
+
     @Test
     void shaderKeepsTheSameNumbers() throws Exception {
         String fsh;
