@@ -21,12 +21,12 @@ class DeathPerksPhaseTest {
     @Test
     @DisplayName("the menu takes input only once every layer is up; a click brings them all up at once")
     void liveOnceBuilt() {
-        DeathPerksPhase phase = new DeathPerksPhase(POINTED, DeathStory.of(null, POINTED, "en_us"), () -> null, 0);
+        DeathPerksPhase phase = new DeathPerksPhase(POINTED, DeathStory.of(null, null, POINTED, "en_us"), () -> null, 0);
         long done = phase.reveal().doneAt();
         assertFalse(phase.menuLive(0));
         assertFalse(phase.menuLive(done - 1));
         assertTrue(phase.menuLive(done));
-        DeathPerksPhase skipped = new DeathPerksPhase(POINTED, DeathStory.of(null, POINTED, "en_us"), () -> null, 0);
+        DeathPerksPhase skipped = new DeathPerksPhase(POINTED, DeathStory.of(null, null, POINTED, "en_us"), () -> null, 0);
         skipped.advance(500);
         assertTrue(skipped.menuLive(500));
     }
@@ -35,7 +35,7 @@ class DeathPerksPhaseTest {
     @DisplayName("a life with points shows them through the build-up, then the rings empty")
     void pointsThenDrain() {
         PerkMenuSnapshot live = new PerkMenuSnapshot(Map.of("health", 4, "speed", 2), Map.of("health", 3), 1, 2);
-        DeathPerksPhase phase = new DeathPerksPhase(POINTED, DeathStory.of(null, POINTED, "en_us"), () -> null, 0);
+        DeathPerksPhase phase = new DeathPerksPhase(POINTED, DeathStory.of(null, null, POINTED, "en_us"), () -> null, 0);
         long done = phase.reveal().doneAt();
         assertEquals(POINTED.active(), phase.view(live, 0).active(), "the points held at death, not the live ones");
         assertEquals(POINTED.active(), phase.view(live, done - 1).active());
@@ -52,8 +52,8 @@ class DeathPerksPhaseTest {
     @Test
     @DisplayName("a life with no points skips the active layer")
     void noPointsNoActiveLayer() {
-        DeathPerksPhase none = new DeathPerksPhase(NO_POINTS, DeathStory.of(null, NO_POINTS, "en_us"), () -> null, 0);
-        DeathPerksPhase some = new DeathPerksPhase(POINTED, DeathStory.of(null, POINTED, "en_us"), () -> null, 0);
+        DeathPerksPhase none = new DeathPerksPhase(NO_POINTS, DeathStory.of(null, null, NO_POINTS, "en_us"), () -> null, 0);
+        DeathPerksPhase some = new DeathPerksPhase(POINTED, DeathStory.of(null, null, POINTED, "en_us"), () -> null, 0);
         assertTrue(none.reveal().startOf(MenuReveal.Stage.CLASSES) < some.reveal().startOf(MenuReveal.Stage.CLASSES));
         assertEquals(0.0, none.reveal().alpha(MenuReveal.Stage.ACTIVE, 60_000));
     }
@@ -78,7 +78,7 @@ class DeathPerksPhaseTest {
     @Test
     @DisplayName("spent here only once the live unlocks hold more levels than at death")
     void spentHere() {
-        DeathPerksPhase phase = new DeathPerksPhase(NO_POINTS, DeathStory.of(null, NO_POINTS, "en_us"), () -> null, 0);
+        DeathPerksPhase phase = new DeathPerksPhase(NO_POINTS, DeathStory.of(null, null, NO_POINTS, "en_us"), () -> null, 0);
         assertFalse(phase.spentHere(NO_POINTS));
         assertTrue(phase.spentHere(new PerkMenuSnapshot(Map.of("health", 4), Map.of(), 3, 0)));
         assertTrue(phase.spentHere(new PerkMenuSnapshot(Map.of("health", 3, "speed", 1), Map.of(), 3, 0)));
@@ -87,9 +87,9 @@ class DeathPerksPhaseTest {
     @Test
     @DisplayName("never unlocked a perk: the guided first time")
     void firstTime() {
-        DeathPerksPhase fresh = new DeathPerksPhase(PerkMenuSnapshot.EMPTY, DeathStory.of(null, PerkMenuSnapshot.EMPTY, "en_us"), () -> null, 0);
+        DeathPerksPhase fresh = new DeathPerksPhase(PerkMenuSnapshot.EMPTY, DeathStory.of(null, null, PerkMenuSnapshot.EMPTY, "en_us"), () -> null, 0);
         assertTrue(fresh.reveal().firstTime());
-        assertFalse(new DeathPerksPhase(NO_POINTS, DeathStory.of(null, NO_POINTS, "en_us"), () -> null, 0).reveal().firstTime());
+        assertFalse(new DeathPerksPhase(NO_POINTS, DeathStory.of(null, null, NO_POINTS, "en_us"), () -> null, 0).reveal().firstTime());
         assertTrue(fresh.menuLive(fresh.reveal().startOf(MenuReveal.Stage.CLASSES)));
     }
 
@@ -97,7 +97,7 @@ class DeathPerksPhaseTest {
     @DisplayName("the story's first showing can't be cut short; it counts as seen once it reaches its last line")
     void firstShowingLocked() {
         int[] marks = {0};
-        DeathPerksPhase phase = new DeathPerksPhase(POINTED, DeathStory.of(null, POINTED, "en_us"), () -> null, 0,
+        DeathPerksPhase phase = new DeathPerksPhase(POINTED, DeathStory.of(null, null, POINTED, "en_us"), () -> null, 0,
             true, () -> marks[0]++);
         assertFalse(phase.skippable());
         phase.advance(500);
@@ -114,7 +114,7 @@ class DeathPerksPhaseTest {
     @DisplayName("after the first showing a press skips, first-timer (no unlocks) or not")
     void laterShowingSkips() {
         DeathPerksPhase fresh = new DeathPerksPhase(PerkMenuSnapshot.EMPTY,
-            DeathStory.of(null, PerkMenuSnapshot.EMPTY, "en_us"), () -> null, 0, false, () -> { });
+            DeathStory.of(null, null, PerkMenuSnapshot.EMPTY, "en_us"), () -> null, 0, false, () -> { });
         assertTrue(fresh.skippable());
         fresh.advance(500);
         assertTrue(fresh.menuLive(500));
