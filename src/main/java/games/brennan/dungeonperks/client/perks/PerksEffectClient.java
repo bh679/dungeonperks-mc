@@ -5,6 +5,7 @@ import games.brennan.dungeonperks.perks.PerksMod;
 import games.brennan.dungeonperks.perks.registry.PerkMobEffects;
 import games.brennan.dungeonperks.perks.registry.PerkItems;
 import games.brennan.dungeonperks.client.perks.draw.EffectCardTooltip;
+import games.brennan.dungeonperks.client.perks.draw.EffectListPosition;
 import games.brennan.dungeonperks.perks.PerkStats;
 import games.brennan.dungeonperks.perks.Perks;
 import games.brennan.dungeonperks.perks.PerksEffectLines;
@@ -206,15 +207,14 @@ public final class PerksEffectClient {
         if (!(event.getScreen() instanceof EffectRenderingInventoryScreen<?> screen)) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        int left = screen.getGuiLeft() + screen.getXSize() + 2;
-        int room = screen.width - left;
-        if (room < EffectCardTooltip.COMPACT_WIDTH) return; // vanilla shows no list
-        int rowWidth = room >= EffectCardTooltip.WIDE_WIDTH
-            ? EffectCardTooltip.WIDE_WIDTH : EffectCardTooltip.COMPACT_WIDTH;
+        EffectListPosition list = EffectListPosition.of(screen);
+        if (!list.fits(screen.width)) return; // vanilla shows no list
+        // A backpack slot can sit over a card: the slot is what the player is pointing at.
+        if (list.besideBackpack() && screen.getSlotUnderMouse() != null) return;
         List<MobEffectInstance> shown = Ordering.natural().sortedCopy(
             mc.player.getActiveEffects().stream().filter(ClientHooks::shouldRenderEffect).toList());
         int row = EffectCardTooltip.rowAt(shown.size(), EffectCardTooltip.step(mc.player.getActiveEffects().size()),
-            rowWidth, event.getMouseX() - left, event.getMouseY() - screen.getGuiTop());
+            list.cardWidth(), event.getMouseX() - list.left(), event.getMouseY() - list.top());
         if (row < 0 || !isPerksEffect(shown.get(row))) return;
         MobEffectInstance hovered = shown.get(row);
         String perkId = perkOf(hovered);
