@@ -94,6 +94,14 @@ public interface PerksClientHost {
     /** What the life that just ended earned, {advancements, unlock points}; null when unknown. */
     int[] lifeEarnings();
 
+    /**
+     * What the player's lives before the one that just ended earned, {advancements, unlock points}; null
+     * when unknown. Told once, to a player whose advancements are older than their perks.
+     */
+    default int[] pastEarnings() {
+        return null;
+    }
+
     /** The death menu has opened: get ready for what follows it. */
     void prepareAfterDeath();
 

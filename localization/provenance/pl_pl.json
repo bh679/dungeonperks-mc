@@ -2109,10 +2109,15 @@
     "reviewer": "",
     "source_hash": "115c3b0759ac18d2"
   },
+  "gui.dungeontrain.perks.story.past": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "f2183ce0927c0dae"
+  },
   "gui.dungeontrain.perks.story.earned_points": {
     "author": "Opus 5.5 (Claude)",
     "reviewer": "",
-    "source_hash": "460cba9200d0a727"
+    "source_hash": "1f5058a78a9f5668"
   },
   "gui.dungeontrain.perks.story.advancements.one": {
     "author": "Opus 5.5 (Claude)",

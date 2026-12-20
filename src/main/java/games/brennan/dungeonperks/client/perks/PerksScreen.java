@@ -235,10 +235,12 @@ public final class PerksScreen extends Screen {
         }
         PerkMenuSnapshot atDeath = PerkMenuSnapshot.current();
         int[] life = PerksClientHost.get().lifeEarnings();
-        DeathStory story = DeathStory.of(life, atDeath, mc.options.languageCode);
         SeenOnce storySeen = PerksClientHost.get().deathStory();
+        boolean storyUnseen = storySeen.isFirstEver();
+        int[] past = DeathStory.pastToTell(PerksClientHost.get().pastEarnings(), storyUnseen, atDeath);
+        DeathStory story = DeathStory.of(life, past, atDeath, mc.options.languageCode);
         mc.setScreen(new PerksScreen(false, new DeathPerksPhase(atDeath, story, next, Util.getMillis(),
-            storySeen.isFirstEver(), storySeen::markSeen)));
+            storyUnseen, storySeen::markSeen)));
         PerksClientHost.get().prepareAfterDeath();
         mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 0.8F, 0.4F));
     }
