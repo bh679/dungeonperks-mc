@@ -577,10 +577,11 @@ public final class PerksScreen extends Screen {
 
     private void refused(String perkId, String reasonKey) {
         long now = Util.getMillis();
-        card.refused(perkId, reasonKey, now);
-        bar.refused(perkId, reasonKey, now);
+        PerkRefusal why = PerkRefusal.of(last, perkId, reasonKey);
+        card.refused(why, now);
+        bar.refused(why, now);
         if (reasonKey.endsWith(".no_active")) counters.shake(PerkCounters.Kind.ACTIVE, now);
-        else if (reasonKey.endsWith(".points") || reasonKey.endsWith(".gate") || reasonKey.endsWith(".gate_short")) {
+        else if (reasonKey.endsWith(".points") || PerkRefusal.isLimitKey(reasonKey)) {
             counters.shake(PerkCounters.Kind.UNLOCK, now);
         }
         // a shut path: the stars it still needs flash, the way back goes red, and a "no"
@@ -618,7 +619,7 @@ public final class PerksScreen extends Screen {
             return;
         }
         if (!PerkUnlocks.allowed(level + 1, s.unlockSpent(tree))) {
-            refused(p.id(), "gui.dungeontrain.perks.refused.gate_short");
+            refused(p.id(), PerkRefusal.LIMIT_KEY);
             return;
         }
         if (s.unlockPoints() < p.unlockCost()) {
@@ -984,11 +985,11 @@ public final class PerksScreen extends Screen {
             return true;
         }
         if (super.mouseClicked(mx, my, button)) return true;
-        // a greyed Unlock or Activate whose path is shut: show what it needs on the stars
-        PerkDetailsBar.ShutPath shut = DETAILS == DetailsMode.BAR && button == 0 ? bar.shutPathAt(mx, my, last) : null;
-        if (shut != null) {
-            if (shut.activate()) activateAction(shut.perk());
-            else unlockAction(shut.perk());
+        // a greyed Unlock or Activate that can say why: a shut path on the stars, an unlock limit in the bar
+        PerkDetailsBar.GreyedClick greyed = DETAILS == DetailsMode.BAR && button == 0 ? bar.greyedClickAt(mx, my, last) : null;
+        if (greyed != null) {
+            if (greyed.activate()) activateAction(greyed.perk());
+            else unlockAction(greyed.perk());
             return true;
         }
         if (bar.tabContains(mx, my)) return true; // a greyed or outlined tab: nothing behind it takes the click

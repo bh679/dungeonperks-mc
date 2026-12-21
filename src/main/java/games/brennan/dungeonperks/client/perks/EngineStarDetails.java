@@ -66,7 +66,7 @@ public final class EngineStarDetails {
     /** Why a point did not go in, shown in the bar as the menu shows it. */
     public static void refused(String perkId, String reasonKey) {
         PerkTree tree = PerkTreeLoader.get();
-        bar(tree).refused(perkId, reasonKey, Util.getMillis());
+        bar(tree).refused(PerkRefusal.of(PerkMenuSnapshot.current(), perkId, reasonKey), Util.getMillis());
     }
 
     /** The cosmic points to spend, in a tab at the bar's right end (the apple and the count). */
