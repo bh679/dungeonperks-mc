@@ -6,6 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /**
  * Shared helper for attribute-based perks: one permanent modifier per (perk, attribute), keyed
@@ -29,12 +30,37 @@ public final class PerkAttributeModifiers {
                                 double amount, AttributeModifier.Operation operation) {
         AttributeInstance instance = entity.getAttribute(attribute);
         if (instance == null) return false;
+        replace(instance, perkId, amount, operation);
+        return true;
+    }
+
+    /** Puts the perk's modifier in place of the one it had, so setting it again never stacks; 0 leaves none. */
+    public static void replace(AttributeInstance instance, String perkId, double amount,
+                               AttributeModifier.Operation operation) {
         ResourceLocation id = idFor(perkId);
         instance.removeModifier(id);
         if (amount != 0.0) {
             instance.addPermanentModifier(new AttributeModifier(id, amount, operation));
         }
-        return true;
+    }
+
+    /**
+     * {@link #apply} for max health, keeping the share of health the entity has: one at half health
+     * stays at half.
+     */
+    public static void applyMaxHealth(LivingEntity entity, String perkId, double amount,
+                                      AttributeModifier.Operation operation) {
+        float before = entity.getMaxHealth();
+        float health = entity.getHealth();
+        apply(entity, Attributes.MAX_HEALTH, perkId, amount, operation);
+        float after = entity.getMaxHealth();
+        if (after != before) entity.setHealth(rescaledHealth(health, before, after));
+    }
+
+    /** Health after max health goes from {@code before} to {@code after}: the same share of it, and never dead. */
+    static float rescaledHealth(float health, float before, float after) {
+        float fraction = before > 0f ? health / before : 1f;
+        return Math.min(after, Math.max(Float.MIN_VALUE, fraction * after));
     }
 
     public static void remove(LivingEntity entity, Holder<Attribute> attribute, String perkId) {

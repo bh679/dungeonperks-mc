@@ -1,5 +1,7 @@
 package games.brennan.dungeonperks.perks.effects.warlock.minion;
 
+import games.brennan.dungeonperks.perks.PerkAttributeModifiers;
+import games.brennan.dungeonperks.perks.effects.warlock.WarlockPerks;
 import games.brennan.playermob.entity.PlayerMobEntity;
 import games.brennan.playermob.entity.goal.BlockArrowsGoal;
 import games.brennan.playermob.entity.goal.DoorOperationGoal;
@@ -10,6 +12,7 @@ import games.brennan.playermob.entity.goal.WeaponAwareAttackGoal;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -56,11 +59,18 @@ final class MinionBrain {
         mob.goalSelector.addGoal(FOLLOW_PRIORITY, new MinionFollowGoal(mob, mob instanceof PlayerMobEntity ? 1.0 : FOLLOW_SPEED));
         mob.setCanPickUpLoot(false);
         mob.setPersistenceRequired();
+        weaken(mob);
         AttributeInstance aid = mob.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE);
         if (aid != null) {
             aid.removeModifiers();
             aid.setBaseValue(0.0); // a hurt zombie calls wild zombies in, which would turn on the owner
         }
+    }
+
+    /** Cuts max health to the minion's share, gear and spawn bonuses included. Safe to repeat: it never stacks. */
+    static void weaken(Mob mob) {
+        PerkAttributeModifiers.applyMaxHealth(mob, WarlockPerks.SUMMON_MOB, WarlockPerks.MINION_HEALTH_SHARE - 1.0,
+            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     }
 
     /** Piglins think with a brain, not goals. Emptied, the goal list runs them like the rest. */

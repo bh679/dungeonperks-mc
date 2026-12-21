@@ -43,6 +43,8 @@ public final class WarlockPerks {
     static final double CONVERT_COOLDOWN_MIN_SECONDS = 20.0;
     /** Max health a converted mob gains per point, as a share of its base. */
     static final double CONVERT_HEALTH_PER_RANK = 0.2;
+    /** A summoned minion's max health, as a share of what its mob would have. */
+    public static final double MINION_HEALTH_SHARE = 0.5;
     /** The thinnest a bolt is drawn, against a vanilla one. */
     static final double MIN_BOLT_THICKNESS = 0.25;
     /** How far Summon Lightning reaches, in blocks. */

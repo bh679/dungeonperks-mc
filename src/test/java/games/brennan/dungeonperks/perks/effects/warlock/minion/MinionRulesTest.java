@@ -1,9 +1,14 @@
 package games.brennan.dungeonperks.perks.effects.warlock.minion;
 
+import games.brennan.dungeonperks.perks.PerkAttributeModifiers;
+import games.brennan.dungeonperks.perks.effects.warlock.WarlockPerks;
 import games.brennan.playermob.entity.goal.WeaponAwareAttackGoal;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
@@ -79,6 +84,19 @@ class MinionRulesTest {
         assertFalse(MinionSummoning.isName(null));
         assertTrue(MinionSummoning.isName("Dultball"));
         assertTrue(MinionSummoning.isName("Mr. Crumbs, the Brave"));
+    }
+
+    @Test
+    void aMinionHasHalfItsMobsHealthHoweverOftenItLoads() {
+        AttributeInstance health = new AttributeInstance(Attributes.MAX_HEALTH, changed -> {});
+        health.setBaseValue(20.0);
+        health.addPermanentModifier(new AttributeModifier(PerkAttributeModifiers.idFor("gear"), 4.0,
+            AttributeModifier.Operation.ADD_VALUE));
+        for (int load = 0; load < 3; load++) {
+            PerkAttributeModifiers.replace(health, WarlockPerks.SUMMON_MOB, WarlockPerks.MINION_HEALTH_SHARE - 1.0,
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+            assertEquals(12.0, health.getValue(), 1e-9, "half of 20 and 4 from gear");
+        }
     }
 
     @Test
