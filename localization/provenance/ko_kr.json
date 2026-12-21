@@ -1084,15 +1084,20 @@
     "reviewer": "",
     "source_hash": "d237f3015c430138"
   },
-  "gui.dungeontrain.perks.refused.gate_short": {
+  "gui.dungeontrain.perks.refused.gate_total": {
     "author": "Opus 5.5 (Claude)",
     "reviewer": "",
-    "source_hash": "f47d95b1450dc773"
+    "source_hash": "a39b7997801a1fef"
   },
   "gui.dungeontrain.perks.ap.other": {
     "author": "Opus 5.5 (Claude)",
     "reviewer": "",
     "source_hash": "3fb28742ea7fa730"
+  },
+  "gui.dungeontrain.perks.ap_more.other": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "d40235f1c1d6af21"
   },
   "gui.dungeontrain.perks.classes": {
     "author": "Opus 5.5 (Claude)",

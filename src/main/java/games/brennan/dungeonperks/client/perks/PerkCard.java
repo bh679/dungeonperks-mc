@@ -29,7 +29,7 @@ final class PerkCard {
 
     private static final int WIDE = 160, NARROW = 124, NARROW_SCREEN = 640;
     private static final int PAD = 6, LINE = 10, MAX_DESC_LINES = 4;
-    private static final long REFUSAL_MS = 2000, SHAKE_MS = 200;
+    private static final long SHAKE_MS = 200;
     private static final String KEY = "gui.dungeontrain.perks.card.";
 
     private record Line(FormattedCharSequence text, int colour) {}
@@ -43,7 +43,7 @@ final class PerkCard {
     /** The menu in play: no unlock costs; unlock points are spent after death. */
     private boolean activeOnly;
     private int dividerAt;
-    private String refusalKey;
+    private PerkRefusal refusal;
     private long refusedAt;
 
     PerkCard(PerkTree tree, Font font) {
@@ -57,12 +57,12 @@ final class PerkCard {
 
     void close() {
         perk = null;
-        refusalKey = null;
+        refusal = null;
     }
 
-    void refused(String perkId, String key, long now) {
-        if (perk != null && perk.id().equals(perkId)) {
-            refusalKey = key;
+    void refused(PerkRefusal why, long now) {
+        if (perk != null && perk.id().equals(why.perkId())) {
+            refusal = why;
             refusedAt = now;
         }
     }
@@ -80,7 +80,7 @@ final class PerkCard {
      */
     void open(PerkTree.Perk p, PerkTree drawn, PerkMenuSnapshot snap, SkyView view, int screenW, int screenH,
               int right, int bottom) {
-        if (perk == null || !perk.id().equals(p.id())) refusalKey = null;
+        if (perk == null || !perk.id().equals(p.id())) refusal = null;
         perk = p;
         w = screenW < NARROW_SCREEN ? NARROW : WIDE;
         int inner = w - PAD * 2;
@@ -117,7 +117,7 @@ final class PerkCard {
     void render(GuiGraphics g, long now) {
         if (perk == null) return;
         PerkTree.Perk p = perk;
-        int shake = refusalKey != null && now - refusedAt < SHAKE_MS ? (int) Math.round(2 * Math.sin((now - refusedAt) / 25.0)) : 0;
+        int shake = refusal != null && now - refusedAt < SHAKE_MS ? (int) Math.round(2 * Math.sin((now - refusedAt) / 25.0)) : 0;
         g.pose().pushPose();
         g.pose().translate(shake, 0, 200); // above the sky's names in depth, not only in draw order
         g.fill(x, y, x + w, y + h, SkyPalette.PANEL);
@@ -133,14 +133,14 @@ final class PerkCard {
         g.drawString(font, cls.toUpperCase(Locale.ROOT), 0, 0, SkyPalette.MUTED, false);
         g.pose().popPose();
         ty += 8;
-        boolean refused = refusalKey != null && now - refusedAt < REFUSAL_MS;
+        boolean refused = refusal != null && now - refusedAt < refusal.holdMs();
         for (int i = 0; i < body.size(); i++) {
             if (i == dividerAt) {
                 ty += 3;
                 g.fill(x + PAD, ty, x + w - PAD, ty + 1, SkyPalette.LINE);
                 ty += 4;
                 if (refused) {
-                    g.drawString(font, font.plainSubstrByWidth(Component.translatable(refusalKey).getString(), w - PAD * 2), tx, ty, 0xFFFFC9C9, false);
+                    g.drawString(font, font.plainSubstrByWidth(refusal.text().getString(), w - PAD * 2), tx, ty, 0xFFFFC9C9, false);
                     ty += LINE;
                     continue;
                 }
@@ -189,8 +189,8 @@ final class PerkCard {
         int spent = snap.unlockSpent(tree);
         if (!tree.reachableNow(p.id(), snap::isUnlocked)) {
             out.add(Component.translatable(KEY + "needs_path"));
-        } else if (!PerkUnlocks.allowed(level + 1, spent)) {
-            out.add(Component.translatable(KEY + "gate", ap(PerkUnlocks.spentNeeded(level + 1) - spent), PerkUnlocks.levelLimit(spent)));
+        } else if (PerkRefusal.atLimit(level, spent)) {
+            out.add(limitLine(level, spent));
         } else if (snap.unlockPoints() < cost) {
             out.add(Component.translatable(KEY + "again_cost", ap(cost), snap.unlockPoints()));
         } else {
@@ -199,14 +199,24 @@ final class PerkCard {
         return out;
     }
 
+    /** "Spend 12 more Advancement Points to raise a perk past 5.": what is left to spend at the unlock limit. */
+    static Component limitLine(int level, int spent) {
+        return Component.translatable(KEY + "gate", plural("gui.dungeontrain.perks.ap_more", PerkRefusal.totalNeeded(level) - spent),
+            PerkUnlocks.levelLimit(spent));
+    }
+
     private static Component state(Component c) {
         return c.copy().withColor(SkyPalette.FG & 0xFFFFFF);
     }
 
     /** "1 Advancement Point" / "5 Advancement Points", in the reader's plural forms. */
     static Component ap(int n) {
+        return plural("gui.dungeontrain.perks.ap", n);
+    }
+
+    private static Component plural(String key, int n) {
         String locale = Minecraft.getInstance().getLanguageManager().getSelected();
-        return PerksClientHost.get().plural(locale, "gui.dungeontrain.perks.ap", n);
+        return PerksClientHost.get().plural(locale, key, n);
     }
 
     private List<FormattedCharSequence> descLines(PerkTree.Perk p, int inner) {

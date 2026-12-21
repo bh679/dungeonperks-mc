@@ -5,7 +5,6 @@ import games.brennan.dungeonperks.perks.registry.PerkItems;
 import games.brennan.dungeonperks.perks.PerkRegistry;
 import games.brennan.dungeonperks.perks.PerkStats;
 import games.brennan.dungeonperks.perks.PerkTree;
-import games.brennan.dungeonperks.perks.PerkUnlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -55,10 +54,8 @@ final class PerkDetailsBar {
     private PerkTree.Perk perk;
     private boolean locked;
     private String classShown;
-    private String refusalKey;
-    private String refusedFor;
+    private PerkRefusal refusal;
     private long refusedAt;
-    private static final long REFUSAL_MS = 2000;
     private UnlockTab unlockButton;
     /** Why the Unlock tab can't be pressed, said in the bar under it; null when it can. */
     private Component unlockReason;
@@ -89,10 +86,9 @@ final class PerkDetailsBar {
         builtFor = "";
     }
 
-    /** Show why an action on {@code perkId} was refused, in place of its status line, for a moment. */
-    void refused(String perkId, String key, long now) {
-        refusedFor = perkId;
-        refusalKey = key;
+    /** Show why an action on a perk was refused, in place of its status line, for a moment. */
+    void refused(PerkRefusal why, long now) {
+        refusal = why;
         refusedAt = now;
     }
 
@@ -148,15 +144,16 @@ final class PerkDetailsBar {
         return unlockOnly || activeOnly ? 0 : 1;
     }
 
-    /** A greyed control under the mouse whose perk's path is shut, and whether it puts in an active point. */
-    record ShutPath(PerkTree.Perk perk, boolean activate) {}
+    /** A greyed control under the mouse that says why when clicked, and whether it puts in an active point. */
+    record GreyedClick(PerkTree.Perk perk, boolean activate) {}
 
     /**
      * Under the mouse, the greyed tab (Unlock on death, Activate in play) or the greyed Activate button,
-     * greyed because its perk's path is shut: the perk and which rule, so the click can say why on the stars
-     * ({@link PathDenial}). Null for anything else, which a greyed control still swallows silently.
+     * greyed because its perk's path is shut, so the click can say why on the stars ({@link PathDenial}), or
+     * because the perk is at its unlock limit, so it can name the total needed ({@link PerkRefusal}). Null for
+     * anything else, which a greyed control still swallows silently.
      */
-    ShutPath shutPathAt(double mx, double my, PerkMenuSnapshot snap) {
+    GreyedClick greyedClickAt(double mx, double my, PerkMenuSnapshot snap) {
         PerkTree.Perk p = perk;
         if (p == null || p.isRoot()) return null;
         boolean onTab = greyedUnder(unlockButton, mx, my), onButton = greyedUnder(activateButton, mx, my);
@@ -164,10 +161,13 @@ final class PerkDetailsBar {
         boolean activate = onButton || activeOnly;
         PerkRegistry.bootstrap();
         if (!PerkRegistry.isBuilt(p.id())) return null;
-        if (!activate) return tree.reachableNow(p.id(), snap::isUnlocked) ? null : new ShutPath(p, false);
         int level = snap.unlockLevel(p.id());
+        if (!activate) {
+            boolean says = !tree.reachableNow(p.id(), snap::isUnlocked) || PerkRefusal.atLimit(level, snap.unlockSpent(tree));
+            return says ? new GreyedClick(p, false) : null;
+        }
         if (level <= 0 || snap.points(p.id()) >= level) return null;
-        return tree.activeReachable(p.id(), other -> snap.points(other) > 0) ? null : new ShutPath(p, true);
+        return tree.activeReachable(p.id(), other -> snap.points(other) > 0) ? null : new GreyedClick(p, true);
     }
 
     private static boolean greyedUnder(Button b, double mx, double my) {
@@ -279,10 +279,7 @@ final class PerkDetailsBar {
         int level = s.unlockLevel(p.id());
         if (!tree.reachableNow(p.id(), s::isUnlocked)) return Component.translatable("gui.dungeontrain.perks.card.needs_path");
         int spent = s.unlockSpent(tree);
-        if (level > 0 && !PerkUnlocks.allowed(level + 1, spent)) {
-            return Component.translatable("gui.dungeontrain.perks.card.gate", PerkCard.ap(PerkUnlocks.spentNeeded(level + 1) - spent),
-                PerkUnlocks.levelLimit(spent));
-        }
+        if (PerkRefusal.atLimit(level, spent)) return PerkCard.limitLine(level, spent);
         if (s.unlockPoints() < p.unlockCost()) return Component.translatable("gui.dungeontrain.perks.card.you_hold", s.unlockPoints());
         return null;
     }
@@ -533,7 +530,8 @@ final class PerkDetailsBar {
         // a second screen's button takes the right end of the foot row
         int footRight = pane == null ? contentRight : contentRight - PerkPaneHost.buttonWidth(font, pane, CHIP_PAD) - CHIP_GAP;
         // the chips and the "why not" line share the foot of the bar and never overlap (FootRowLayout)
-        boolean refused = refusalKey != null && p.id().equals(refusedFor) && net.minecraft.Util.getMillis() - refusedAt < REFUSAL_MS;
+        boolean refused = refusal != null && p.id().equals(refusal.perkId())
+            && net.minecraft.Util.getMillis() - refusedAt < refusal.holdMs();
         int auraIcon = AURA_ICON;
         FootRowLayout.Placement foot = footPlacement(p, snap, stats, icons, aura, auraIcon, statPoints, x, footRight);
         if (aura != null && (refused || foot.reasonAbove() || !p.point().isEmpty() || font.width(text.descText(p)) > mw
@@ -555,8 +553,7 @@ final class PerkDetailsBar {
             }
         }
         if (refused) {
-            String why = font.plainSubstrByWidth(Component.translatable(refusalKey).getString(), mw);
-            g.drawString(font, why, x, dy + (max - 1) * LINE, (a << 24) | 0xFFC9C9, false);
+            renderRefusal(g, refusal.text(), x, dy + (max - 1) * LINE, mw, (a << 24) | 0xFFC9C9);
         }
         // a hovered point's preview of an aura takes the line's place beside the effects
         boolean auraPreview = aura != null && !foot.reasonAbove() && unlockPreview(p, snap) < 0 && previewPoints(-1) > statPoints;
@@ -670,6 +667,16 @@ final class PerkDetailsBar {
         g.pose().translate(foot.reasonX(), y + font.lineHeight * (1F - scale), 0);
         g.pose().scale(scale, scale, 1F);
         g.drawString(font, text, 0, 0, colour, false);
+        g.pose().popPose();
+    }
+
+    /** The refusal on its row, shrunk when it is too long for the bar so its end is never lost. */
+    private void renderRefusal(GuiGraphics g, Component why, int x, int y, int room, int colour) {
+        float scale = Math.min(1F, room / (float) Math.max(1, font.width(why)));
+        g.pose().pushPose();
+        g.pose().translate(x, y + font.lineHeight * (1F - scale), 0);
+        g.pose().scale(scale, scale, 1F);
+        g.drawString(font, why, 0, 0, colour, false);
         g.pose().popPose();
     }
 
