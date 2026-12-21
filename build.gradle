@@ -188,6 +188,7 @@ tasks.register('generateModMetadata', ProcessResources) {
         playermob_min_version          : playermob_min_version,
         adventureitemnames_min_version : adventureitemnames_min_version,
         adventureitemstats_min_version : adventureitemstats_min_version,
+        ediblebackpacks_min_version    : ediblebackpacks_min_version,
         exposure_min_version           : exposure_min_version,
         exposurepolaroid_min_version   : exposurepolaroid_min_version,
     ]
