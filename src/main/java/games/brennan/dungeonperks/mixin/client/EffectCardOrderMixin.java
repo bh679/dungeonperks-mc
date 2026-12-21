@@ -23,8 +23,8 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * Draws the inventory effect list one whole card at a time. With more than five effects vanilla
- * squeezes the cards so they overlap, but draws every background, then every icon, then every
+ * Draws the inventory effect list one whole card at a time. A list too long for the screen has its
+ * cards squeezed so they overlap, but vanilla draws every background, then every icon, then every
  * label, so each card's name and time showed through the cards stacked over it. Here each card's
  * background, icon and label are drawn before the next card covers it; vanilla's own per-card
  * drawing (and every mod's effect renderer) is used unchanged, at the same positions.
@@ -81,7 +81,7 @@ public abstract class EffectCardOrderMixin extends AbstractContainerScreen<Abstr
             while (cards.hasNext()) {
                 List<MobEffectInstance> one = List.of(cards.next());
                 renderBackgrounds(graphics, x, step, one, wide);
-                dungeontrain$drawIconClipped(graphics, x, list.cardTop(row, step), step, one, wide, !cards.hasNext());
+                dungeontrain$drawIconClipped(graphics, x, list.cardTop(row), step, one, wide, !cards.hasNext());
                 if (wide) renderLabels(graphics, x, step, one);
                 row++;
                 // Text sits slightly in front of its card (shadow offset), so the next card must sit

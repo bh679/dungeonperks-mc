@@ -213,7 +213,7 @@ public final class PerksEffectClient {
         if (list.besideBackpack() && screen.getSlotUnderMouse() != null) return;
         List<MobEffectInstance> shown = Ordering.natural().sortedCopy(
             mc.player.getActiveEffects().stream().filter(ClientHooks::shouldRenderEffect).toList());
-        int row = EffectCardTooltip.rowAt(shown.size(), EffectCardTooltip.step(mc.player.getActiveEffects().size()),
+        int row = EffectCardTooltip.rowAt(shown.size(), list.step(),
             list.cardWidth(), event.getMouseX() - list.left(), event.getMouseY() - list.top());
         if (row < 0 || !isPerksEffect(shown.get(row))) return;
         MobEffectInstance hovered = shown.get(row);

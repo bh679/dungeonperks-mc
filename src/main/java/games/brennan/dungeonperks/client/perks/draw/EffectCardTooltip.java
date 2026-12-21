@@ -55,7 +55,10 @@ public final class EffectCardTooltip {
             .isPresent();
     }
 
-    /** Vanilla's card spacing. It counts every active effect, including ones hidden from the list. */
+    /**
+     * Vanilla's own card spacing, used only without Edible Backpacks; ask {@link EffectListPosition#step} for what is
+     * drawn. It counts every active effect, including ones hidden from the list.
+     */
     public static int step(int activeEffects) {
         return activeEffects > UNSQUEEZED_MAX ? SQUEEZED_SPAN / (activeEffects - 1) : STEP;
     }

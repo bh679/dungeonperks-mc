@@ -69,6 +69,14 @@ logoFile="logo.png"
     ordering="AFTER"
     side="BOTH"
 
+# Bundled, but another mod or pack may bring its own copy: older ones can't say how the effect cards are spaced.
+[[dependencies.${mod_id}]]
+    modId="ediblebackpacks"
+    type="optional"
+    versionRange="[${ediblebackpacks_min_version},)"
+    ordering="NONE"
+    side="BOTH"
+
 # Dungeon Train hosts these perks from 0.2562.0 on. Older ones carry their own copy under the same ids, so the
 # two cannot load together: the loader then names the version needed. No ordering: Dungeon Train loads AFTER this.
 [[dependencies.${mod_id}]]
