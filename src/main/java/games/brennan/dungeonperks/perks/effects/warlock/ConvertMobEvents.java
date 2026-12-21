@@ -17,7 +17,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
@@ -185,12 +184,8 @@ public final class ConvertMobEvents {
      * of health it has: a half-health zombie stays at half. Saved with the mob, so it holds over a reload.
      */
     private static void setHealthBonus(Mob mob, double share) {
-        float before = mob.getMaxHealth();
-        float fraction = before > 0f ? mob.getHealth() / before : 1f;
-        PerkAttributeModifiers.apply(mob, Attributes.MAX_HEALTH, WarlockPerks.CONVERT_MOB, share,
+        PerkAttributeModifiers.applyMaxHealth(mob, WarlockPerks.CONVERT_MOB, share,
             AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        float after = mob.getMaxHealth();
-        if (after != before) mob.setHealth(Math.min(after, Math.max(Float.MIN_VALUE, fraction * after)));
     }
 
     /** The player {@code entity} is converted to right now, or null. */
