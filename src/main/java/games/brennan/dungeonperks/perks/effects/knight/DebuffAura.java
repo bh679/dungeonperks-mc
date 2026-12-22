@@ -36,8 +36,8 @@ import java.util.Set;
  * and Wither stop at half a heart ({@link DebuffAuraEvents}); Healing does not. Lives drawn before Harm read
  * their Poison and Wither as Harm ({@link #ALIASES}).</p>
  *
- * <p>Ladder ({@link #shape}): the first debuff enters at 1 block and grows to 4. After that each new
- * debuff enters at 1 and gains a block a point until it matches the others, then one point adds a
+ * <p>Ladder ({@link #shape}): the first debuff enters at 2 blocks and grows to 3 (Brennan, 2026-12-22; was 1
+ * growing to 4). After that each new debuff enters at 2 and gains a block a point until it matches the others, then one point adds a
  * block to all, then the next debuff enters. With all four owned, +1 to all alternates with a level
  * round. No cap. Glowing (Brennan, 2026-12-22) is never drawn first, enters at the others' range, and the
  * next point goes straight to the next debuff (or level round), so it costs no range points.</p>
@@ -62,8 +62,10 @@ public final class DebuffAura {
     static final List<ResourceLocation> FIRST = List.of(mc("weakness"), mc("slowness"), HARM);
 
     static final int POOL_SIZE = 4;
+    /** Range a new debuff enters at (Glowing excepted, which enters at the others' range). */
+    static final int ENTERS_AT = 2;
     /** Range the first debuff grows to before the second enters. */
-    static final int FIRST_GROWS_TO = 4;
+    static final int FIRST_GROWS_TO = 3;
     /** Seven seconds a copy, topped up in its last second: it fades about six seconds after a mob leaves. */
     static final int DURATION_TICKS = 140;
     static final int TOP_UP_TICKS = 20;
@@ -130,14 +132,14 @@ public final class DebuffAura {
         for (int p = 1; p <= rank; p++) {
             int count = ranges.size();
             if (count == 0) {
-                ranges.add(1);
+                ranges.add(ENTERS_AT);
             } else if (count == 1 && ranges.get(0) < FIRST_GROWS_TO) {
                 ranges.set(0, ranges.get(0) + 1);
             } else if (count > 1 && ranges.get(count - 1) < ranges.get(0)) {
                 ranges.set(count - 1, ranges.get(count - 1) + 1);
             } else if (count < POOL_SIZE && (count == 1 || lastWasAll)) {
                 boolean glowing = count < draws.effects().size() && GLOWING.equals(draws.effects().get(count));
-                ranges.add(glowing ? ranges.get(0) : 1);
+                ranges.add(glowing ? ranges.get(0) : ENTERS_AT);
                 lastWasAll = glowing;
             } else if (count == POOL_SIZE && lastWasAll) {
                 levelUps++;
