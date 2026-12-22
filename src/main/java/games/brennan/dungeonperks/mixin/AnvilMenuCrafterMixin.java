@@ -35,7 +35,9 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
  *       (floor 1). Vanilla empties the result once the price reaches 40 unless the player is in
  *       creative; that creative check reads true only when the discount brings this combine's
  *       price back under 40 ({@link CrafterPerks#liftsTooExpensive}). A combine still at 40+ after
- *       the discount stays "Too Expensive!". The per-combine verdict rides an extra
+ *       the discount stays "Too Expensive!". Enchant Max raises that 40 with every point
+ *       ({@link CrafterPerks#anvilLimit}), so high merges keep going though vanilla prices double with
+ *       each use. The per-combine verdict rides an extra
  *       {@link DataSlot} to the client ({@code client.AnvilScreenCrafterCapMixin}). The
  *       pre-discount price rides a second data slot so the screen can show it struck through
  *       before the price paid. Rank 0 stays vanilla.</li>
@@ -106,7 +108,8 @@ public abstract class AnvilMenuCrafterMixin extends ItemCombinerMenu implements 
               require = 1)
     private boolean dungeontrain$skipTooExpensive(Abilities abilities) {
         if (dungeontrain$isServer()) {
-            boolean lifted = CrafterPerks.liftsTooExpensive(this.cost.get(), CrafterRank.enchantCost(this.player));
+            boolean lifted = CrafterPerks.liftsTooExpensive(this.cost.get(),
+                CrafterRank.enchantCost(this.player), CrafterRank.enchantMax(this.player));
             dungeontrain$uncapped.set(lifted ? 1 : 0);
         }
         return abilities.instabuild || dungeontrain$uncapped();

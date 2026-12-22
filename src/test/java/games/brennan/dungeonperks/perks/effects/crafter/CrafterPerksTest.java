@@ -155,4 +155,60 @@ class CrafterPerksTest {
         assertEquals(rolled, CrafterPerks.compatibleWithExisting(rolled, Set.of(), (a, b) -> false));
         assertEquals(List.of(), CrafterPerks.compatibleWithExisting(null, existing, (a, b) -> true));
     }
+    @Test
+    @DisplayName("Enchant Max anvil limit: 40 until 8 points, then rises with every point")
+    void anvilLimit() {
+        assertEquals(40, CrafterPerks.anvilLimit(0));
+        assertEquals(40, CrafterPerks.anvilLimit(8));
+        assertEquals(41, CrafterPerks.anvilLimit(9));
+        assertEquals(48, CrafterPerks.anvilLimit(10));
+        assertEquals(96, CrafterPerks.anvilLimit(15));
+        assertEquals(192, CrafterPerks.anvilLimit(21));
+        assertEquals(384, CrafterPerks.anvilLimit(28));
+        assertEquals(768, CrafterPerks.anvilLimit(36));
+        assertEquals(3072, CrafterPerks.anvilLimit(55));
+        assertEquals(CrafterPerks.ANVIL_LIMIT_MAX, CrafterPerks.anvilLimit(10_000));
+        for (int rank = 9; rank < 120; rank++) {
+            assertTrue(CrafterPerks.anvilLimit(rank + 1) >= CrafterPerks.anvilLimit(rank), "falls after rank " + rank);
+        }
+    }
+
+    /**
+     * Vanilla's price of merging two Unbreaking {@code level - 1} pieces into {@code level}, each built
+     * from fresh III pieces by merging pairs: every anvil use doubles a piece's penalty (2^uses - 1), and
+     * the result's level costs {@code perLevel} (1 for a book, 2 for an item).
+     */
+    private static long unbreakingMergePrice(int level, int perLevel) {
+        int uses = level - 4;
+        long penaltyEach = (1L << uses) - 1;
+        return 2 * penaltyEach + (long) perLevel * level;
+    }
+
+    @Test
+    @DisplayName("Enchant Max anvil limit stays above the price of merging up to the Unbreaking the points allow")
+    void anvilLimitCoversUnbreakingMerges() {
+        int unbreakingGroup = 6;
+        for (int rank = 1; rank <= 90; rank++) {
+            int top = 3 + CrafterPerks.groupBonus(rank, unbreakingGroup);
+            for (int level = 4; level <= top; level++) {
+                for (int perLevel : new int[] {1, 2}) {
+                    long price = unbreakingMergePrice(level, perLevel);
+                    assertTrue(price < CrafterPerks.ANVIL_CAP || price < CrafterPerks.anvilLimit(rank),
+                        "rank " + rank + ": Unbreaking " + level + " costs " + price + " (per level " + perLevel + ")");
+                }
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("Too Expensive: Enchant Cost's discount, then Enchant Max's limit")
+    void liftsTooExpensiveWithEnchantMax() {
+        assertFalse(CrafterPerks.liftsTooExpensive(45, 0, 0));   // vanilla
+        assertTrue(CrafterPerks.liftsTooExpensive(41, 2, 0));    // Enchant Cost alone, as before
+        assertTrue(CrafterPerks.liftsTooExpensive(70, 0, 21));   // under 192
+        assertFalse(CrafterPerks.liftsTooExpensive(200, 0, 21)); // over 192
+        assertTrue(CrafterPerks.liftsTooExpensive(195, 5, 21));  // 195 -> 190, under 192
+        assertFalse(CrafterPerks.liftsTooExpensive(39, 0, 21));  // under 40: an ordinary job
+        assertFalse(CrafterPerks.liftsTooExpensive(0, 3, 21));   // no result
+    }
 }
