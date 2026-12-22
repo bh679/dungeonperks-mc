@@ -130,13 +130,13 @@ final class AuraChips {
     }
 
     private static List<Chip> chips(AuraDef def, int points, int preview, boolean thisLife) {
-        AuraLadder.Shape now = def.ladder().shape(points);
         // on the death menu the life's draws are gone: the next life rolls its own, so name none
         AuraDraws draws = thisLife ? AuraClientState.draws().of(def.perkId()) : AuraDraws.EMPTY;
+        AuraLadder.Shape now = def.ladder().shape(points, draws);
         Set<ResourceLocation> off = AuraClientState.toggles().off(def.perkId());
         AuraPreview.Change change = preview > points
-            ? AuraPreview.between(now, def.ladder().shape(preview)) : new AuraPreview.Change(AuraPreview.Kind.NONE, -1);
-        AuraLadder.Shape then = preview > points ? def.ladder().shape(preview) : now;
+            ? AuraPreview.between(now, def.ladder().shape(preview, draws)) : new AuraPreview.Change(AuraPreview.Kind.NONE, -1);
+        AuraLadder.Shape then = preview > points ? def.ladder().shape(preview, draws) : now;
         List<Chip> out = new ArrayList<>();
         for (int i = 0; i < now.count(); i++) {
             ResourceLocation id = i < draws.effects().size() ? draws.effects().get(i) : null;

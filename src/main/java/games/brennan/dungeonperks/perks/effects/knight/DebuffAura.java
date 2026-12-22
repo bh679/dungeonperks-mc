@@ -3,6 +3,7 @@ package games.brennan.dungeonperks.perks.effects.knight;
 import games.brennan.dungeonperks.perks.BuiltPerks;
 import games.brennan.dungeonperks.perks.aura.AuraCustomEffect;
 import games.brennan.dungeonperks.perks.aura.AuraDef;
+import games.brennan.dungeonperks.perks.aura.AuraDraws;
 import games.brennan.dungeonperks.perks.aura.AuraLadder;
 import games.brennan.dungeonperks.perks.aura.AuraTicker;
 import games.brennan.dungeonperks.perks.aura.Auras;
@@ -38,7 +39,8 @@ import java.util.Set;
  * <p>Ladder ({@link #shape}): the first debuff enters at 1 block and grows to 4. After that each new
  * debuff enters at 1 and gains a block a point until it matches the others, then one point adds a
  * block to all, then the next debuff enters. With all four owned, +1 to all alternates with a level
- * round. No cap.</p>
+ * round. No cap. Glowing (Brennan, 2026-12-22) is never drawn first, enters at the others' range, and the
+ * next point goes straight to the next debuff (or level round), so it costs no range points.</p>
  */
 public final class DebuffAura {
 
@@ -53,8 +55,11 @@ public final class DebuffAura {
     static final Map<ResourceLocation, ResourceLocation> ALIASES = Map.of(mc("poison"), HARM, mc("wither"), HARM);
     static final AuraCustomEffect HARM_EFFECT = new AuraCustomEffect(mc("poison"),
         "gui.dungeontrain.perks.aura.effect.harm", "gui.dungeontrain.perks.aura.effect.harm.desc", DebuffAura::harm);
+    static final ResourceLocation GLOWING = mc("glowing");
     /** Glowing's amplifier changes nothing, so level rounds skip it. */
-    public static final Set<ResourceLocation> NO_LEVELS = Set.of(mc("glowing"));
+    public static final Set<ResourceLocation> NO_LEVELS = Set.of(GLOWING);
+    /** What the first draw may be: anything but Glowing. */
+    static final List<ResourceLocation> FIRST = List.of(mc("weakness"), mc("slowness"), HARM);
 
     static final int POOL_SIZE = 4;
     /** Range the first debuff grows to before the second enters. */
@@ -64,7 +69,17 @@ public final class DebuffAura {
     static final int TOP_UP_TICKS = 20;
     static final int CHIP_COLOUR = 0xD95B5B;
 
-    public static final AuraLadder LADDER = DebuffAura::shape;
+    public static final AuraLadder LADDER = new AuraLadder() {
+        @Override
+        public Shape shape(int rank) {
+            return DebuffAura.shape(rank);
+        }
+
+        @Override
+        public Shape shape(int rank, AuraDraws draws) {
+            return DebuffAura.shape(rank, draws);
+        }
+    };
 
     private DebuffAura() {}
 
@@ -75,7 +90,7 @@ public final class DebuffAura {
     }
 
     public static AuraDef def() {
-        return new AuraDef(ID, POOL, List.of(), NO_LEVELS, LADDER, DURATION_TICKS, TOP_UP_TICKS,
+        return new AuraDef(ID, POOL, FIRST, NO_LEVELS, LADDER, DURATION_TICKS, TOP_UP_TICKS,
             true, DebuffAura::isTarget, "debuff", CHIP_COLOUR, Map.of(HARM, HARM_EFFECT), ALIASES);
     }
 
@@ -97,8 +112,17 @@ public final class DebuffAura {
         }
     }
 
-    /** The ranges (oldest debuff first) and level rounds at {@code rank}, played forward point by point. */
+    /** The shape at {@code rank} with nothing drawn yet: every debuff to come counts as an ordinary one. */
     public static AuraLadder.Shape shape(int rank) {
+        return shape(rank, AuraDraws.EMPTY);
+    }
+
+    /**
+     * The ranges (oldest debuff first) and level rounds at {@code rank}, played forward point by point. A debuff
+     * after the first that {@code draws} shows is Glowing enters at the first debuff's range, and the next point
+     * moves on as if it had just added a block to all.
+     */
+    public static AuraLadder.Shape shape(int rank, AuraDraws draws) {
         if (rank <= 0) return AuraLadder.Shape.NONE;
         List<Integer> ranges = new ArrayList<>();
         int levelUps = 0;
@@ -112,8 +136,9 @@ public final class DebuffAura {
             } else if (count > 1 && ranges.get(count - 1) < ranges.get(0)) {
                 ranges.set(count - 1, ranges.get(count - 1) + 1);
             } else if (count < POOL_SIZE && (count == 1 || lastWasAll)) {
-                ranges.add(1);
-                lastWasAll = false;
+                boolean glowing = count < draws.effects().size() && GLOWING.equals(draws.effects().get(count));
+                ranges.add(glowing ? ranges.get(0) : 1);
+                lastWasAll = glowing;
             } else if (count == POOL_SIZE && lastWasAll) {
                 levelUps++;
                 lastWasAll = false;

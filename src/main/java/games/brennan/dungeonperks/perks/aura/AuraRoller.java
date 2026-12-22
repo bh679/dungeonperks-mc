@@ -18,6 +18,23 @@ public final class AuraRoller {
 
     private AuraRoller() {}
 
+    /**
+     * Rolls forward to {@code rank} on {@code def}'s ladder, re-reading the shape after each new draw: a draw can
+     * change how many the rank holds (Debuff Aura's Glowing enters at full range and the next one follows at once).
+     */
+    public static AuraDraws extend(AuraDef def, AuraDraws draws, int rank, Set<ResourceLocation> off,
+                                   IntUnaryOperator nextInt) {
+        AuraDraws out = draws;
+        AuraLadder.Shape shape = def.ladder().shape(rank, out);
+        while (out.effects().size() < shape.count()) {
+            AuraDraws next = extend(def, out, new AuraLadder.Shape(new int[out.effects().size() + 1], 0), off, nextInt);
+            if (next.effects().size() == out.effects().size()) break;
+            out = next;
+            shape = def.ladder().shape(rank, out);
+        }
+        return extend(def, out, shape, off, nextInt);
+    }
+
     /** {@code nextInt.applyAsInt(bound)} returns a random int in {@code [0, bound)}. */
     public static AuraDraws extend(AuraDef def, AuraDraws draws, AuraLadder.Shape shape, Set<ResourceLocation> off,
                                    IntUnaryOperator nextInt) {

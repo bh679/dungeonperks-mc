@@ -62,8 +62,8 @@ final class AuraPane implements PerkPane {
     public void render(GuiGraphics g, Font font, String name, int colour, Area area, int points, int a, double mx, double my) {
         g.drawString(font, name, area.x(), area.top() + 5, (a << 24) | (colour & 0xFFFFFF), true);
         AuraDef def = Auras.of(perkId);
-        AuraLadder.Shape shape = def.ladder().shape(points);
         AuraDraws draws = area.thisLife() ? AuraClientState.draws().of(perkId) : AuraDraws.EMPTY;
+        AuraLadder.Shape shape = def.ladder().shape(points, draws);
         Set<ResourceLocation> off = AuraClientState.toggles().off(perkId);
         List<PaneCells.Cell> cells = new ArrayList<>();
         for (ResourceLocation id : def.pool()) {
