@@ -21,36 +21,35 @@ final class DebuffAuraTest {
     }
 
     @Test
-    @DisplayName("the design's table, point by point")
+    @DisplayName("the design's table, point by point (2 blocks to start since 2026-12-22)")
     void table() {
-        assertArrayEquals(new int[] {1}, ranges(1));
-        assertArrayEquals(new int[] {4}, ranges(4));
-        assertArrayEquals(new int[] {4, 1}, ranges(5));
-        assertArrayEquals(new int[] {4, 4}, ranges(8));
-        assertArrayEquals(new int[] {5, 5}, ranges(9));
-        assertArrayEquals(new int[] {5, 5, 1}, ranges(10));
-        assertArrayEquals(new int[] {5, 5, 5}, ranges(14));
-        assertArrayEquals(new int[] {6, 6, 6}, ranges(15));
-        assertArrayEquals(new int[] {6, 6, 6, 1}, ranges(16));
-        assertArrayEquals(new int[] {6, 6, 6, 6}, ranges(21));
-        assertArrayEquals(new int[] {6, 6, 6, 5}, ranges(20));
-        assertArrayEquals(new int[] {7, 7, 7, 7}, ranges(22));
-        assertEquals(0, DebuffAura.shape(22).levelUps());
+        assertArrayEquals(new int[] {2}, ranges(1));
+        assertArrayEquals(new int[] {3}, ranges(2));
+        assertArrayEquals(new int[] {3, 2}, ranges(3));
+        assertArrayEquals(new int[] {3, 3}, ranges(4));
+        assertArrayEquals(new int[] {4, 4}, ranges(5));
+        assertArrayEquals(new int[] {4, 4, 2}, ranges(6));
+        assertArrayEquals(new int[] {4, 4, 4}, ranges(8));
+        assertArrayEquals(new int[] {5, 5, 5}, ranges(9));
+        assertArrayEquals(new int[] {5, 5, 5, 2}, ranges(10));
+        assertArrayEquals(new int[] {5, 5, 5, 5}, ranges(13));
+        assertArrayEquals(new int[] {6, 6, 6, 6}, ranges(14));
+        assertEquals(0, DebuffAura.shape(14).levelUps());
     }
 
     @Test
-    @DisplayName("from 23: a level round, then +1 to all, alternating, no cap")
+    @DisplayName("from 15: a level round, then +1 to all, alternating, no cap")
     void alternating() {
-        assertArrayEquals(new int[] {7, 7, 7, 7}, ranges(23));
-        assertEquals(1, DebuffAura.shape(23).levelUps());
-        assertArrayEquals(new int[] {8, 8, 8, 8}, ranges(24));
-        assertEquals(1, DebuffAura.shape(24).levelUps());
-        assertEquals(2, DebuffAura.shape(25).levelUps());
-        assertArrayEquals(new int[] {11, 11, 11, 11}, ranges(30));
-        assertEquals(4, DebuffAura.shape(30).levelUps());
+        assertArrayEquals(new int[] {6, 6, 6, 6}, ranges(15));
+        assertEquals(1, DebuffAura.shape(15).levelUps());
+        assertArrayEquals(new int[] {7, 7, 7, 7}, ranges(16));
+        assertEquals(1, DebuffAura.shape(16).levelUps());
+        assertEquals(2, DebuffAura.shape(17).levelUps());
+        assertArrayEquals(new int[] {14, 14, 14, 14}, ranges(30));
+        assertEquals(8, DebuffAura.shape(30).levelUps());
         AuraLadder.Shape far = DebuffAura.shape(130);
-        assertEquals(61, far.range(0));
-        assertEquals(54, far.levelUps());
+        assertEquals(64, far.range(0));
+        assertEquals(58, far.levelUps());
     }
 
     @Test
@@ -104,35 +103,35 @@ final class DebuffAuraTest {
     }
 
     @Test
-    @DisplayName("Glowing 2nd: in at full range at 5, the next debuff from 6")
+    @DisplayName("Glowing 2nd: in at full range at 3, the next debuff from 4")
     void glowingSecond() {
-        assertArrayEquals(new int[] {4, 4}, ranges(5, W, G, S, H));
-        assertArrayEquals(new int[] {4, 4, 1}, ranges(6, W, G, S, H));
-        assertArrayEquals(new int[] {4, 4, 4}, ranges(9, W, G, S, H));
-        assertArrayEquals(new int[] {5, 5, 5}, ranges(10, W, G, S, H));
-        assertArrayEquals(new int[] {5, 5, 5, 5}, ranges(15, W, G, S, H));
-        assertArrayEquals(new int[] {6, 6, 6, 6}, ranges(16, W, G, S, H));
+        assertArrayEquals(new int[] {3, 3}, ranges(3, W, G, S, H));
+        assertArrayEquals(new int[] {3, 3, 2}, ranges(4, W, G, S, H));
+        assertArrayEquals(new int[] {3, 3, 3}, ranges(5, W, G, S, H));
+        assertArrayEquals(new int[] {4, 4, 4}, ranges(6, W, G, S, H));
+        assertArrayEquals(new int[] {4, 4, 4, 4}, ranges(9, W, G, S, H));
+        assertArrayEquals(new int[] {5, 5, 5, 5}, ranges(10, W, G, S, H));
     }
 
     @Test
-    @DisplayName("Glowing 3rd: in at full range at 10, the 4th from 11")
+    @DisplayName("Glowing 3rd: in at full range at 6, the 4th from 7")
     void glowingThird() {
-        assertArrayEquals(new int[] {5, 5}, ranges(9, W, S, G, H));
-        assertArrayEquals(new int[] {5, 5, 5}, ranges(10, W, S, G, H));
-        assertArrayEquals(new int[] {5, 5, 5, 1}, ranges(11, W, S, G, H));
-        assertArrayEquals(new int[] {5, 5, 5, 5}, ranges(15, W, S, G, H));
+        assertArrayEquals(new int[] {4, 4}, ranges(5, W, S, G, H));
+        assertArrayEquals(new int[] {4, 4, 4}, ranges(6, W, S, G, H));
+        assertArrayEquals(new int[] {4, 4, 4, 2}, ranges(7, W, S, G, H));
+        assertArrayEquals(new int[] {4, 4, 4, 4}, ranges(9, W, S, G, H));
     }
 
     @Test
-    @DisplayName("Glowing 4th: in at full range at 16, level rounds from 17, then alternating")
+    @DisplayName("Glowing 4th: in at full range at 10, level rounds from 11, then alternating")
     void glowingFourth() {
-        assertArrayEquals(new int[] {6, 6, 6}, ranges(15, W, S, H, G));
-        assertArrayEquals(new int[] {6, 6, 6, 6}, ranges(16, W, S, H, G));
+        assertArrayEquals(new int[] {5, 5, 5}, ranges(9, W, S, H, G));
+        assertArrayEquals(new int[] {5, 5, 5, 5}, ranges(10, W, S, H, G));
         var draws = new games.brennan.dungeonperks.perks.aura.AuraDraws(java.util.List.of(W, S, H, G), java.util.List.of());
-        assertEquals(0, DebuffAura.shape(16, draws).levelUps());
-        assertEquals(1, DebuffAura.shape(17, draws).levelUps());
-        assertArrayEquals(new int[] {7, 7, 7, 7}, DebuffAura.shape(18, draws).ranges());
-        assertEquals(2, DebuffAura.shape(19, draws).levelUps());
+        assertEquals(0, DebuffAura.shape(10, draws).levelUps());
+        assertEquals(1, DebuffAura.shape(11, draws).levelUps());
+        assertArrayEquals(new int[] {6, 6, 6, 6}, DebuffAura.shape(12, draws).ranges());
+        assertEquals(2, DebuffAura.shape(13, draws).levelUps());
     }
 
     @Test
@@ -151,11 +150,11 @@ final class DebuffAuraTest {
                 games.brennan.dungeonperks.perks.aura.AuraDraws.EMPTY, 30, java.util.Set.of(), random::nextInt);
             assertEquals(false, d.effects().get(0).equals(G), "first draw " + d.effects());
             assertEquals(4, d.effects().size());
-            int rank = 6;
+            int rank = 4;
             var small = games.brennan.dungeonperks.perks.aura.AuraRoller.extend(def,
                 games.brennan.dungeonperks.perks.aura.AuraDraws.EMPTY, rank, java.util.Set.of(), random::nextInt);
             int expected = small.effects().get(1).equals(G) ? 3 : 2;
-            assertEquals(expected, small.effects().size(), "rank 6 draws " + small.effects());
+            assertEquals(expected, small.effects().size(), "rank 4 draws " + small.effects());
             assertEquals(expected, DebuffAura.shape(rank, small).count());
         }
     }
