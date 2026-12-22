@@ -60,6 +60,8 @@ public final class PerkCooldownIcons {
 
     private static final Map<Key, ResourceLocation> BUILT = new java.util.HashMap<>();
     private static final Map<Key, Boolean> FAILED = new java.util.HashMap<>();
+    /** Each cooldown's full length so far, for its blink ({@link CooldownBlink}); render thread only. */
+    private static final Map<Icon, CooldownBlink.Seen> SEEN = new java.util.EnumMap<>(Icon.class);
 
     private PerkCooldownIcons() {}
 
@@ -82,7 +84,7 @@ public final class PerkCooldownIcons {
             public boolean renderInventoryIcon(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen,
                                                GuiGraphics g, int x, int y, int blitOffset) {
                 // vanilla draws its sprite 7 below the row top it hands us
-                return draw(g, icon, isReady(instance), x, y + 7, 1.0F);
+                return draw(g, icon, showsReady(icon, instance), x, y + 7, 1.0F);
             }
 
             @Override
@@ -95,8 +97,9 @@ public final class PerkCooldownIcons {
 
             @Override
             public boolean renderGuiIcon(MobEffectInstance instance, Gui gui, GuiGraphics g, int x, int y, float z, float alpha) {
-                // x, y are the 24x24 background's corner; vanilla puts the icon 3 in
-                return draw(g, icon, isReady(instance), x + 3, y + 3, alpha);
+                // x, y are the 24x24 background's corner; vanilla puts the icon 3 in. Vanilla's own
+                // fade over an effect's last 10 seconds is left out: the blink says it instead.
+                return draw(g, icon, showsReady(icon, instance), x + 3, y + 3, 1.0F);
             }
         }, effect);
     }
@@ -104,6 +107,28 @@ public final class PerkCooldownIcons {
     /** Whether {@code instance} is a perk's Ready effect rather than its cooldown. */
     static boolean isReady(MobEffectInstance instance) {
         return instance.getAmplifier() == games.brennan.dungeonperks.perks.cooldown.PerkCooldownEffects.READY;
+    }
+
+    /**
+     * Whether {@code icon} draws in its ready colour: when its perk is ready, and on the bright beats of
+     * the blink through the cooldown's last stretch. Notes the time left to learn the cooldown's length.
+     */
+    static boolean showsReady(Icon icon, MobEffectInstance instance) {
+        if (isReady(instance)) {
+            SEEN.remove(icon);
+            return true;
+        }
+        int left = instance.getDuration();
+        if (left <= 0) return false; // an untimed cooldown has no end to blink towards
+        CooldownBlink.Seen seen = CooldownBlink.observe(SEEN.get(icon), left);
+        SEEN.put(icon, seen);
+        return CooldownBlink.showReady(left, seen.total());
+    }
+
+    /** A new world or server starts every cooldown's length afresh. */
+    @SubscribeEvent
+    public static void onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+        SEEN.clear();
     }
 
     /** "Totem Ready" and the like: the effect's lang key plus {@code .ready}. */
