@@ -51,13 +51,13 @@ final class AuraChips {
 
     private AuraChips() {}
 
-    /** The row from {@code x}, its foot at {@code bottom}, each icon {@code size} square. */
-    static void render(GuiGraphics g, Font font, AuraDef def, int points, int preview, int x, int bottom, int right,
+    /** The row from {@code x}, its foot at {@code bottom}, each icon {@code size} square. Returns the x it ends at (past its last gap). */
+    static int render(GuiGraphics g, Font font, AuraDef def, int points, int preview, int x, int bottom, int right,
                        int size, int chipH, int pad, int gap, int colour, int gold, int a, boolean thisLife, double mx, double my) {
         HITS.clear();
         hitsFor = def.perkId();
         List<Chip> chips = chips(def, points, preview, thisLife);
-        if (chips.isEmpty()) return;
+        if (chips.isEmpty()) return x;
         int room = right - x;
         // the preview's words go before any effect is drawn smaller
         if (rowWidth(font, chips, size, pad, gap) > room && chips.get(chips.size() - 1).dashed() != null) {
@@ -103,13 +103,15 @@ final class AuraChips {
             cx += w + gap;
         }
         g.pose().popPose();
-        if (pointed == null) return;
+        int end = x + Math.round((width + gap) * scale);
+        if (pointed == null) return end;
         List<Component> tip = new ArrayList<>(List.of(Component.literal(pointed.name()), Component.literal(pointed.range())));
         if (pointed.effect() != null) {
             tip.addAll(descLines(def, pointed.effect()));
             tip.add(Component.translatable(KEY + def.langGroup() + ".hint"));
         }
         PaneCells.renderTip(font, tip, Math.round(px), Math.round(bottom - size * scale) - TIP_GAP, right, a);
+        return end;
     }
 
     /** A click on an effect's icon switches it; true when it hit one. */
