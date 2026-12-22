@@ -25,7 +25,7 @@ import java.util.List;
 final class FriendChips {
 
     static final String KEY = "gui.dungeontrain.perks.helps.";
-    private static final int GAP = 2, STRIKE = 0xC9C9D4;
+    private static final int GAP = 2, STRIKE = 0xC9C9D4, OVER_ITEMS = 200;
 
     private record Hit(int x0, int y0, int x1, int y1, FriendKind kind) {
         boolean contains(double mx, double my) {
@@ -84,10 +84,18 @@ final class FriendChips {
                 px = x + size / 2;
             }
             PaneCells.item(icon(kind)).draw(g, x, y, size, lit, a);
-            if (!lit) g.fill(x, y + size / 2, x + size, y + size / 2 + 1, (a << 24) | STRIKE);
+            if (!lit) strike(g, x, y, size, a);
             x += size + GAP;
         }
         if (pointed != null) HoverBox.show(font, name(pointed), null, List.of(), px, y - 2, screenW, a);
+    }
+
+    /** The line through a switched-off icon, drawn over the item. */
+    static void strike(GuiGraphics g, int x, int y, int size, int a) {
+        g.pose().pushPose();
+        g.pose().translate(0, 0, OVER_ITEMS);
+        g.fill(x, y + size / 2, x + size, y + size / 2 + 1, (a << 24) | STRIKE);
+        g.pose().popPose();
     }
 
     /** A click on an icon switches it; true when it hit one. */
