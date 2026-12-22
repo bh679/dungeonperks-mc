@@ -5,7 +5,7 @@ package games.brennan.dungeonperks.client.constellation;
  * session ({@link #start}): the sky stays open while the player looks into the tear, and shrinks to
  * {@link #SMALL} of its size when they look further than {@link #PAD} past the tear's edge, until they
  * look into the small tear (plus {@link #PAD}) again. A click while looking outside closes it for good
- * ({@link #click}), and so does running out of points to spend ({@link #points}).
+ * ({@link #click}), and so does running out of points that can buy another perk ({@link #points}).
  *
  * <p>The test is always against the tear as it shows right now, so looking away takes looking past the
  * whole tear and looking back takes looking into the small one. Pure state, unit-tested; fed once a frame
@@ -133,8 +133,14 @@ final class ConstellationGaze {
         return true;
     }
 
+    /** The points for {@link #points}: {@code active}, or 0 when they can't buy the next rank ({@code nextCost}). */
+    static int spendable(int active, int nextCost) {
+        return active > 0 && active >= nextCost ? active : 0;
+    }
+
     /**
-     * The client's active points now, at {@code nowMs}. Spending the last one (more than none, then none)
+     * The client's active points now, at {@code nowMs}, or 0 when they can't afford the next perk. Spending
+     * the last affordable one (more than none, then none)
      * closes the sky {@link #CLOSE_AFTER_LAST_MS} later; a new apple's points in the meantime keep it.
      * Only a drop counts: an apple's points can arrive after the eat ends, so none held is no sign.
      */

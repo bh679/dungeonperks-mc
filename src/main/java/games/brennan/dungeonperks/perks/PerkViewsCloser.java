@@ -12,7 +12,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The last cosmic apple point is spent: the Engine Star ({@link EngineStarPlacement}) and the cosmic
+ * The last cosmic apple point that could buy a perk is spent (what is left can't afford the next one): the Engine Star ({@link EngineStarPlacement}) and the cosmic
  * carpet ({@link ConstellationWindowPlacement}) close {@link #DELAY_MS} later (real time, so a slow
  * server doesn't stretch it), wherever the player stands, so the point going in is seen first. A new apple in the meantime (points again) keeps them.
  * Server thread only.
@@ -28,15 +28,21 @@ public final class PerkViewsCloser {
 
     private PerkViewsCloser() {}
 
-    /** A point was spent: none left means the views close after the delay. */
+    /** A point was spent: nothing affordable left means the views close after the delay. */
     public static void onSpent(ServerPlayer player) {
-        if (PerkPoints.active(player) > 0) return;
+        if (canAfford(player)) return;
         CLOSING.put(player.getUUID(), Util.getMillis() + DELAY_MS);
     }
 
-    /** Is it time? {@code due}: when they close (ms); {@code points}: active points held now. */
-    static boolean closeNow(long now, long due, int points) {
-        return points <= 0 && now >= due;
+    /** Is it time? {@code due}: when they close (ms); {@code affordable}: the points held now buy another perk. */
+    static boolean closeNow(long now, long due, boolean affordable) {
+        return !affordable && now >= due;
+    }
+
+    /** Do the player's active points buy the next perk rank? */
+    private static boolean canAfford(ServerPlayer player) {
+        int points = PerkPoints.active(player);
+        return points > 0 && points >= PerkRankCost.nextCost(Perks.state(player));
     }
 
     @SubscribeEvent
@@ -44,12 +50,12 @@ public final class PerkViewsCloser {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         Long due = CLOSING.get(player.getUUID());
         if (due == null) return;
-        int points = PerkPoints.active(player);
-        if (points > 0) { // another apple: the views stay
+        boolean affordable = canAfford(player);
+        if (affordable) { // another apple: the views stay
             CLOSING.remove(player.getUUID());
             return;
         }
-        if (!closeNow(Util.getMillis(), due, points)) return;
+        if (!closeNow(Util.getMillis(), due, affordable)) return;
         CLOSING.remove(player.getUUID());
         ConstellationWindowPlacement.remove(player);
         EngineStarPlacement.remove(player);

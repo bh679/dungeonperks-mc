@@ -201,7 +201,9 @@ public final class ConstellationClient {
         ConstellationSky.tick();
         Minecraft mc = Minecraft.getInstance();
         tickEating(mc.player);
-        GAZE.points(games.brennan.dungeonperks.client.perks.state.PerkClientBalances.activePoints(), net.minecraft.Util.getMillis());
+        // points that can't buy another perk count as none: the sky closes once nothing is affordable
+        games.brennan.dungeonperks.client.perks.PerkMenuSnapshot snap = games.brennan.dungeonperks.client.perks.PerkMenuSnapshot.current();
+        GAZE.points(ConstellationGaze.spendable(snap.activePoints(), snap.nextRankCost()), net.minecraft.Util.getMillis());
         if (patchOpen() && mc.level != null && mc.player != null) {
             // The directions are worked out once a refresh, on its first tick.
             ConstellationOcclusion.tick(mc.level, mc.player.getEyePosition(), ConstellationSky::starDirections,
