@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Debuff Aura's ladder against the design's table (2026-10-29); the ticking is the shared aura's. */
+/** Debuff Aura's ladder against the design's table (2026-10-29, four debuffs since Harm 2026-12-22). */
 final class DebuffAuraTest {
 
     private static int[] ranges(int rank) {
@@ -33,23 +33,24 @@ final class DebuffAuraTest {
         assertArrayEquals(new int[] {6, 6, 6}, ranges(15));
         assertArrayEquals(new int[] {6, 6, 6, 1}, ranges(16));
         assertArrayEquals(new int[] {6, 6, 6, 6}, ranges(21));
+        assertArrayEquals(new int[] {6, 6, 6, 5}, ranges(20));
         assertArrayEquals(new int[] {7, 7, 7, 7}, ranges(22));
-        assertArrayEquals(new int[] {7, 7, 7, 7, 1}, ranges(23));
-        assertArrayEquals(new int[] {7, 7, 7, 7, 7}, ranges(29));
+        assertEquals(0, DebuffAura.shape(22).levelUps());
     }
 
     @Test
-    @DisplayName("from 30: +1 to all, then a level round, alternating, no cap")
+    @DisplayName("from 23: a level round, then +1 to all, alternating, no cap")
     void alternating() {
-        assertArrayEquals(new int[] {8, 8, 8, 8, 8}, ranges(30));
-        assertEquals(0, DebuffAura.shape(30).levelUps());
-        assertArrayEquals(new int[] {8, 8, 8, 8, 8}, ranges(31));
-        assertEquals(1, DebuffAura.shape(31).levelUps());
-        assertArrayEquals(new int[] {9, 9, 9, 9, 9}, ranges(32));
-        assertEquals(2, DebuffAura.shape(33).levelUps());
+        assertArrayEquals(new int[] {7, 7, 7, 7}, ranges(23));
+        assertEquals(1, DebuffAura.shape(23).levelUps());
+        assertArrayEquals(new int[] {8, 8, 8, 8}, ranges(24));
+        assertEquals(1, DebuffAura.shape(24).levelUps());
+        assertEquals(2, DebuffAura.shape(25).levelUps());
+        assertArrayEquals(new int[] {11, 11, 11, 11}, ranges(30));
+        assertEquals(4, DebuffAura.shape(30).levelUps());
         AuraLadder.Shape far = DebuffAura.shape(130);
-        assertEquals(58, far.range(0));
-        assertEquals(50, far.levelUps());
+        assertEquals(61, far.range(0));
+        assertEquals(54, far.levelUps());
     }
 
     @Test
@@ -75,6 +76,23 @@ final class DebuffAuraTest {
     @DisplayName("Glowing skips level rounds")
     void glowingNoLevels() {
         assertEquals(true, DebuffAura.NO_LEVELS.contains(net.minecraft.resources.ResourceLocation.withDefaultNamespace("glowing")));
-        assertEquals(5, DebuffAura.POOL.size());
+        assertEquals(4, DebuffAura.POOL.size());
+    }
+
+    @Test
+    @DisplayName("Harm: Healing on undead, Poison where it works, Wither otherwise")
+    void harmKind() {
+        assertEquals(DebuffAura.HarmKind.HEALING, DebuffAura.harmKind(true, false));
+        assertEquals(DebuffAura.HarmKind.HEALING, DebuffAura.harmKind(true, true));
+        assertEquals(DebuffAura.HarmKind.POISON, DebuffAura.harmKind(false, true));
+        assertEquals(DebuffAura.HarmKind.WITHER, DebuffAura.harmKind(false, false));
+    }
+
+    @Test
+    @DisplayName("Harm replaces Poison and Wither in the pool, and older lives read them as Harm")
+    void harmInPool() {
+        assertEquals(true, DebuffAura.POOL.contains(DebuffAura.HARM));
+        assertEquals(DebuffAura.HARM, DebuffAura.ALIASES.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace("poison")));
+        assertEquals(DebuffAura.HARM, DebuffAura.ALIASES.get(net.minecraft.resources.ResourceLocation.withDefaultNamespace("wither")));
     }
 }

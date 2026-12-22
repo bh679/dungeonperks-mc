@@ -73,8 +73,10 @@ final class AuraPane implements PerkPane {
             Component value = drawn
                 ? Component.translatable("gui.dungeontrain.perks.stat.unit.blocks", StatChips.number(shape.range(i)))
                 : Component.translatable(KEY + "undrawn");
-            cells.add(new PaneCells.Cell(effect(id), Component.literal(shown), value, drawn && !isOff, isOff,
-                drawn ? List.of() : List.of(Component.translatable(KEY + "undrawn_life"))));
+            List<Component> tip = new ArrayList<>(AuraChips.descLines(def, id));
+            if (!drawn) tip.add(Component.translatable(KEY + "undrawn_life"));
+            cells.add(new PaneCells.Cell(effect(def.iconOf(id)), Component.literal(shown), value, drawn && !isOff, isOff,
+                tip));
         }
         if (cells.size() > COLUMNS) {
             PaneCells.beside(g, font, cells, COLUMNS, area, colour, a, mx, my);

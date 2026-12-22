@@ -69,6 +69,13 @@ public final class AuraState {
             return off(auraId).contains(effect);
         }
 
+        /** A copy with {@code auraId}'s switched-off effects set to {@code off}. */
+        public Toggles with(String auraId, Set<ResourceLocation> off) {
+            Map<String, Set<ResourceLocation>> next = new HashMap<>(offByAura);
+            next.put(auraId, off);
+            return new Toggles(next);
+        }
+
         public Toggles flipped(String auraId, ResourceLocation effect) {
             Set<ResourceLocation> set = new HashSet<>(off(auraId));
             if (!set.remove(effect)) set.add(effect);

@@ -1,12 +1,15 @@
 package games.brennan.dungeonperks.perks.effects.knight;
 
 import games.brennan.dungeonperks.perks.BuiltPerks;
+import games.brennan.dungeonperks.perks.aura.AuraCustomEffect;
 import games.brennan.dungeonperks.perks.aura.AuraDef;
 import games.brennan.dungeonperks.perks.aura.AuraLadder;
+import games.brennan.dungeonperks.perks.aura.AuraTicker;
 import games.brennan.dungeonperks.perks.aura.Auras;
 import games.brennan.playermob.entity.PlayerMobEntity;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -18,6 +21,7 @@ import net.neoforged.neoforge.common.Tags;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -25,24 +29,34 @@ import java.util.Set;
  * the shared {@code perks/aura} machinery with its own pool, ladder and targets.
  *
  * <p>Hostile mobs within a debuff's range get it, topped up every second with a 6 s tail. PlayerMobs
- * and neutral mobs only while aggressive toward the Knight; bosses never. Pool: Weakness, Slowness,
- * Poison, Wither, Glowing, drawn per life. Poison and Wither stop at half a heart ({@link DebuffAuraEvents}).</p>
+ * and neutral mobs only while aggressive toward the Knight; bosses never. Pool: Weakness, Slowness, Harm,
+ * Glowing, drawn per life. Harm (Brennan, 2026-12-22) gives each mob whichever hurts it ({@link #harm}):
+ * undead take vanilla Healing each second, others get Poison, mobs Poison cannot touch get Wither. Poison
+ * and Wither stop at half a heart ({@link DebuffAuraEvents}); Healing does not. Lives drawn before Harm read
+ * their Poison and Wither as Harm ({@link #ALIASES}).</p>
  *
  * <p>Ladder ({@link #shape}): the first debuff enters at 1 block and grows to 4. After that each new
  * debuff enters at 1 and gains a block a point until it matches the others, then one point adds a
- * block to all, then the next debuff enters. With all five owned, +1 to all alternates with a level
+ * block to all, then the next debuff enters. With all four owned, +1 to all alternates with a level
  * round. No cap.</p>
  */
 public final class DebuffAura {
 
     public static final String ID = "debuff-aura";
 
+    /** Poison, Wither or Healing, whichever hurts the mob. Not a registered effect: the aura applies it. */
+    public static final ResourceLocation HARM = ResourceLocation.fromNamespaceAndPath("dungeontrain", "harm");
+
     public static final List<ResourceLocation> POOL = List.of(
-        mc("weakness"), mc("slowness"), mc("poison"), mc("wither"), mc("glowing"));
+        mc("weakness"), mc("slowness"), HARM, mc("glowing"));
+    /** Lives drawn before Harm held Poison and Wither as their own debuffs: both read as Harm. */
+    static final Map<ResourceLocation, ResourceLocation> ALIASES = Map.of(mc("poison"), HARM, mc("wither"), HARM);
+    static final AuraCustomEffect HARM_EFFECT = new AuraCustomEffect(mc("poison"),
+        "gui.dungeontrain.perks.aura.effect.harm", "gui.dungeontrain.perks.aura.effect.harm.desc", DebuffAura::harm);
     /** Glowing's amplifier changes nothing, so level rounds skip it. */
     public static final Set<ResourceLocation> NO_LEVELS = Set.of(mc("glowing"));
 
-    static final int POOL_SIZE = 5;
+    static final int POOL_SIZE = 4;
     /** Range the first debuff grows to before the second enters. */
     static final int FIRST_GROWS_TO = 4;
     /** Seven seconds a copy, topped up in its last second: it fades about six seconds after a mob leaves. */
@@ -62,7 +76,25 @@ public final class DebuffAura {
 
     public static AuraDef def() {
         return new AuraDef(ID, POOL, List.of(), NO_LEVELS, LADDER, DURATION_TICKS, TOP_UP_TICKS,
-            true, DebuffAura::isTarget, "debuff", CHIP_COLOUR);
+            true, DebuffAura::isTarget, "debuff", CHIP_COLOUR, Map.of(HARM, HARM_EFFECT), ALIASES);
+    }
+
+    /** What Harm gives a mob, by what hurts it. */
+    enum HarmKind { HEALING, POISON, WITHER }
+
+    static HarmKind harmKind(boolean undead, boolean poisonable) {
+        if (undead) return HarmKind.HEALING;
+        return poisonable ? HarmKind.POISON : HarmKind.WITHER;
+    }
+
+    /** Harm on one target: vanilla instant Healing on undead (the Knight gets the kill), else Poison or Wither. */
+    static void harm(AuraDef def, LivingEntity owner, LivingEntity target, int amplifier) {
+        boolean poisonable = target.canBeAffected(new MobEffectInstance(MobEffects.POISON));
+        switch (harmKind(target.isInvertedHealAndHarm(), poisonable)) {
+            case HEALING -> MobEffects.HEAL.value().applyInstantenousEffect(owner, owner, target, amplifier, 1.0);
+            case POISON -> AuraTicker.give(def, target, MobEffects.POISON, amplifier);
+            case WITHER -> AuraTicker.give(def, target, MobEffects.WITHER, amplifier);
+        }
     }
 
     /** The ranges (oldest debuff first) and level rounds at {@code rank}, played forward point by point. */
