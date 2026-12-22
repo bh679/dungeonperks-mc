@@ -41,6 +41,7 @@
   "client": [
     "client.AbstractContainerScreenThrowableOutlineMixin",
     "client.AnvilScreenCrafterCapMixin",
+    "client.ClientLanguageEnchantLevelMixin",
     "client.EffectCardOrderMixin",
     "client.EnchantmentScreenCrafterCostMixin",
     "client.GuiThrowableOutlineMixin",
