@@ -1949,6 +1949,16 @@
     "reviewer": "",
     "source_hash": "3a65a2128f9ea204"
   },
+  "gui.dungeontrain.perks.aura.effect.harm": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "84efb34057239ad0"
+  },
+  "gui.dungeontrain.perks.aura.effect.harm.desc": {
+    "author": "Opus 5.5 (Claude)",
+    "reviewer": "",
+    "source_hash": "34503e6f3c904492"
+  },
   "gui.dungeontrain.perks.enchant_group.1": {
     "author": "Opus 5.5 (Claude)",
     "reviewer": "",

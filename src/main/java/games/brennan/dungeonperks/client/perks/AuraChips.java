@@ -2,6 +2,7 @@ package games.brennan.dungeonperks.client.perks;
 
 import net.neoforged.neoforge.network.PacketDistributor;
 import games.brennan.dungeonperks.perks.aura.AuraClientState;
+import games.brennan.dungeonperks.perks.aura.AuraCustomEffect;
 import games.brennan.dungeonperks.perks.aura.AuraDef;
 import games.brennan.dungeonperks.perks.aura.AuraDraws;
 import games.brennan.dungeonperks.perks.aura.AuraLadder;
@@ -86,7 +87,7 @@ final class AuraChips {
                 }
                 if (c.effect() != null) {
                     HITS.add(hit);
-                    AuraPane.effect(c.effect()).draw(g, cx, 0, size, !c.off(), a);
+                    AuraPane.effect(def.iconOf(c.effect())).draw(g, cx, 0, size, !c.off(), a);
                     if (c.off()) g.fill(cx, size / 2, cx + size, size / 2 + 1, (a << 24) | OFF);
                 } else {
                     g.renderOutline(cx, 0, size, size, (a << 24) | UNKNOWN);
@@ -104,7 +105,10 @@ final class AuraChips {
         g.pose().popPose();
         if (pointed == null) return;
         List<Component> tip = new ArrayList<>(List.of(Component.literal(pointed.name()), Component.literal(pointed.range())));
-        if (pointed.effect() != null) tip.add(Component.translatable(KEY + def.langGroup() + ".hint"));
+        if (pointed.effect() != null) {
+            tip.addAll(descLines(def, pointed.effect()));
+            tip.add(Component.translatable(KEY + def.langGroup() + ".hint"));
+        }
         PaneCells.renderTip(font, tip, Math.round(px), Math.round(bottom - size * scale) - TIP_GAP, right, a);
     }
 
@@ -169,9 +173,17 @@ final class AuraChips {
         return lowest == Integer.MAX_VALUE ? 2 : lowest + 1;
     }
 
+    /** A custom effect's extra tooltip line, saying what it gives; none for a registered effect. */
+    static List<Component> descLines(AuraDef def, ResourceLocation id) {
+        AuraCustomEffect custom = def.custom().get(id);
+        return custom == null || custom.descKey() == null ? List.of() : List.of(Component.translatable(custom.descKey()));
+    }
+
     static String name(ResourceLocation id, int level, AuraDef def) {
-        MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(id);
-        String base = effect == null ? id.getPath() : Component.translatable(effect.getDescriptionId()).getString();
+        AuraCustomEffect custom = def.custom().get(id);
+        MobEffect effect = custom == null ? BuiltInRegistries.MOB_EFFECT.get(id) : null;
+        String base = custom != null ? Component.translatable(custom.nameKey()).getString()
+            : effect == null ? id.getPath() : Component.translatable(effect.getDescriptionId()).getString();
         if (level <= 1 || def.noLevels().contains(id)) return base;
         return base + " " + Component.translatable("enchantment.level." + level).getString();
     }

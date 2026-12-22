@@ -69,7 +69,7 @@ public final class AuraTicker {
         AuraLadder.Shape shape = def.ladder().shape(rank);
         if (shape.count() == 0) return;
         AuraDraws draws = ensureDraws(player, def, shape);
-        Set<ResourceLocation> off = toggles(player).off(def.perkId());
+        Set<ResourceLocation> off = def.normalizedOff(toggles(player).off(def.perkId()));
 
         int count = Math.min(shape.count(), draws.effects().size());
         int maxRange = 0;
@@ -81,18 +81,26 @@ public final class AuraTicker {
         for (int i = 0; i < count; i++) {
             ResourceLocation id = draws.effects().get(i);
             if (off.contains(id)) continue;
+            int level = draws.level(i, shape.levelUps()) - 1;
+            double reach = shape.range(i);
+            AuraCustomEffect custom = def.custom().get(id);
+            if (custom != null) {
+                for (LivingEntity target : near) {
+                    if (target.distanceToSqr(player) <= reach * reach) custom.applier().apply(def, player, target, level);
+                }
+                continue;
+            }
             Optional<Holder.Reference<MobEffect>> effect = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceKey.create(Registries.MOB_EFFECT, id));
             if (effect.isEmpty()) continue;
-            int amplifier = draws.level(i, shape.levelUps()) - 1;
-            double range = shape.range(i);
             for (LivingEntity target : near) {
-                if (target.distanceToSqr(player) > range * range) continue;
-                give(def, target, effect.get(), amplifier);
+                if (target.distanceToSqr(player) > reach * reach) continue;
+                give(def, target, effect.get(), level);
             }
         }
     }
 
-    private static void give(AuraDef def, LivingEntity target, Holder<MobEffect> effect, int amplifier) {
+    /** Gives {@code target} an aura copy of {@code effect}, unless what it holds is stronger or not yet due a top-up. */
+    public static void give(AuraDef def, LivingEntity target, Holder<MobEffect> effect, int amplifier) {
         MobEffectInstance current = target.getEffect(effect);
         if (!needsTopUp(current == null ? -1 : current.getAmplifier(), current == null ? 0 : current.getDuration(),
                 current != null && current.isInfiniteDuration(), amplifier, def.topUpTicks())) return;
@@ -110,8 +118,15 @@ public final class AuraTicker {
     private static AuraDraws ensureDraws(LivingEntity player, AuraDef def, AuraLadder.Shape shape) {
         AuraState.Draws all = draws(player);
         AuraDraws before = all.of(def.perkId());
-        Set<ResourceLocation> off = toggles(player).off(def.perkId());
-        AuraDraws after = AuraRoller.extend(def, before, shape, off, bound -> player.getRandom().nextInt(bound));
+        AuraState.Toggles toggles = toggles(player);
+        Set<ResourceLocation> storedOff = toggles.off(def.perkId());
+        Set<ResourceLocation> off = def.normalizedOff(storedOff);
+        AuraDraws after = AuraRoller.extend(def, before.normalized(def.aliases()), shape, off,
+            bound -> player.getRandom().nextInt(bound));
+        if (player instanceof ServerPlayer sp && !off.equals(storedOff)) {
+            sp.setData(PerkAttachments.PERK_AURA_TOGGLES.get(), toggles.with(def.perkId(), off));
+            if (after.equals(before)) sync(sp);
+        }
         if (!after.equals(before)) {
             if (player instanceof PlayerMobEntity echo) {
                 EchoPerks.set(echo, EchoPerks.of(echo).withDraws(def.perkId(), after));
@@ -138,6 +153,8 @@ public final class AuraTicker {
         if (Auras.of(auraId) == null) return;
         if (!player.getData(PerkAttachments.PERK_AURA_DRAWS.get()).of(auraId).effects().contains(effect)) return;
         AuraState.Toggles toggles = player.getData(PerkAttachments.PERK_AURA_TOGGLES.get());
+        AuraDef def = Auras.of(auraId);
+        toggles = toggles.with(auraId, def.normalizedOff(toggles.off(auraId)));
         player.setData(PerkAttachments.PERK_AURA_TOGGLES.get(), toggles.flipped(auraId, effect));
         sync(player);
     }
