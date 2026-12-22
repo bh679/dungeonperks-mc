@@ -531,10 +531,8 @@ final class PerkDetailsBar {
         int max = ((footFree ? top + HEIGHT : chipY) - 1 - dy) / LINE;
         // a second screen's button takes the right end of the foot row
         int footRight = paneList.isEmpty() ? contentRight : contentRight - PerkPaneHost.buttonsWidth(font, paneList, CHIP_PAD) - CHIP_GAP;
-        // a Lover perk's Helps switches sit just left of the buttons
+        // a Lover perk's Helps switches follow its stat chips (footPlacement counts them in)
         boolean helps = !comingSoon && FriendChips.has(p.id());
-        int helpsRight = footRight;
-        if (helps) footRight -= FriendChips.width(CHIP_H) + CHIP_GAP;
         // the chips and the "why not" line share the foot of the bar and never overlap (FootRowLayout)
         boolean refused = refusal != null && p.id().equals(refusal.perkId())
             && net.minecraft.Util.getMillis() - refusedAt < refusal.holdMs();
@@ -568,6 +566,8 @@ final class PerkDetailsBar {
             renderReason(g, foot, x, footRight, foot.reasonAbove() ? dy + (max - 1) * LINE : top + HEIGHT - font.lineHeight - 3, a);
         }
         int chipRight = auraPreview ? footRight : foot.chipRight();
+        // the chips stop short of the Helps switches that follow them
+        if (helps) chipRight -= FriendChips.width(CHIP_H) + CHIP_GAP;
         int chipsEnd = stats.isEmpty() && icons.isEmpty() ? x
             : renderStats(g, stats, icons, statPoints, unlockPreview(p, snap), x, chipY, chipRight, a);
         followingHit = null;
@@ -579,11 +579,12 @@ final class PerkDetailsBar {
                 CHIP_H, CHIP_PAD, a, mouseX, mouseY);
         }
         panes.renderButtons(g, font, paneList, contentRight, chipY, CHIP_H, CHIP_PAD, a, mouseX, mouseY);
-        if (helps) FriendChips.render(g, font, p.id(), helpsRight, chipY, CHIP_H, width, a, mouseX, mouseY);
+        int rowEnd = chipsEnd;
         if (aura != null) {
-            AuraChips.render(g, font, aura, statPoints, previewPoints(unlockPreview(p, snap)), x, chipY + CHIP_H, chipRight,
-                auraIcon, CHIP_H, CHIP_PAD, CHIP_GAP, colour, SkyPalette.GOLD, a, !unlockOnly, mouseX, mouseY);
+            rowEnd = Math.max(rowEnd, AuraChips.render(g, font, aura, statPoints, previewPoints(unlockPreview(p, snap)), x, chipY + CHIP_H, chipRight,
+                auraIcon, CHIP_H, CHIP_PAD, CHIP_GAP, colour, SkyPalette.GOLD, a, !unlockOnly, mouseX, mouseY));
         }
+        if (helps) FriendChips.render(g, font, p.id(), rowEnd, chipY, CHIP_H, width, a, mouseX, mouseY);
         if (!stats.isEmpty() || !icons.isEmpty()) renderHover(p, pane, statPoints, chipY - 2, a);
     }
 
@@ -651,7 +652,10 @@ final class PerkDetailsBar {
             full = Math.max(full, AuraChips.fullWidth(font, aura, points, !unlockOnly, auraIcon, CHIP_PAD, CHIP_GAP));
             min = full;
         }
-        return FootRowLayout.place(x, right, width, full, Math.min(min, full), reasonW, CHIP_GAP);
+        if (!FriendChips.has(p.id())) return FootRowLayout.place(x, right, width, full, Math.min(min, full), reasonW, CHIP_GAP);
+        // the Helps switches come next in the row and are never shrunk
+        int helpsW = FriendChips.width(CHIP_H) + CHIP_GAP;
+        return FootRowLayout.place(x, right, width, full + helpsW, Math.min(min, full) + helpsW, reasonW, CHIP_GAP);
     }
 
     /**

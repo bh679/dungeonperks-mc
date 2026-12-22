@@ -49,7 +49,7 @@ final class FriendChips {
             case FRIENDS -> Items.POPPY;
             case PETS -> Items.BONE;
             case SUMMONS -> Items.ZOMBIE_HEAD;
-            case CONVERTS -> Items.GOLDEN_APPLE;
+            case CONVERTS -> Items.PIGLIN_HEAD;
         };
     }
 
@@ -67,12 +67,12 @@ final class FriendChips {
         return n * size + (n - 1) * GAP;
     }
 
-    /** The row ending at {@code right}, its top at {@code y}; names the pointed icon in a box over it. */
-    static void render(GuiGraphics g, Font font, String perkId, int right, int y, int size, int screenW, int a,
+    /** The row from {@code left}, its top at {@code y}; names the pointed icon in a box over it. */
+    static void render(GuiGraphics g, Font font, String perkId, int left, int y, int size, int screenW, int a,
                        double mx, double my) {
         HITS.clear();
         hitsFor = perkId;
-        int x = right - width(size);
+        int x = left;
         FriendKind pointed = null;
         int px = 0;
         for (FriendKind kind : FriendKind.values()) {
