@@ -66,9 +66,9 @@ public final class AuraTicker {
     private static void tick(LivingEntity player, AuraDef def) {
         int rank = EchoPerks.rank(player, def.perkId());
         if (rank <= 0) return;
-        AuraLadder.Shape shape = def.ladder().shape(rank);
-        if (shape.count() == 0) return;
-        AuraDraws draws = ensureDraws(player, def, shape);
+        if (def.ladder().shape(rank).count() == 0) return;
+        AuraDraws draws = ensureDraws(player, def, rank);
+        AuraLadder.Shape shape = def.ladder().shape(rank, draws);
         Set<ResourceLocation> off = def.normalizedOff(toggles(player).off(def.perkId()));
 
         int count = Math.min(shape.count(), draws.effects().size());
@@ -115,13 +115,13 @@ public final class AuraTicker {
     }
 
     /** Roll the player's draws forward to {@code shape}; stores and syncs only when something new was rolled. */
-    private static AuraDraws ensureDraws(LivingEntity player, AuraDef def, AuraLadder.Shape shape) {
+    private static AuraDraws ensureDraws(LivingEntity player, AuraDef def, int rank) {
         AuraState.Draws all = draws(player);
         AuraDraws before = all.of(def.perkId());
         AuraState.Toggles toggles = toggles(player);
         Set<ResourceLocation> storedOff = toggles.off(def.perkId());
         Set<ResourceLocation> off = def.normalizedOff(storedOff);
-        AuraDraws after = AuraRoller.extend(def, before.normalized(def.aliases()), shape, off,
+        AuraDraws after = AuraRoller.extend(def, before.normalized(def.aliases()), rank, off,
             bound -> player.getRandom().nextInt(bound));
         if (player instanceof ServerPlayer sp && !off.equals(storedOff)) {
             sp.setData(PerkAttachments.PERK_AURA_TOGGLES.get(), toggles.with(def.perkId(), off));
