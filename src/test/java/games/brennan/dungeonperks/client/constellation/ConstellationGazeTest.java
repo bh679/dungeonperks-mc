@@ -135,6 +135,23 @@ class ConstellationGazeTest {
     }
 
     @Test
+    void pointsThatCantBuyTheNextPerkCountAsNone() {
+        assertEquals(0, ConstellationGaze.spendable(1, 2));
+        assertEquals(0, ConstellationGaze.spendable(0, 0));
+        assertEquals(2, ConstellationGaze.spendable(2, 2));
+        assertEquals(5, ConstellationGaze.spendable(5, 3));
+    }
+
+    @Test
+    void aLeftoverTooSmallForAnotherPerkClosesAfterTheDelay() {
+        ConstellationGaze g = started();
+        g.points(ConstellationGaze.spendable(3, 2), 0L);   // can buy one
+        g.points(ConstellationGaze.spendable(1, 3), 100L); // spent: 1 left, next costs 3
+        g.points(ConstellationGaze.spendable(1, 3), 100L + ConstellationGaze.CLOSE_AFTER_LAST_MS);
+        assertFalse(g.open());
+    }
+
+    @Test
     void noPointsYetIsNoReasonToClose() {
         ConstellationGaze g = started(); // the apple's points have not arrived
         g.points(0, 0L);
