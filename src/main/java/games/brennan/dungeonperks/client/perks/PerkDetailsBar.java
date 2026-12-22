@@ -484,9 +484,11 @@ final class PerkDetailsBar {
         int colour = comingSoon ? SkyPalette.MUTED : SkyPalette.classColour(tree, p);
         g.fill(0, top + 1, STRIPE, top + HEIGHT, (a << 24) | (colour & 0xFFFFFF));
 
-        PerkPane pane = comingSoon ? null : PerkPane.of(p.id());
-        if (pane != null && paneShown()) {
-            panes.render(g, font, pane, text.name(p), colour, PAD + STRIPE, width - PAD, top, CHIP_H, CHIP_PAD,
+        List<PerkPane> paneList = comingSoon ? List.of() : PerkPane.all(p.id());
+        PerkPane pane = paneList.isEmpty() ? null : paneList.get(0);
+        PerkPane openPane = panes.open(p.id(), paneList);
+        if (openPane != null) {
+            panes.render(g, font, openPane, text.name(p), colour, PAD + STRIPE, width - PAD, top, CHIP_H, CHIP_PAD,
                 unlockOnly ? snap.unlockLevel(p.id()) : snap.points(p.id()), !unlockOnly, a, mouseX, mouseY);
             return;
         }
@@ -528,7 +530,11 @@ final class PerkDetailsBar {
         boolean footFree = stats.isEmpty() && icons.isEmpty() && aura == null && unlockReason == null;
         int max = ((footFree ? top + HEIGHT : chipY) - 1 - dy) / LINE;
         // a second screen's button takes the right end of the foot row
-        int footRight = pane == null ? contentRight : contentRight - PerkPaneHost.buttonWidth(font, pane, CHIP_PAD) - CHIP_GAP;
+        int footRight = paneList.isEmpty() ? contentRight : contentRight - PerkPaneHost.buttonsWidth(font, paneList, CHIP_PAD) - CHIP_GAP;
+        // a Lover perk's Helps switches sit just left of the buttons
+        boolean helps = !comingSoon && FriendChips.has(p.id());
+        int helpsRight = footRight;
+        if (helps) footRight -= FriendChips.width(CHIP_H) + CHIP_GAP;
         // the chips and the "why not" line share the foot of the bar and never overlap (FootRowLayout)
         boolean refused = refusal != null && p.id().equals(refusal.perkId())
             && net.minecraft.Util.getMillis() - refusedAt < refusal.holdMs();
@@ -572,7 +578,8 @@ final class PerkDetailsBar {
             followingHit = PerksClientHost.get().drawCardButton(g, font, lineFree ? x : chipsEnd, fy, lineFree ? contentRight : chipRight,
                 CHIP_H, CHIP_PAD, a, mouseX, mouseY);
         }
-        panes.renderButton(g, font, pane, contentRight, chipY, CHIP_H, CHIP_PAD, a, mouseX, mouseY);
+        panes.renderButtons(g, font, paneList, contentRight, chipY, CHIP_H, CHIP_PAD, a, mouseX, mouseY);
+        if (helps) FriendChips.render(g, font, p.id(), helpsRight, chipY, CHIP_H, width, a, mouseX, mouseY);
         if (aura != null) {
             AuraChips.render(g, font, aura, statPoints, previewPoints(unlockPreview(p, snap)), x, chipY + CHIP_H, chipRight,
                 auraIcon, CHIP_H, CHIP_PAD, CHIP_GAP, colour, SkyPalette.GOLD, a, !unlockOnly, mouseX, mouseY);
@@ -716,8 +723,12 @@ final class PerkDetailsBar {
                 net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 1.0F, 0.3F));
             return true;
         }
-        if (paneShown()) return false;
+        if (paneShown()) {
+            PerkPane open = perk == null ? null : panes.open(perk.id(), PerkPane.all(perk.id()));
+            return open != null && open.click(mx, my);
+        }
         if (perk != null && AuraChips.click(perk.id(), mx, my)) return true;
+        if (perk != null && FriendChips.click(perk.id(), mx, my)) return true;
         if (followingHit != null && followingHit.contains(mx, my)) {
             PerksClientHost.get().openCardButton();
             return true;

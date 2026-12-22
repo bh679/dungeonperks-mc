@@ -33,7 +33,7 @@ public final class DungeonPerks {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /** The perk packets' version. Raise it when a packet's fields change. */
-    public static final String PROTOCOL_VERSION = "1";
+    public static final String PROTOCOL_VERSION = "2";
 
     private static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> LOOT_MODIFIERS =
         DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, PerksMod.MOD_ID);

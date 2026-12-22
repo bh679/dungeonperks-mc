@@ -91,7 +91,7 @@ public final class SaveAllyEffects {
             if (dist > (double) range * range || dist >= bestDist) continue;
             if (!isReady(p.getPersistentData(), now)) continue;
             if (p instanceof ServerPlayer sp && PerksHost.get().isFreePlay(sp)) continue;
-            if (!LoverFriends.isFriendKind(p, victim)) continue;
+            if (!LoverFriends.isFriendKind(LoverPerkIds.SAVE_ALLY, p, victim)) continue;
             best = p;
             bestDist = dist;
         }

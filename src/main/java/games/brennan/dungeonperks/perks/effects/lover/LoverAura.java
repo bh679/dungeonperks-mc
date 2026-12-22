@@ -40,7 +40,7 @@ public final class LoverAura {
 
     public static AuraDef def() {
         return new AuraDef(LoverPerkIds.AURA, POOL, FIRST, NO_LEVELS, LADDER, DURATION_TICKS, TOP_UP_TICKS,
-            false, LoverFriends::isFriend, "buff", CHIP_COLOUR);
+            false, (owner, e) -> LoverFriends.isFriend(LoverPerkIds.AURA, owner, e), "buff", CHIP_COLOUR);
     }
 
     /** The shape at {@code rank}: one range per buff (oldest first) and the level rounds so far. */

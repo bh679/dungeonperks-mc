@@ -7,6 +7,7 @@ import games.brennan.dungeonperks.perks.PerkState;
 import games.brennan.dungeonperks.perks.PerksMod;
 import games.brennan.dungeonperks.perks.aura.AuraState;
 import games.brennan.dungeonperks.perks.effects.alchemist.PocketBrewStand;
+import games.brennan.dungeonperks.perks.effects.lover.FriendToggles;
 import java.util.function.Supplier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -121,6 +122,15 @@ public final class PerkAttachments {
         TYPES.register("perk_aura_toggles",
             () -> AttachmentType.<AuraState.Toggles>builder(AuraState.Toggles::empty)
                 .serialize(AuraState.Toggles.CODEC, t -> !t.isEmpty())
+                .copyOnDeath()
+                .build()
+        );
+
+    /** Friend kinds each Lover perk helps, as flipped from the defaults; {@code copyOnDeath}, so the choice outlives the life. */
+    public static final Supplier<AttachmentType<FriendToggles>> PERK_FRIEND_TOGGLES =
+        TYPES.register("perk_friend_toggles",
+            () -> AttachmentType.<FriendToggles>builder(FriendToggles::empty)
+                .serialize(FriendToggles.CODEC, t -> !t.isEmpty())
                 .copyOnDeath()
                 .build()
         );

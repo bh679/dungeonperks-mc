@@ -31,6 +31,12 @@ public final class PerkPackets {
         registrar.playToClient(PerkRefusedPacket.TYPE, PerkRefusedPacket.STREAM_CODEC, PerkRefusedPacket::handle);
         registrar.playToClient(AuraSyncPacket.TYPE, AuraSyncPacket.STREAM_CODEC, AuraSyncPacket::handle);
         registrar.playToServer(AuraTogglePacket.TYPE, AuraTogglePacket.STREAM_CODEC, AuraTogglePacket::handle);
+        registrar.playToClient(games.brennan.dungeonperks.perks.effects.lover.FriendTogglesSyncPacket.TYPE,
+            games.brennan.dungeonperks.perks.effects.lover.FriendTogglesSyncPacket.STREAM_CODEC,
+            games.brennan.dungeonperks.perks.effects.lover.FriendTogglesSyncPacket::handle);
+        registrar.playToServer(games.brennan.dungeonperks.perks.effects.lover.FriendTogglePacket.TYPE,
+            games.brennan.dungeonperks.perks.effects.lover.FriendTogglePacket.STREAM_CODEC,
+            games.brennan.dungeonperks.perks.effects.lover.FriendTogglePacket::handle);
         // Trader: how many restocks and rerolls are left on this villager, and the buttons that ask for one.
         registrar.playToClient(RestockVillagerStatusPacket.TYPE, RestockVillagerStatusPacket.STREAM_CODEC, RestockVillagerStatusPacket::handle);
         registrar.playToServer(RestockVillagerRequestPacket.TYPE, RestockVillagerRequestPacket.STREAM_CODEC, RestockVillagerRequestPacket::handle);

@@ -54,7 +54,7 @@ public final class ShareHeartsEffects {
         if (rank <= 0 || target.getHealth() >= target.getMaxHealth()) return;
 
         if (player instanceof ServerPlayer giver) {
-            if (!LoverFriends.isFriend(giver, target)) return;
+            if (!LoverFriends.isFriend(LoverPerkIds.SHARE_HEARTS, giver, target)) return;
             give(giver, target, rank);
         } else if (!looksLikeFriend(target)) {
             return;
