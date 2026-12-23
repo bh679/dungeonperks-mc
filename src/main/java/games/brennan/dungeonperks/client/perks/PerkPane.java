@@ -1,7 +1,6 @@
 package games.brennan.dungeonperks.client.perks;
 
 import games.brennan.dungeonperks.perks.effects.crafter.CrafterPerks;
-import games.brennan.dungeonperks.perks.effects.knight.DebuffAura;
 import games.brennan.dungeonperks.perks.effects.lover.LoverPerkIds;
 import games.brennan.dungeonperks.perks.effects.trader.PersuadeEnemy;
 import games.brennan.dungeonperks.perks.effects.warlock.WarlockPerks;
@@ -63,9 +62,8 @@ interface PerkPane {
             CrafterPerks.ENCHANT_BONUS, List.of(new EnchantGroupsPane(false)),
             LoverPerkIds.GOOD_GIFTER, List.of(new GoodGifterPane()),
             LoverPerkIds.SHARE_HEARTS, List.of(new FriendsPane(LoverPerkIds.SHARE_HEARTS)),
-            LoverPerkIds.AURA, List.of(new AuraPane(LoverPerkIds.AURA, "buffs"), new FriendsPane(LoverPerkIds.AURA)),
-            LoverPerkIds.SAVE_ALLY, List.of(new FriendsPane(LoverPerkIds.SAVE_ALLY)),
-            DebuffAura.ID, List.of(new AuraPane(DebuffAura.ID, "debuffs")));
+            LoverPerkIds.AURA, List.of(new FriendsPane(LoverPerkIds.AURA)),
+            LoverPerkIds.SAVE_ALLY, List.of(new FriendsPane(LoverPerkIds.SAVE_ALLY)));
 
         private Panes() {}
     }

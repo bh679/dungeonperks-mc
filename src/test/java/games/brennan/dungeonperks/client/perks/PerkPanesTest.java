@@ -2,11 +2,8 @@ package games.brennan.dungeonperks.client.perks;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import games.brennan.dungeonperks.perks.aura.AuraDraws;
-import games.brennan.dungeonperks.perks.aura.AuraLadder;
 import games.brennan.dungeonperks.perks.effects.crafter.CrafterPerks;
 import games.brennan.dungeonperks.perks.effects.lover.GoodGifterMath.Offering;
-import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -29,12 +26,13 @@ final class PerkPanesTest {
     }
 
     @Test
-    @DisplayName("seven perks have a second screen; others none")
+    @DisplayName("six of these perks have a second screen; others none")
     void which() {
-        for (String id : List.of("persuade-enemy", "throwables", "enchant-max", "enchant-bonus", "good-gifter", "aura", "debuff-aura")) {
+        for (String id : List.of("persuade-enemy", "throwables", "enchant-max", "enchant-bonus", "good-gifter", "aura")) {
             assertNotNull(PerkPane.of(id), id);
         }
         assertNull(PerkPane.of("health"));
+        assertNull(PerkPane.of("debuff-aura"));
     }
 
     @Test
@@ -56,17 +54,5 @@ final class PerkPanesTest {
             assertTrue(lang.has(GoodGifterPane.nameKey(o)), o.name());
             assertEquals(o == Offering.NOTHING, GoodGifterPane.example(o) == null, o.name());
         }
-    }
-
-    @Test
-    @DisplayName("an aura effect counts as drawn only while the points reach its draw")
-    void drawn() {
-        ResourceLocation a = ResourceLocation.withDefaultNamespace("speed"), b = ResourceLocation.withDefaultNamespace("haste");
-        AuraDraws draws = new AuraDraws(List.of(a, b), List.of());
-        AuraLadder.Shape one = new AuraLadder.Shape(new int[] {3}, 0);
-        assertEquals(0, AuraPane.drawnAt(a, draws, one));
-        assertEquals(-1, AuraPane.drawnAt(b, draws, one));
-        assertEquals(-1, AuraPane.drawnAt(ResourceLocation.withDefaultNamespace("luck"), draws, one));
-        assertEquals(-1, AuraPane.drawnAt(a, AuraDraws.EMPTY, one));
     }
 }

@@ -2,6 +2,8 @@ package games.brennan.dungeonperks.perks;
 
 import games.brennan.dungeonperks.perks.host.PerksHost;
 import com.mojang.logging.LogUtils;
+import games.brennan.dungeonperks.perks.aura.AuraPicks;
+import games.brennan.dungeonperks.perks.registry.PerkAttachments;
 import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 
@@ -108,6 +110,17 @@ public final class PerkProfiles {
         Perks.replaceState(player, PerkState.of(levels, retired.kept()));
         refundRetired(player, retired);
         if (freePlay) FREE_PLAY_LOADED.add(uuid); else FREE_PLAY_LOADED.remove(uuid);
+        AuraPicks picks = PerkProfileStore.auraPicks(uuid, livesPartition());
+        if (!picks.isEmpty()) player.setData(PerkAttachments.PERK_AURA_PICKS.get(), picks);
+    }
+
+    /**
+     * Keep the aura effects {@code player} chose for their next worlds. A preference, not progress, so Free Play
+     * saves it too; a test world keeps its own.
+     */
+    public static void saveAuraPicks(ServerPlayer player, AuraPicks picks) {
+        if (!PerksGate.isOn()) return;
+        PerkProfileStore.setAuraPicks(player.getUUID(), livesPartition(), picks);
     }
 
     /**

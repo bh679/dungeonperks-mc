@@ -6,6 +6,7 @@ import games.brennan.dungeonperks.perks.PerkRegistry;
 import games.brennan.dungeonperks.perks.PerksMod;
 import games.brennan.dungeonperks.perks.aura.AuraDef;
 import games.brennan.dungeonperks.perks.aura.AuraDraws;
+import games.brennan.dungeonperks.perks.aura.AuraPicks;
 import games.brennan.dungeonperks.perks.aura.AuraState;
 import games.brennan.dungeonperks.perks.aura.Auras;
 import net.minecraft.nbt.CompoundTag;
@@ -21,7 +22,7 @@ import java.util.Map;
 /**
  * {@link EchoPerks} to and from an echo's NBT, under one key. A life can come from another player's
  * world, so reading trusts nothing: only known perks, ranks held to {@link #MAX_RANK}, and only effects
- * the aura can really draw. Anything unreadable is dropped, never thrown.
+ * the aura really has. Anything unreadable is dropped, never thrown.
  */
 public final class EchoPerksNbt {
 
@@ -31,6 +32,7 @@ public final class EchoPerksNbt {
     public static final int MAX_RANK = 100;
 
     private static final String RANKS = "ranks";
+    private static final String PICKS = "aura_picks";
     private static final String DRAWS = "aura_draws";
     private static final String TOGGLES = "aura_off";
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -44,8 +46,9 @@ public final class EchoPerksNbt {
         CompoundTag ranks = new CompoundTag();
         perks.ranks().forEach(ranks::putInt);
         tag.put(RANKS, ranks);
-        put(tag, DRAWS, AuraState.Draws.CODEC, perks.draws());
-        put(tag, TOGGLES, AuraState.Toggles.CODEC, perks.toggles());
+        if (!perks.picks().isEmpty()) put(tag, PICKS, AuraPicks.CODEC, perks.picks());
+        if (!perks.draws().isEmpty()) put(tag, DRAWS, AuraState.Draws.CODEC, perks.draws());
+        if (!perks.toggles().isEmpty()) put(tag, TOGGLES, AuraState.Toggles.CODEC, perks.toggles());
         data.put(KEY, tag);
     }
 
@@ -70,7 +73,8 @@ public final class EchoPerksNbt {
             if (rank > 0 && PerkRegistry.isKnown(id)) ranks.put(id, rank);
         }
         if (ranks.isEmpty()) return EchoPerks.EMPTY;
-        return new EchoPerks(ranks, draws(get(tag, DRAWS, AuraState.Draws.CODEC, AuraState.Draws.empty())),
+        return new EchoPerks(ranks, picks(get(tag, PICKS, AuraPicks.CODEC, AuraPicks.EMPTY)),
+            draws(get(tag, DRAWS, AuraState.Draws.CODEC, AuraState.Draws.empty())),
             get(tag, TOGGLES, AuraState.Toggles.CODEC, AuraState.Toggles.empty()));
     }
 
@@ -82,22 +86,34 @@ public final class EchoPerksNbt {
             .orElse(fallback);
     }
 
+    /** Known auras only; {@link AuraPicks#of} drops effects the aura hasn't got when they are read. */
+    private static AuraPicks picks(AuraPicks saved) {
+        Map<String, List<ResourceLocation>> kept = new HashMap<>();
+        saved.byAura().forEach((auraId, picks) -> {
+            AuraDef def = Auras.of(auraId);
+            if (def != null) kept.put(auraId, saved.of(def, AuraState.Draws.empty(), AuraState.Toggles.empty()));
+        });
+        return new AuraPicks(kept);
+    }
+
     private static AuraState.Draws draws(AuraState.Draws saved) {
         Map<String, AuraDraws> kept = new HashMap<>();
         saved.byAura().forEach((auraId, draws) -> {
             AuraDef def = Auras.of(auraId);
-            if (def != null && isReal(def, draws)) kept.put(auraId, draws);
+            if (def == null) return;
+            AuraDraws now = draws.normalized(def.aliases());
+            if (isReal(def, now)) kept.put(auraId, now);
         });
         return new AuraState.Draws(kept);
     }
 
-    /** Could {@code def} have drawn this? Anything else is dropped whole and rolled afresh by the ticker. */
+    /** Could {@code def} have drawn this? Anything else is dropped whole, leaving the aura its starting effect. */
     private static boolean isReal(AuraDef def, AuraDraws draws) {
         List<ResourceLocation> effects = draws.effects();
         return def.pool().containsAll(effects)
             && effects.stream().distinct().count() == effects.size()
             && draws.levelUps().size() <= MAX_RANK
             && draws.levelUps().stream().allMatch(i -> i == -1
-                || i >= 0 && i < effects.size() && !def.noLevels().contains(effects.get(i)));
+                || i >= 0 && i < effects.size() && def.levelOrder().contains(effects.get(i)));
     }
 }

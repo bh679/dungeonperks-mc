@@ -4,7 +4,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * An aura effect that is not one registered effect: it is drawn, levelled and switched like any other,
+ * An aura effect that is not one registered effect: it is chosen and levelled like any other,
  * but {@link #applier} decides what each target gets. {@code iconEffect} is the registered effect whose
  * icon its chip shows, {@code nameKey} its name and {@code descKey} the extra tooltip line (or null).
  */

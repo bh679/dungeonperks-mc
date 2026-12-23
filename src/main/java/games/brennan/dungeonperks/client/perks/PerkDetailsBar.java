@@ -31,7 +31,7 @@ final class PerkDetailsBar {
 
     static final int HEIGHT = 54;
     /** An aura's effect icons when the row above them is free; else they are as tall as the chips. */
-    private static final int AURA_ICON = 18;
+    private static final int AURA_ICON = 18, AURA_GAP = 2;
     private static final int PAD = 8, LINE = 10, BUTTON_W = 34, BUTTON_H = 16, GAP = 4, STRIPE = 3;
     private static final int MIN_LEFT = 90, DOT_W = 8;
     private static final int SEG_H = 5, GRAPH_H = 7;
@@ -526,6 +526,13 @@ final class PerkDetailsBar {
         int chipY = top + HEIGHT - 4 - CHIP_H;
         // unlocking only (points are gone at death): what you've unlocked, filled; in play, the points in it now
         int statPoints = unlockOnly ? snap.unlockLevel(p.id()) : snap.points(p.id());
+        // how many of an aura's effects are on, of how many can be: at the right end of the description
+        AuraChips.Count count = aura == null ? null : AuraChips.count(aura, statPoints);
+        if (count != null) {
+            int cw = font.width(count.text());
+            g.drawString(font, count.text(), contentRight - cw, dy, (a << 24) | ((count.full() ? SkyPalette.MUTED : SkyPalette.GOLD) & 0xFFFFFF), false);
+            mw -= cw + CHIP_GAP;
+        }
         List<net.minecraft.world.item.ItemStack> icons = StatChips.stacks(PerkStats.icons(p.id()));
         boolean footFree = stats.isEmpty() && icons.isEmpty() && aura == null && unlockReason == null;
         int max = ((footFree ? top + HEIGHT : chipY) - 1 - dy) / LINE;
@@ -539,7 +546,7 @@ final class PerkDetailsBar {
         int auraIcon = AURA_ICON;
         FootRowLayout.Placement foot = footPlacement(p, snap, stats, icons, aura, auraIcon, statPoints, x, footRight);
         if (aura != null && (refused || foot.reasonAbove() || !p.point().isEmpty() || font.width(text.descText(p)) > mw
-            || AuraChips.fullWidth(font, aura, statPoints, !unlockOnly, auraIcon, CHIP_PAD, CHIP_GAP) > footRight - x)) {
+            || AuraChips.fullWidth(font, aura, statPoints, auraIcon, CHIP_PAD, AURA_GAP) > footRight - x)) {
             // something needs the row above the effects, or they are too many to draw large: they keep to the foot row
             auraIcon = CHIP_H;
             foot = footPlacement(p, snap, stats, icons, aura, auraIcon, statPoints, x, footRight);
@@ -582,7 +589,7 @@ final class PerkDetailsBar {
         int rowEnd = chipsEnd;
         if (aura != null) {
             rowEnd = Math.max(rowEnd, AuraChips.render(g, font, aura, statPoints, previewPoints(unlockPreview(p, snap)), x, chipY + CHIP_H, chipRight,
-                auraIcon, CHIP_H, CHIP_PAD, CHIP_GAP, colour, SkyPalette.GOLD, a, !unlockOnly, mouseX, mouseY));
+                auraIcon, CHIP_H, CHIP_PAD, AURA_GAP, SkyPalette.GOLD, a, !unlockOnly, mouseX, mouseY));
         }
         if (helps) FriendChips.render(g, font, p.id(), rowEnd, chipY, CHIP_H, width, a, mouseX, mouseY);
         if (!stats.isEmpty() || !icons.isEmpty()) renderHover(p, pane, statPoints, chipY - 2, a);
@@ -648,8 +655,8 @@ final class PerkDetailsBar {
             min = StatChips.minWidth(font, p.id(), stats, icons.size(), iconsExpanded(), now, points, CHIP_PAD, CHIP_GAP);
         }
         if (aura != null) {
-            // the effects are also their switches, so the line makes way rather than shrink them
-            full = Math.max(full, AuraChips.fullWidth(font, aura, points, !unlockOnly, auraIcon, CHIP_PAD, CHIP_GAP));
+            // the boxes are switches, so the line makes way rather than shrink them
+            full = Math.max(full, AuraChips.fullWidth(font, aura, points, auraIcon, CHIP_PAD, AURA_GAP));
             min = full;
         }
         if (!FriendChips.has(p.id())) return FootRowLayout.place(x, right, width, full, Math.min(min, full), reasonW, CHIP_GAP);

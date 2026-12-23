@@ -3,9 +3,9 @@ package games.brennan.dungeonperks.perks.echo;
 import games.brennan.dungeonperks.perks.PerkState;
 import games.brennan.dungeonperks.perks.Perks;
 import games.brennan.dungeonperks.perks.PerksGate;
-import games.brennan.dungeonperks.perks.aura.AuraDraws;
+import games.brennan.dungeonperks.perks.aura.AuraPicks;
 import games.brennan.dungeonperks.perks.aura.AuraState;
-import games.brennan.dungeonperks.perks.registry.PerkAttachments;
+import games.brennan.dungeonperks.perks.aura.AuraTicker;
 import games.brennan.playermob.entity.PlayerMobEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,7 +15,8 @@ import java.util.Map;
 
 /**
  * The perks an echo (a PlayerMob made from a player's last life) carries: the points that were active
- * when the player died, the aura effects that life had drawn, and the ones switched off. Immutable.
+ * when the player died and the aura effects they had chosen. {@code draws} and {@code toggles} are only in echoes from
+ * before auras were chosen (2026-12-23). Immutable.
  *
  * <p>Saved in the echo's own NBT ({@link EchoPerksNbt}) by two mixins, so it travels with the life
  * wherever PlayerMob sends it. Every rank is kept, even for perks an echo has no use for yet.</p>
@@ -23,12 +24,16 @@ import java.util.Map;
  * <p>{@link #rank} is the one question effect code asks: it answers for players and echoes alike, and
  * reads 0 while perks are off ({@link PerksGate}).</p>
  */
-public record EchoPerks(Map<String, Integer> ranks, AuraState.Draws draws, AuraState.Toggles toggles) {
+public record EchoPerks(Map<String, Integer> ranks, AuraPicks picks, AuraState.Draws draws, AuraState.Toggles toggles) {
 
-    public static final EchoPerks EMPTY = new EchoPerks(Map.of(), AuraState.Draws.empty(), AuraState.Toggles.empty());
+    public static final EchoPerks EMPTY = new EchoPerks(Map.of(), AuraPicks.EMPTY);
 
     public EchoPerks {
         ranks = Map.copyOf(ranks);
+    }
+
+    public EchoPerks(Map<String, Integer> ranks, AuraPicks picks) {
+        this(ranks, picks, AuraState.Draws.empty(), AuraState.Toggles.empty());
     }
 
     public boolean isEmpty() {
@@ -40,10 +45,6 @@ public record EchoPerks(Map<String, Integer> ranks, AuraState.Draws draws, AuraS
         return ranks.getOrDefault(perkId, 0);
     }
 
-    public EchoPerks withDraws(String auraId, AuraDraws next) {
-        return new EchoPerks(ranks, draws.with(auraId, next), toggles);
-    }
-
     /** What {@code player} holds right now; empty while perks are off. Call before a death clears it. */
     public static EchoPerks capture(ServerPlayer player) {
         PerkState state = Perks.state(player);
@@ -53,8 +54,7 @@ public record EchoPerks(Map<String, Integer> ranks, AuraState.Draws draws, AuraS
             int rank = state.rank(id);
             if (rank > 0) ranks.put(id, rank);
         }
-        return new EchoPerks(ranks, player.getData(PerkAttachments.PERK_AURA_DRAWS.get()),
-            player.getData(PerkAttachments.PERK_AURA_TOGGLES.get()));
+        return new EchoPerks(ranks, AuraTicker.allPicks(player));
     }
 
     /** The record {@code mob} carries; empty for a PlayerMob that is nobody's echo. */

@@ -2,9 +2,11 @@ package games.brennan.dungeonperks.perks;
 
 import games.brennan.dungeonperks.perks.host.PerksHost;
 import com.mojang.logging.LogUtils;
+import games.brennan.dungeonperks.perks.aura.AuraPicks;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
@@ -51,6 +53,9 @@ final class PerkProfileStore {
     static final String TAG_PERK_DISPLAY = "PerkDisplay";
     static final String TAG_DISPLAY_MODE = "Mode";
     static final String TAG_DISPLAY_LIVES = "Lives";
+
+    /** The aura effects the player chose ({@link AuraPicks}): kept where {@link #TAG_PAST_LIVES} is. */
+    static final String TAG_AURA_PICKS = "AuraPicks";
 
     private PerkProfileStore() {}
 
@@ -170,6 +175,15 @@ final class PerkProfileStore {
         return next;
     }
 
+    /** The aura effects this player chose; {@code partition} as for {@link #pastLives}. */
+    static AuraPicks auraPicks(UUID uuid, String partition) {
+        return auraPicksIn(read(uuid), partition);
+    }
+
+    static void setAuraPicks(UUID uuid, String partition, AuraPicks picks) {
+        write(uuid, withAuraPicks(read(uuid), partition, picks));
+    }
+
     /** True once this player has taken a Cosmic Apple from a chest, in any life. */
     static boolean firstAppleFound(UUID uuid) {
         return firstAppleFoundIn(read(uuid));
@@ -235,6 +249,30 @@ final class PerkProfileStore {
     static CompoundTag withFirstAppleFound(CompoundTag root) {
         CompoundTag next = root.copy();
         next.putBoolean(TAG_FIRST_APPLE_FOUND, true);
+        return next;
+    }
+
+    static AuraPicks auraPicksIn(CompoundTag root, String partition) {
+        CompoundTag holder = partition == null ? root : root.getCompound(partition);
+        if (!holder.contains(TAG_AURA_PICKS)) return AuraPicks.EMPTY;
+        return AuraPicks.CODEC.parse(NbtOps.INSTANCE, holder.get(TAG_AURA_PICKS))
+            .resultOrPartial(e -> LOGGER.warn("[DungeonTrain] perk save: ignored unreadable aura picks: {}", e))
+            .orElse(AuraPicks.EMPTY);
+    }
+
+    static CompoundTag withAuraPicks(CompoundTag root, String partition, AuraPicks picks) {
+        CompoundTag next = root.copy();
+        Tag saved = AuraPicks.CODEC.encodeStart(NbtOps.INSTANCE, picks)
+            .resultOrPartial(e -> LOGGER.warn("[DungeonTrain] perk save: could not save aura picks: {}", e))
+            .orElse(null);
+        if (saved == null) return root;
+        if (partition == null) {
+            next.put(TAG_AURA_PICKS, saved);
+        } else {
+            CompoundTag tag = next.getCompound(partition);
+            tag.put(TAG_AURA_PICKS, saved);
+            next.put(partition, tag);
+        }
         return next;
     }
 
