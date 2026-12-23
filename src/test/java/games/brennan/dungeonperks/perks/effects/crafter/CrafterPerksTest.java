@@ -156,20 +156,31 @@ class CrafterPerksTest {
         assertEquals(List.of(), CrafterPerks.compatibleWithExisting(null, existing, (a, b) -> true));
     }
     @Test
-    @DisplayName("Enchant Max anvil limit: 40 until 8 points, then rises with every point")
+    @DisplayName("Enchant Max anvil limit: 40 with no points, then every point adds more than the last")
     void anvilLimit() {
         assertEquals(40, CrafterPerks.anvilLimit(0));
-        assertEquals(40, CrafterPerks.anvilLimit(8));
-        assertEquals(41, CrafterPerks.anvilLimit(9));
-        assertEquals(48, CrafterPerks.anvilLimit(10));
-        assertEquals(96, CrafterPerks.anvilLimit(15));
-        assertEquals(192, CrafterPerks.anvilLimit(21));
-        assertEquals(384, CrafterPerks.anvilLimit(28));
-        assertEquals(768, CrafterPerks.anvilLimit(36));
-        assertEquals(3072, CrafterPerks.anvilLimit(55));
+        assertEquals(80, CrafterPerks.anvilLimit(1));
+        assertEquals(118, CrafterPerks.anvilLimit(2));
+        assertEquals(160, CrafterPerks.anvilLimit(3));
+        assertEquals(320, CrafterPerks.anvilLimit(6));
+        assertEquals(640, CrafterPerks.anvilLimit(10));
+        assertEquals(1280, CrafterPerks.anvilLimit(15));
+        assertEquals(2560, CrafterPerks.anvilLimit(21));
+        assertEquals(5120, CrafterPerks.anvilLimit(28));
+        assertEquals(10240, CrafterPerks.anvilLimit(36));
+        assertEquals(20480, CrafterPerks.anvilLimit(45));
         assertEquals(CrafterPerks.ANVIL_LIMIT_MAX, CrafterPerks.anvilLimit(10_000));
-        for (int rank = 9; rank < 120; rank++) {
-            assertTrue(CrafterPerks.anvilLimit(rank + 1) >= CrafterPerks.anvilLimit(rank), "falls after rank " + rank);
+        for (int rank = 0; rank < 120; rank++) {
+            int now = CrafterPerks.anvilLimit(rank);
+            int next = CrafterPerks.anvilLimit(rank + 1);
+            if (next == CrafterPerks.ANVIL_LIMIT_MAX) {
+                assertTrue(next >= now, "falls after rank " + rank);
+                continue;
+            }
+            assertTrue(next > now, "no gain at rank " + (rank + 1));
+            if (rank >= 2) {
+                assertTrue(next - now > now - CrafterPerks.anvilLimit(rank - 1), "smaller step at rank " + (rank + 1));
+            }
         }
     }
 
@@ -205,9 +216,9 @@ class CrafterPerksTest {
     void liftsTooExpensiveWithEnchantMax() {
         assertFalse(CrafterPerks.liftsTooExpensive(45, 0, 0));   // vanilla
         assertTrue(CrafterPerks.liftsTooExpensive(41, 2, 0));    // Enchant Cost alone, as before
-        assertTrue(CrafterPerks.liftsTooExpensive(70, 0, 21));   // under 192
-        assertFalse(CrafterPerks.liftsTooExpensive(200, 0, 21)); // over 192
-        assertTrue(CrafterPerks.liftsTooExpensive(195, 5, 21));  // 195 -> 190, under 192
+        assertTrue(CrafterPerks.liftsTooExpensive(70, 0, 1));    // under 80
+        assertFalse(CrafterPerks.liftsTooExpensive(80, 0, 1));   // at 80
+        assertTrue(CrafterPerks.liftsTooExpensive(84, 5, 1));    // 84 -> 79, under 80
         assertFalse(CrafterPerks.liftsTooExpensive(39, 0, 21));  // under 40: an ordinary job
         assertFalse(CrafterPerks.liftsTooExpensive(0, 3, 21));   // no result
     }

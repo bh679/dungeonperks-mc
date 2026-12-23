@@ -116,24 +116,23 @@ public final class CrafterPerks {
     }
 
     /** Enchant Max: the anvil limit is {@value #ANVIL_LIMIT_SCALE} x 2^(smooth bonus level). Balancing knob. */
-    public static final double ANVIL_LIMIT_SCALE = 3.0;
+    public static final double ANVIL_LIMIT_SCALE = ANVIL_CAP;
     /** The highest anvil limit: the anvil syncs its price to the client as a short. */
     public static final int ANVIL_LIMIT_MAX = Short.MAX_VALUE;
 
     /**
      * Enchant Max: the price an anvil job must stay under for {@code enchantMaxRank}, in place of
-     * vanilla's {@value #ANVIL_CAP}. It is {@code max(40, 3 x 2^b)}, with {@code b} the smooth inverse of
-     * L(L+1)/2 (the points +L takes, {@link #topLevel}), so it rises with every point: 40 up to 8
-     * points, 48 at 10, 96 at 15, 192 at 21, 384 at 28. That keeps it above the price of merging two
-     * books, or two items carrying only Unbreaking, up to the level the points allow, though vanilla
-     * prices double with every anvil use. Capped at {@link #ANVIL_LIMIT_MAX}.
+     * vanilla's {@value #ANVIL_CAP}. It is {@code 40 x 2^b}, with {@code b} the smooth inverse of
+     * L(L+1)/2 (the points +L takes, {@link #topLevel}), so it doubles with every full level past the
+     * max, and from the second point on each point adds more than the one before: 80 at 1 point, 160
+     * at 3, 320 at 6, 640 at 10, 1280 at 15, 2560 at 21. Vanilla prices double with every anvil use,
+     * so each doubling is one more job an item can take. Capped at {@link #ANVIL_LIMIT_MAX}.
      */
     public static int anvilLimit(int enchantMaxRank) {
         if (enchantMaxRank <= 0) return ANVIL_CAP;
         double b = (Math.sqrt(8.0 * enchantMaxRank + 1.0) - 1.0) / 2.0;
         double limit = ANVIL_LIMIT_SCALE * Math.pow(2.0, b);
-        if (!(limit < ANVIL_LIMIT_MAX)) return ANVIL_LIMIT_MAX;
-        return Math.max(ANVIL_CAP, (int) Math.round(limit));
+        return limit < ANVIL_LIMIT_MAX ? (int) Math.round(limit) : ANVIL_LIMIT_MAX;
     }
 
     /**
