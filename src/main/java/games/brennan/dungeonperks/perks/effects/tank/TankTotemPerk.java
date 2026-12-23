@@ -5,6 +5,7 @@ import games.brennan.dungeonperks.perks.echo.EchoPerks;
 import games.brennan.dungeonperks.perks.host.PerksHost;
 import games.brennan.dungeonperks.perks.PerksMod;
 import com.mojang.logging.LogUtils;
+import games.brennan.dungeonperks.perks.cooldown.PerkClock;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -35,7 +36,7 @@ public final class TankTotemPerk {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    static final String READY_AT_TAG = PerksMod.NAMESPACE + ":perk_totem_ready_at";
+    public static final String READY_AT_TAG = PerksMod.NAMESPACE + ":perk_totem_ready_at";
     /** Vanilla's "totem of undying used" entity event id, which plays the client animation. */
     private static final byte TOTEM_ENTITY_EVENT = 35;
 
@@ -82,15 +83,16 @@ public final class TankTotemPerk {
 
     /** Ticks until the perk can save {@code player} again; 0 when ready (what {@link #isReady} reads). */
     public static long ticksLeft(ServerPlayer player) {
-        CompoundTag data = player.getPersistentData();
-        if (!data.contains(READY_AT_TAG)) return 0;
-        return Math.max(0, data.getLong(READY_AT_TAG) - player.level().getGameTime());
+        return ticksLeft(player.getPersistentData(), player.level().getGameTime());
     }
 
     /** True when no cooldown is recorded or the recorded ready time has passed. */
     static boolean isReady(CompoundTag data, long now) {
-        if (data == null || !data.contains(READY_AT_TAG)) return true;
-        return now >= data.getLong(READY_AT_TAG);
+        return ticksLeft(data, now) == 0;
+    }
+
+    private static long ticksLeft(CompoundTag data, long now) {
+        return PerkClock.ticksLeft(data, READY_AT_TAG, TankPerks.totemCooldownTicks(1), now);
     }
 
     /** Mirror of vanilla's totem save: 1 HP, effects a totem cures cleared, Regen II, Absorption II, Fire Resistance. */
