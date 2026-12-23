@@ -70,7 +70,7 @@ public final class ConvertMobEvents {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     static final String TAG = "dungeontrain:converted";
-    static final String COOLDOWN_KEY = "dungeontrain:convert_mob_ready_at";
+    public static final String COOLDOWN_KEY = "dungeontrain:convert_mob_ready_at";
     static final String LAST_KEY = "dungeontrain:convert_mob_last";
     static final String KEY_COOLDOWN = "gui.dungeontrain.warlock.ready_in";
     static final String KEY_IMMUNE = "gui.dungeontrain.warlock.convert.immune";

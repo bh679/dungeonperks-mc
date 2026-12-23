@@ -37,7 +37,7 @@ public final class SummonLightning {
     static final int BURN_TICKS = 160;
     /** Casts closer together than this are dropped, so a double click or a held key is one cast. */
     static final int MIN_INTERVAL_TICKS = 10;
-    static final String LAST_CAST_KEY = "dungeontrain:summon_lightning_last";
+    public static final String LAST_CAST_KEY = "dungeontrain:summon_lightning_last";
     /** Slack on the range check for the client's eye position and the target's size. */
     private static final double RANGE_SLACK = 3.0;
 

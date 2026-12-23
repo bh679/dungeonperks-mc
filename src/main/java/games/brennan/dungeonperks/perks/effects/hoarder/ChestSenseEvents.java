@@ -37,7 +37,7 @@ public final class ChestSenseEvents {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ChestSenseEvents.class);
 
-    static final String NEXT_KEY = "dungeontrain:chest_sense_next";
+    public static final String NEXT_KEY = "dungeontrain:chest_sense_next";
     private static final int CHECK_TICKS = 20;
 
     private ChestSenseEvents() {}

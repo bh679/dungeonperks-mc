@@ -9,6 +9,7 @@ import games.brennan.dungeonperks.perks.echo.EchoPerks;
 import games.brennan.dungeonperks.perks.host.PerksHost;
 import games.brennan.dungeonperks.perks.PerksMod;
 import com.mojang.logging.LogUtils;
+import games.brennan.dungeonperks.perks.cooldown.PerkClock;
 import games.brennan.dungeonperks.perks.effects.tank.TankTotemPerk;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -39,7 +40,7 @@ public final class SaveAllyEffects {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    static final String READY_AT_TAG = PerksMod.NAMESPACE + ":perk_save_ally_ready_at";
+    public static final String READY_AT_TAG = PerksMod.NAMESPACE + ":perk_save_ally_ready_at";
     private static final byte TOTEM_ENTITY_EVENT = 35;
     private static final float SAVED_HEALTH = 2.0F;
     private static final int REGEN_TICKS = 900;
@@ -101,14 +102,15 @@ public final class SaveAllyEffects {
 
     /** Ticks until {@code lover} can save a friend again; 0 when ready (what {@link #isReady} reads). */
     public static long ticksLeft(ServerPlayer lover) {
-        CompoundTag data = lover.getPersistentData();
-        if (!data.contains(READY_AT_TAG)) return 0;
-        return Math.max(0, data.getLong(READY_AT_TAG) - lover.level().getGameTime());
+        return ticksLeft(lover.getPersistentData(), lover.level().getGameTime());
     }
 
     static boolean isReady(CompoundTag data, long now) {
-        if (data == null || !data.contains(READY_AT_TAG)) return true;
-        return now >= data.getLong(READY_AT_TAG);
+        return ticksLeft(data, now) == 0;
+    }
+
+    private static long ticksLeft(CompoundTag data, long now) {
+        return PerkClock.ticksLeft(data, READY_AT_TAG, SaveAllyMath.everyTicks(1), now);
     }
 
     /** As a totem of undying: one heart, effects a totem cures cleared, Regeneration II, Absorption II, Fire Resistance. */

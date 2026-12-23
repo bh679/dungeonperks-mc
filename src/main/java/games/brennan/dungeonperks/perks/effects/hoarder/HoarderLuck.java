@@ -32,7 +32,7 @@ public final class HoarderLuck {
     /** How long the Luck effect a lucky roll grants lasts: 3 seconds. */
     public static final int EFFECT_TICKS = 60;
     /** Player persistent data: the game tick the latest perk-granted Luck effect ends. */
-    static final String NBT_KEY = "dt_perk_luck_until";
+    public static final String NBT_KEY = "dt_perk_luck_until";
 
     private HoarderLuck() {}
 
