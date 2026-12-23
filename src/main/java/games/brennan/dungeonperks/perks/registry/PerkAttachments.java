@@ -5,6 +5,7 @@ import games.brennan.dungeonperks.perks.ConstellationWindowSpot;
 import games.brennan.dungeonperks.perks.EngineStarSpot;
 import games.brennan.dungeonperks.perks.PerkState;
 import games.brennan.dungeonperks.perks.PerksMod;
+import games.brennan.dungeonperks.perks.aura.AuraPicks;
 import games.brennan.dungeonperks.perks.aura.AuraState;
 import games.brennan.dungeonperks.perks.effects.alchemist.PocketBrewStand;
 import games.brennan.dungeonperks.perks.effects.lover.FriendToggles;
@@ -109,7 +110,19 @@ public final class PerkAttachments {
                 .build()
         );
 
-    /** Aura perks' draws this life (perks/aura). Per life: not {@code copyOnDeath}, so a new life rolls again. */
+    /**
+     * The aura effects the player has chosen ({@link AuraPicks}); {@code copyOnDeath}, and also in their perk save,
+     * so the choice outlives the life and the world.
+     */
+    public static final Supplier<AttachmentType<AuraPicks>> PERK_AURA_PICKS =
+        TYPES.register("perk_aura_picks",
+            () -> AttachmentType.<AuraPicks>builder(() -> AuraPicks.EMPTY)
+                .serialize(AuraPicks.CODEC, p -> !p.isEmpty())
+                .copyOnDeath()
+                .build()
+        );
+
+    /** What auras drew this life before their effects were chosen (2026-12-23). Only read, never written. */
     public static final Supplier<AttachmentType<AuraState.Draws>> PERK_AURA_DRAWS =
         TYPES.register("perk_aura_draws",
             () -> AttachmentType.<AuraState.Draws>builder(AuraState.Draws::empty)
@@ -117,7 +130,7 @@ public final class PerkAttachments {
                 .build()
         );
 
-    /** Aura effects the player switched off; {@code copyOnDeath}, so the choice outlives the life. */
+    /** Drawn aura effects the player had switched off, from the same time. Only read, never written. */
     public static final Supplier<AttachmentType<AuraState.Toggles>> PERK_AURA_TOGGLES =
         TYPES.register("perk_aura_toggles",
             () -> AttachmentType.<AuraState.Toggles>builder(AuraState.Toggles::empty)

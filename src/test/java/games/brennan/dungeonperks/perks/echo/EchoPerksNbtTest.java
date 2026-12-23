@@ -2,7 +2,9 @@ package games.brennan.dungeonperks.perks.echo;
 
 import games.brennan.dungeonperks.perks.PerkRegistry;
 import games.brennan.dungeonperks.perks.aura.AuraDraws;
+import games.brennan.dungeonperks.perks.aura.AuraPicks;
 import games.brennan.dungeonperks.perks.aura.AuraState;
+import games.brennan.dungeonperks.perks.effects.knight.DebuffAura;
 import games.brennan.dungeonperks.perks.effects.knight.KnightPerks;
 import games.brennan.dungeonperks.perks.effects.lover.LoverAura;
 import games.brennan.dungeonperks.perks.effects.tank.TankPerks;
@@ -43,7 +45,7 @@ final class EchoPerksNbtTest {
     }
 
     private static EchoPerks withAura(AuraDraws draws) {
-        return new EchoPerks(Map.of(AURA, 10), new AuraState.Draws(Map.of(AURA, draws)), AuraState.Toggles.empty());
+        return new EchoPerks(Map.of(AURA, 10), AuraPicks.EMPTY, new AuraState.Draws(Map.of(AURA, draws)), AuraState.Toggles.empty());
     }
 
     private static CompoundTag ranks(Map<String, Integer> ranks) {
@@ -58,9 +60,10 @@ final class EchoPerksNbtTest {
 
     @Test
     void everythingSurvivesARoundTrip() {
-        ResourceLocation first = LoverAura.FIRST.get(0);
+        ResourceLocation first = LoverAura.START;
         EchoPerks perks = new EchoPerks(
             Map.of(TierOnePerks.HEALTH, 7, TankPerks.TOTEM, 2, KnightPerks.CRITS, 12, AURA, 10),
+            AuraPicks.EMPTY.with(AURA, List.of(LoverAura.POOL.get(4), first)),
             new AuraState.Draws(Map.of(AURA, new AuraDraws(List.of(first), List.of(-1)))),
             new AuraState.Toggles(Map.of(AURA, Set.of(first))));
         assertEquals(perks, roundTrip(perks));
@@ -104,7 +107,7 @@ final class EchoPerksNbtTest {
 
     @Test
     void aurasItCouldNeverHaveDrawnAreDropped() {
-        ResourceLocation real = LoverAura.FIRST.get(0);
+        ResourceLocation real = LoverAura.START;
         assertFalse(roundTrip(withAura(new AuraDraws(List.of(real), List.of()))).draws().isEmpty());
         for (AuraDraws bad : List.of(
                 new AuraDraws(List.of(ResourceLocation.withDefaultNamespace("instant_damage")), List.of()),
@@ -115,5 +118,21 @@ final class EchoPerksNbtTest {
             assertTrue(read.draws().isEmpty(), bad.toString());
             assertEquals(10, read.storedRank(AURA));
         }
+    }
+
+    @Test
+    void picksAnAuraHasNotGotAreDropped() {
+        AuraPicks picks = AuraPicks.EMPTY.with("health", List.of(LoverAura.START))
+            .with(AURA, List.of(ResourceLocation.withDefaultNamespace("instant_damage"), LoverAura.START, LoverAura.START));
+        EchoPerks read = roundTrip(new EchoPerks(Map.of(AURA, 10), picks));
+        assertEquals(AuraPicks.EMPTY.with(AURA, List.of(LoverAura.START)), read.picks());
+    }
+
+    @Test
+    void anEchoFromBeforeHarmKeepsIt() {
+        AuraDraws old = new AuraDraws(List.of(ResourceLocation.withDefaultNamespace("wither")), List.of());
+        EchoPerks read = roundTrip(new EchoPerks(Map.of("debuff-aura", 3), AuraPicks.EMPTY,
+            new AuraState.Draws(Map.of("debuff-aura", old)), AuraState.Toggles.empty()));
+        assertEquals(List.of(DebuffAura.HARM), read.picks().of(DebuffAura.def(), read.draws(), read.toggles()));
     }
 }

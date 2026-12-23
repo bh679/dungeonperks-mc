@@ -48,10 +48,4 @@ final class LoverAuraTest {
             assertFalse(same, "points " + rank + " and " + (rank + 1));
         }
     }
-
-    @Test
-    void firstDrawIsAlwaysOneOfTheThree() {
-        assertEquals(3, LoverAura.FIRST.size());
-        for (var e : LoverAura.FIRST) assertFalse(!LoverAura.POOL.contains(e));
-    }
 }

@@ -39,8 +39,6 @@ final class AuraDrawsTest {
         AuraDraws n = d.normalized(ALIASES);
         assertEquals(List.of(HARM, WEAK, GLOW, SLOW), n.effects());
         assertEquals(List.of(0, 3, 0, -1), n.levelUps());
-        assertEquals(3, n.level(0, 4));
-        assertEquals(2, n.level(3, 4));
     }
 
     private static ResourceLocation mc(String path) {

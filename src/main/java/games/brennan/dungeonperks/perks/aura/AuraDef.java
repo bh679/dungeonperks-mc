@@ -8,18 +8,19 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * One aura perk: which effects it can draw ({@code firstPool} for the first draw, {@code pool} for the
- * rest), which ignore levels, its ladder, how long each application lasts and when it is topped up, and
- * who it lands on. {@code langGroup} picks the chip lines, {@code gui.dungeontrain.perks.aura.<group>.*}
- * (hint, new, all_new, all, level), and {@code chipColour} the chip border.
+ * One aura perk: the effects its player can choose from ({@code pool}, in the order its card shows them), the
+ * one that is on before they choose ({@code start}), the order level rounds go round ({@code levelOrder}; the
+ * rest never gain levels), its ladder, how long each application lasts and when it is topped up, and who it
+ * lands on. {@code langGroup} picks the chip lines, {@code gui.dungeontrain.perks.aura.<group>.*}
+ * (hint, new, all_new, all, level).
  *
  * <p>{@code custom} holds the pool's effects that are not registered effects ({@link AuraCustomEffect}),
- * and {@code aliases} maps ids an older version drew onto the ones that replaced them, so a life saved
- * before a pool changed reads as the new pool ({@link AuraDraws#normalized}).</p>
+ * and {@code aliases} maps ids an older version used onto the ones that replaced them, so a life saved
+ * before a pool changed reads as the new pool ({@link AuraPicks#of}).</p>
  */
-public record AuraDef(String perkId, List<ResourceLocation> pool, List<ResourceLocation> firstPool,
-                      Set<ResourceLocation> noLevels, AuraLadder ladder, int durationTicks, int topUpTicks,
-                      boolean particles, Targets targets, String langGroup, int chipColour,
+public record AuraDef(String perkId, List<ResourceLocation> pool, ResourceLocation start,
+                      List<ResourceLocation> levelOrder, AuraLadder ladder, int durationTicks, int topUpTicks,
+                      boolean particles, Targets targets, String langGroup,
                       Map<ResourceLocation, AuraCustomEffect> custom, Map<ResourceLocation, ResourceLocation> aliases) {
 
     /** Who an aura's owner (a player or an echo) can give its effects to. Server side only. */
@@ -30,18 +31,17 @@ public record AuraDef(String perkId, List<ResourceLocation> pool, List<ResourceL
 
     public AuraDef {
         pool = List.copyOf(pool);
-        firstPool = List.copyOf(firstPool);
-        noLevels = Set.copyOf(noLevels);
+        levelOrder = List.copyOf(levelOrder);
         custom = Map.copyOf(custom);
         aliases = Map.copyOf(aliases);
     }
 
     /** An aura whose effects are all registered effects, with no older ids to read. */
-    public AuraDef(String perkId, List<ResourceLocation> pool, List<ResourceLocation> firstPool,
-                   Set<ResourceLocation> noLevels, AuraLadder ladder, int durationTicks, int topUpTicks,
-                   boolean particles, Targets targets, String langGroup, int chipColour) {
-        this(perkId, pool, firstPool, noLevels, ladder, durationTicks, topUpTicks, particles, targets, langGroup,
-            chipColour, Map.of(), Map.of());
+    public AuraDef(String perkId, List<ResourceLocation> pool, ResourceLocation start,
+                   List<ResourceLocation> levelOrder, AuraLadder ladder, int durationTicks, int topUpTicks,
+                   boolean particles, Targets targets, String langGroup) {
+        this(perkId, pool, start, levelOrder, ladder, durationTicks, topUpTicks, particles, targets, langGroup,
+            Map.of(), Map.of());
     }
 
     /** The registered effect whose icon {@code id} shows: its own, or a custom effect's stand-in. */
@@ -58,8 +58,17 @@ public record AuraDef(String perkId, List<ResourceLocation> pool, List<ResourceL
         return Set.copyOf(out);
     }
 
-    /** Effects the first draw may be: {@code firstPool} when set, else the whole pool. */
-    public List<ResourceLocation> firstCandidates() {
-        return firstPool.isEmpty() ? pool : firstPool;
+    /**
+     * {@code id}'s level (1 = I) after {@code rounds} level rounds. Each round raises the next effect in
+     * {@code levelOrder}, on or off, so switching effects never moves levels from one to another.
+     */
+    public int level(ResourceLocation id, int rounds) {
+        int at = levelOrder.indexOf(id), n = levelOrder.size();
+        return at < 0 ? 1 : 1 + (rounds + n - 1 - at) / n;
+    }
+
+    /** The level the round after {@code rounds} raises its effect to. */
+    public int nextLevel(int rounds) {
+        return levelOrder.isEmpty() ? 1 : rounds / levelOrder.size() + 2;
     }
 }

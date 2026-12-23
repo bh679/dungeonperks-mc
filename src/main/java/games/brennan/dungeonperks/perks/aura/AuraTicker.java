@@ -1,12 +1,12 @@
 package games.brennan.dungeonperks.perks.aura;
 
-import java.util.Set;
 import games.brennan.playermob.entity.PlayerMobEntity;
 import games.brennan.dungeonperks.perks.echo.EchoPerks;
 import net.neoforged.neoforge.network.PacketDistributor;
 import games.brennan.dungeonperks.perks.PerksMod;
 import games.brennan.dungeonperks.perks.registry.PerkAttachments;
 import games.brennan.dungeonperks.perks.PerkEffect;
+import games.brennan.dungeonperks.perks.PerkProfiles;
 import games.brennan.dungeonperks.perks.Perks;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,8 +25,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Runs every aura once a second: rolls a player's draws forward to their rank's shape, then gives each
- * switched-on effect to the targets within its range. An application lasts {@link AuraDef#durationTicks}
+ * Runs every aura once a second: gives each effect the player has on ({@link AuraPicks}) to the
+ * targets within its range. An application lasts {@link AuraDef#durationTicks}
  * and is topped up only once it is down to {@link AuraDef#topUpTicks}, so a timer-driven effect
  * (Regeneration's heal beat, Absorption's refill) runs at its normal pace rather than restarting each
  * second. A target already holding a stronger or longer copy keeps it.
@@ -66,12 +66,9 @@ public final class AuraTicker {
     private static void tick(LivingEntity player, AuraDef def) {
         int rank = EchoPerks.rank(player, def.perkId());
         if (rank <= 0) return;
-        if (def.ladder().shape(rank).count() == 0) return;
-        AuraDraws draws = ensureDraws(player, def, rank);
-        AuraLadder.Shape shape = def.ladder().shape(rank, draws);
-        Set<ResourceLocation> off = def.normalizedOff(toggles(player).off(def.perkId()));
-
-        int count = Math.min(shape.count(), draws.effects().size());
+        AuraLadder.Shape shape = def.ladder().shape(rank);
+        List<ResourceLocation> on = AuraPicks.on(picks(player, def), shape.count());
+        int count = on.size();
         int maxRange = 0;
         for (int i = 0; i < count; i++) maxRange = Math.max(maxRange, shape.range(i));
         if (maxRange <= 0) return;
@@ -79,9 +76,8 @@ public final class AuraTicker {
             player.getBoundingBox().inflate(maxRange), e -> def.targets().test(player, e));
         if (near.isEmpty()) return;
         for (int i = 0; i < count; i++) {
-            ResourceLocation id = draws.effects().get(i);
-            if (off.contains(id)) continue;
-            int level = draws.level(i, shape.levelUps()) - 1;
+            ResourceLocation id = on.get(i);
+            int level = def.level(id, shape.levelUps()) - 1;
             double reach = shape.range(i);
             AuraCustomEffect custom = def.custom().get(id);
             if (custom != null) {
@@ -114,54 +110,42 @@ public final class AuraTicker {
         return !heldInfinite && heldTicks <= topUpTicks;
     }
 
-    /** Roll the player's draws forward to {@code shape}; stores and syncs only when something new was rolled. */
-    private static AuraDraws ensureDraws(LivingEntity player, AuraDef def, int rank) {
-        AuraState.Draws all = draws(player);
-        AuraDraws before = all.of(def.perkId());
-        AuraState.Toggles toggles = toggles(player);
-        Set<ResourceLocation> storedOff = toggles.off(def.perkId());
-        Set<ResourceLocation> off = def.normalizedOff(storedOff);
-        AuraDraws after = AuraRoller.extend(def, before.normalized(def.aliases()), rank, off,
-            bound -> player.getRandom().nextInt(bound));
-        if (player instanceof ServerPlayer sp && !off.equals(storedOff)) {
-            sp.setData(PerkAttachments.PERK_AURA_TOGGLES.get(), toggles.with(def.perkId(), off));
-            if (after.equals(before)) sync(sp);
+    /** What a player or an echo has picked for {@code def}, longest on first. */
+    private static List<ResourceLocation> picks(LivingEntity owner, AuraDef def) {
+        if (owner instanceof PlayerMobEntity echo) {
+            EchoPerks perks = EchoPerks.of(echo);
+            return perks.picks().of(def, perks.draws(), perks.toggles());
         }
-        if (!after.equals(before)) {
-            if (player instanceof PlayerMobEntity echo) {
-                EchoPerks.set(echo, EchoPerks.of(echo).withDraws(def.perkId(), after));
-            } else if (player instanceof ServerPlayer sp) {
-                sp.setData(PerkAttachments.PERK_AURA_DRAWS.get(), all.with(def.perkId(), after));
-                sync(sp);
-            }
-        }
-        return after;
+        return owner.getData(PerkAttachments.PERK_AURA_PICKS.get()).of(def,
+            owner.getData(PerkAttachments.PERK_AURA_DRAWS.get()), owner.getData(PerkAttachments.PERK_AURA_TOGGLES.get()));
     }
 
-    private static AuraState.Draws draws(LivingEntity owner) {
-        return owner instanceof PlayerMobEntity echo ? EchoPerks.of(echo).draws()
-            : owner.getData(PerkAttachments.PERK_AURA_DRAWS.get());
+    /** Everything {@code player} has picked, with the auras they never picked for at what those work from now. */
+    public static AuraPicks allPicks(ServerPlayer player) {
+        AuraPicks out = AuraPicks.EMPTY;
+        for (AuraDef def : Auras.all()) out = out.with(def.perkId(), picks(player, def));
+        return out;
     }
 
-    private static AuraState.Toggles toggles(LivingEntity owner) {
-        return owner instanceof PlayerMobEntity echo ? EchoPerks.of(echo).toggles()
-            : owner.getData(PerkAttachments.PERK_AURA_TOGGLES.get());
-    }
-
-    /** A switched-on/off request from the player's menu. Only an effect they have drawn can flip. */
-    public static void toggle(ServerPlayer player, String auraId, ResourceLocation effect) {
-        if (Auras.of(auraId) == null) return;
-        if (!player.getData(PerkAttachments.PERK_AURA_DRAWS.get()).of(auraId).effects().contains(effect)) return;
-        AuraState.Toggles toggles = player.getData(PerkAttachments.PERK_AURA_TOGGLES.get());
+    /**
+     * A click on an effect in the player's menu. {@code nextLife} counts the points unlocked rather than the
+     * ones in it now, as the death menu's card does. The choice is saved outside the world too.
+     */
+    public static void toggle(ServerPlayer player, String auraId, ResourceLocation effect, boolean nextLife) {
         AuraDef def = Auras.of(auraId);
-        toggles = toggles.with(auraId, def.normalizedOff(toggles.off(auraId)));
-        player.setData(PerkAttachments.PERK_AURA_TOGGLES.get(), toggles.flipped(auraId, effect));
+        if (def == null || !def.pool().contains(effect)) return;
+        int points = nextLife ? Perks.state(player).unlockLevel(auraId) : Perks.rank(player, auraId);
+        List<ResourceLocation> before = picks(player, def);
+        List<ResourceLocation> after = AuraPicks.clicked(before, effect, def.ladder().shape(points).count());
+        if (!after.equals(before)) {
+            AuraPicks next = player.getData(PerkAttachments.PERK_AURA_PICKS.get()).with(auraId, after);
+            player.setData(PerkAttachments.PERK_AURA_PICKS.get(), next);
+            PerkProfiles.saveAuraPicks(player, next);
+        }
         sync(player);
     }
 
     public static void sync(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, new AuraSyncPacket(
-            player.getData(PerkAttachments.PERK_AURA_DRAWS.get()),
-            player.getData(PerkAttachments.PERK_AURA_TOGGLES.get())));
+        PacketDistributor.sendToPlayer(player, new AuraSyncPacket(allPicks(player)));
     }
 }

@@ -4,14 +4,12 @@ import com.mojang.serialization.Codec;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * A player's auras, per aura perk id: this life's draws, and which effects they switched off. Two
- * attachments, because they live differently: draws are per life (not copied on death), toggles
- * survive death. Immutable values; every change is a copy.
+ * A player's auras as saved before effects were chosen ({@link AuraPicks}), per aura perk id: that life's
+ * draws, and which of them were switched off. Only read, so those lives and echoes keep what they had on.
  */
 public final class AuraState {
 
@@ -32,12 +30,6 @@ public final class AuraState {
 
         public AuraDraws of(String auraId) {
             return byAura.getOrDefault(auraId, AuraDraws.EMPTY);
-        }
-
-        public Draws with(String auraId, AuraDraws draws) {
-            Map<String, AuraDraws> next = new HashMap<>(byAura);
-            next.put(auraId, draws);
-            return new Draws(next);
         }
 
         public boolean isEmpty() {
@@ -63,25 +55,6 @@ public final class AuraState {
 
         public Set<ResourceLocation> off(String auraId) {
             return offByAura.getOrDefault(auraId, Set.of());
-        }
-
-        public boolean isOff(String auraId, ResourceLocation effect) {
-            return off(auraId).contains(effect);
-        }
-
-        /** A copy with {@code auraId}'s switched-off effects set to {@code off}. */
-        public Toggles with(String auraId, Set<ResourceLocation> off) {
-            Map<String, Set<ResourceLocation>> next = new HashMap<>(offByAura);
-            next.put(auraId, off);
-            return new Toggles(next);
-        }
-
-        public Toggles flipped(String auraId, ResourceLocation effect) {
-            Set<ResourceLocation> set = new HashSet<>(off(auraId));
-            if (!set.remove(effect)) set.add(effect);
-            Map<String, Set<ResourceLocation>> next = new HashMap<>(offByAura);
-            next.put(auraId, set);
-            return new Toggles(next);
         }
 
         public boolean isEmpty() {
