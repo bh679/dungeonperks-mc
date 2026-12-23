@@ -14,6 +14,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.EffectCures;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import org.slf4j.Logger;
 
@@ -92,10 +93,10 @@ public final class TankTotemPerk {
         return now >= data.getLong(READY_AT_TAG);
     }
 
-    /** Mirror of vanilla's totem save: 1 HP, effects cleared, Regen II, Absorption II, Fire Resistance. */
+    /** Mirror of vanilla's totem save: 1 HP, effects a totem cures cleared, Regen II, Absorption II, Fire Resistance. */
     private static void save(LivingEntity player) {
         player.setHealth(SAVED_HEALTH);
-        player.removeAllEffects();
+        player.removeEffectsCuredBy(EffectCures.PROTECTED_BY_TOTEM); // not all: Dungeon Totems curses stay
         player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, REGEN_TICKS, REGEN_AMPLIFIER));
         player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, ABSORPTION_TICKS, ABSORPTION_AMPLIFIER));
         player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, FIRE_RESISTANCE_TICKS, 0));

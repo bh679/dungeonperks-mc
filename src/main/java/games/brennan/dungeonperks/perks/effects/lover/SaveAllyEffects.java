@@ -21,6 +21,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.EffectCures;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import org.slf4j.Logger;
 
@@ -110,10 +111,10 @@ public final class SaveAllyEffects {
         return now >= data.getLong(READY_AT_TAG);
     }
 
-    /** As a totem of undying: one heart, effects cleared, Regeneration II, Absorption II, Fire Resistance. */
+    /** As a totem of undying: one heart, effects a totem cures cleared, Regeneration II, Absorption II, Fire Resistance. */
     private static void save(LivingEntity victim) {
         victim.setHealth(SAVED_HEALTH);
-        victim.removeAllEffects();
+        victim.removeEffectsCuredBy(EffectCures.PROTECTED_BY_TOTEM); // not all: Dungeon Totems curses stay
         victim.addEffect(new MobEffectInstance(MobEffects.REGENERATION, REGEN_TICKS, 1));
         victim.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, ABSORPTION_TICKS, 1));
         victim.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, FIRE_RESISTANCE_TICKS, 0));
