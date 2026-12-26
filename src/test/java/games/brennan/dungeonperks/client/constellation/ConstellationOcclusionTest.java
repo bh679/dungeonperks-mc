@@ -87,6 +87,36 @@ class ConstellationOcclusionTest {
         org.junit.jupiter.api.Assertions.assertFalse(ConstellationOcclusion.inside(null, new int[] {0, 64, 0}));
     }
 
+    /** Water from y 3 to y 8, a block (kelp, say) in it at y 5, stone above. */
+    private static final ConstellationOcclusion.Grid SEA = (x, y, z) -> {
+        if (y >= 9) return ConstellationOcclusion.BLOCKS | ConstellationOcclusion.OPAQUE;
+        if (y == 5) return ConstellationOcclusion.BLOCKS | ConstellationOcclusion.FLUID;
+        return y >= 3 ? ConstellationOcclusion.FLUID : 0;
+    };
+
+    private static List<Integer> hiddenHeights(double fromY, int[] bounds, ConstellationOcclusion.Grid grid) {
+        return fastWalk(new Vec3(0.5, fromY, 0.5), new Vec3(0.5, 20.5, 0.5), null, grid, bounds).stream()
+            .map(net.minecraft.core.BlockPos::getY).distinct().toList();
+    }
+
+    @Test
+    void aHangingSeaIsHiddenByItsSurfaceNotItsDepth() {
+        assertEquals(List.of(3, 5, 8, 9, 10), hiddenHeights(0.5, null, (x, y, z) -> y == 10
+            ? ConstellationOcclusion.BLOCKS | ConstellationOcclusion.OPAQUE : SEA.flags(x, y, z)).subList(0, 5));
+    }
+
+    @Test
+    void fromUnderWaterOnlyTheFarSurfaceIsHidden() {
+        ConstellationOcclusion.Grid pool = (x, y, z) -> y <= 6 ? ConstellationOcclusion.FLUID : 0;
+        assertEquals(List.of(6), hiddenHeights(0.5, null, pool));
+    }
+
+    @Test
+    void waterAtTheEdgeOfTheBoundsStillShowsItsSurface() {
+        ConstellationOcclusion.Grid sheet = (x, y, z) -> y >= 3 && y <= 6 ? ConstellationOcclusion.FLUID : 0;
+        assertEquals(List.of(3, 6), hiddenHeights(0.5, new int[] {-8, 3, -8, 8, 6, 8}, sheet));
+    }
+
     // --- The fast paths hide exactly what the plain walk hid ---------------------------------------
 
     /** A random world in a 40-cell cube at {@code (ox, oy, oz)}: solids, glass, shells, noise. */
