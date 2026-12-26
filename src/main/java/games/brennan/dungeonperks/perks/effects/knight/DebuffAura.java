@@ -31,7 +31,8 @@ import java.util.Set;
  * <p>Hostile mobs within a debuff's range get it, topped up every second with a 6 s tail. PlayerMobs
  * and neutral mobs only while aggressive toward the Knight; bosses never. Pool: Weakness, Slowness, Harm,
  * Glowing; the Knight chooses which are on, up to as many as the ladder holds (Brennan, 2026-12-23; they
- * were drawn at random). Harm (Brennan, 2026-12-22) gives each mob whichever hurts it ({@link #harm}):
+ * were drawn at random). Weakness lowers ranged hits as much as melee ({@link WeakenedRangedHits}).
+ * Harm (Brennan, 2026-12-22) gives each mob whichever hurts it ({@link #harm}):
  * undead take vanilla Healing each second, others get Poison, mobs Poison cannot touch get Wither. Poison
  * and Wither stop at half a heart ({@link DebuffAuraEvents}); Healing does not. Lives from before Harm read
  * their Poison and Wither as Harm ({@link #ALIASES}).</p>
