@@ -16,12 +16,14 @@ import java.util.Set;
  *
  * <p>{@code custom} holds the pool's effects that are not registered effects ({@link AuraCustomEffect}),
  * and {@code aliases} maps ids an older version used onto the ones that replaced them, so a life saved
- * before a pool changed reads as the new pool ({@link AuraPicks#of}).</p>
+ * before a pool changed reads as the new pool ({@link AuraPicks#of}). {@code rangeBonus} holds the blocks an
+ * effect reaches past its place on the ladder ({@link #range}).</p>
  */
 public record AuraDef(String perkId, List<ResourceLocation> pool, ResourceLocation start,
                       List<ResourceLocation> levelOrder, AuraLadder ladder, int durationTicks, int topUpTicks,
                       boolean particles, Targets targets, String langGroup,
-                      Map<ResourceLocation, AuraCustomEffect> custom, Map<ResourceLocation, ResourceLocation> aliases) {
+                      Map<ResourceLocation, AuraCustomEffect> custom, Map<ResourceLocation, ResourceLocation> aliases,
+                      Map<ResourceLocation, Integer> rangeBonus) {
 
     /** Who an aura's owner (a player or an echo) can give its effects to. Server side only. */
     @FunctionalInterface
@@ -34,14 +36,15 @@ public record AuraDef(String perkId, List<ResourceLocation> pool, ResourceLocati
         levelOrder = List.copyOf(levelOrder);
         custom = Map.copyOf(custom);
         aliases = Map.copyOf(aliases);
+        rangeBonus = Map.copyOf(rangeBonus);
     }
 
-    /** An aura whose effects are all registered effects, with no older ids to read. */
+    /** An aura whose effects are all registered effects, with no older ids to read and no range of their own. */
     public AuraDef(String perkId, List<ResourceLocation> pool, ResourceLocation start,
                    List<ResourceLocation> levelOrder, AuraLadder ladder, int durationTicks, int topUpTicks,
                    boolean particles, Targets targets, String langGroup) {
         this(perkId, pool, start, levelOrder, ladder, durationTicks, topUpTicks, particles, targets, langGroup,
-            Map.of(), Map.of());
+            Map.of(), Map.of(), Map.of());
     }
 
     /** The registered effect whose icon {@code id} shows: its own, or a custom effect's stand-in. */
@@ -65,6 +68,12 @@ public record AuraDef(String perkId, List<ResourceLocation> pool, ResourceLocati
     public int level(ResourceLocation id, int rounds) {
         int at = levelOrder.indexOf(id), n = levelOrder.size();
         return at < 0 ? 1 : 1 + (rounds + n - 1 - at) / n;
+    }
+
+    /** Blocks {@code id} reaches as the {@code index}th pick: the ladder's range and its own bonus, or 0 past the ladder's end. */
+    public int range(ResourceLocation id, AuraLadder.Shape shape, int index) {
+        int range = shape.range(index);
+        return range <= 0 ? 0 : range + rangeBonus.getOrDefault(id, 0);
     }
 
     /** The level the round after {@code rounds} raises its effect to. */

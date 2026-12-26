@@ -16,17 +16,17 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Whether a mob's class shows a boss bar: it, or a superclass below {@link Mob}, holds a
  * {@link ServerBossEvent} field. That catches vanilla's bar bosses and modded ones that skip the
- * {@code c:bosses} tag. Answered once per class and cached; only asked on a Convert Mob attempt or a
- * nether brick throw.
+ * {@code c:bosses} tag. Answered once per class and cached; asked on a Convert Mob attempt, a
+ * nether brick throw and Debuff Aura's Blindness.
  */
-final class BossBarMobs {
+public final class BossBarMobs {
 
     private static final Map<Class<?>, Boolean> CACHE = new ConcurrentHashMap<>();
 
     private BossBarMobs() {}
 
     /** A boss: tagged as one, showing a boss bar, or one of vanilla's big four. */
-    static boolean isBoss(Mob mob) {
+    public static boolean isBoss(Mob mob) {
         return mob.getType().is(Tags.EntityTypes.BOSSES) || hasBossBar(mob) || mob instanceof WitherBoss
             || mob instanceof EnderDragon || mob instanceof Warden || mob instanceof ElderGuardian;
     }

@@ -1,13 +1,16 @@
 package games.brennan.dungeonperks.perks.effects.knight;
 
+import games.brennan.dungeonperks.perks.aura.AuraDef;
 import games.brennan.dungeonperks.perks.aura.AuraLadder;
+import games.brennan.dungeonperks.perks.effects.lover.LoverAura;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Debuff Aura's ladder against the design's table (2026-10-29, four debuffs since Harm 2026-12-22, chosen since 2026-12-23). */
+/** Debuff Aura's ladder against the design's table (2026-10-29, chosen since 2026-12-23, five debuffs since Blindness 2026-12-26). */
 final class DebuffAuraTest {
 
     private static int[] ranges(int rank) {
@@ -34,22 +37,41 @@ final class DebuffAuraTest {
         assertArrayEquals(new int[] {5, 5, 5, 2}, ranges(10));
         assertArrayEquals(new int[] {5, 5, 5, 5}, ranges(13));
         assertArrayEquals(new int[] {6, 6, 6, 6}, ranges(14));
-        assertEquals(0, DebuffAura.shape(14).levelUps());
+        assertArrayEquals(new int[] {6, 6, 6, 6, 2}, ranges(15));
+        assertArrayEquals(new int[] {6, 6, 6, 6, 6}, ranges(19));
+        assertArrayEquals(new int[] {7, 7, 7, 7, 7}, ranges(20));
+        assertEquals(0, DebuffAura.shape(20).levelUps());
     }
 
     @Test
-    @DisplayName("from 15: a level round, then +1 to all, alternating, no cap")
+    @DisplayName("from 21: a level round, then +1 to all, alternating, no cap")
     void alternating() {
-        assertArrayEquals(new int[] {6, 6, 6, 6}, ranges(15));
-        assertEquals(1, DebuffAura.shape(15).levelUps());
-        assertArrayEquals(new int[] {7, 7, 7, 7}, ranges(16));
-        assertEquals(1, DebuffAura.shape(16).levelUps());
-        assertEquals(2, DebuffAura.shape(17).levelUps());
-        assertArrayEquals(new int[] {14, 14, 14, 14}, ranges(30));
-        assertEquals(8, DebuffAura.shape(30).levelUps());
+        assertArrayEquals(new int[] {7, 7, 7, 7, 7}, ranges(21));
+        assertEquals(1, DebuffAura.shape(21).levelUps());
+        assertArrayEquals(new int[] {8, 8, 8, 8, 8}, ranges(22));
+        assertEquals(1, DebuffAura.shape(22).levelUps());
+        assertEquals(2, DebuffAura.shape(23).levelUps());
         AuraLadder.Shape far = DebuffAura.shape(130);
-        assertEquals(64, far.range(0));
-        assertEquals(58, far.levelUps());
+        assertEquals(62, far.range(0));
+        assertEquals(55, far.levelUps());
+    }
+
+    @Test
+    @DisplayName("Blindness and Glowing reach 3 blocks further, in any place; nothing reaches past the ladder's end")
+    void rangeBonus() {
+        AuraDef def = DebuffAura.def();
+        ResourceLocation blind = ResourceLocation.withDefaultNamespace("blindness"),
+            glow = ResourceLocation.withDefaultNamespace("glowing");
+        AuraLadder.Shape one = DebuffAura.shape(1), six = DebuffAura.shape(6);
+        assertEquals(5, def.range(blind, one, 0));
+        assertEquals(5, def.range(glow, one, 0));
+        assertEquals(2, def.range(DebuffAura.START, one, 0));
+        assertEquals(2, def.range(DebuffAura.HARM, one, 0));
+        assertEquals(7, def.range(blind, six, 0));
+        assertEquals(5, def.range(blind, six, 2));
+        assertEquals(0, def.range(blind, one, 1));
+        AuraDef lover = LoverAura.def();
+        for (ResourceLocation id : lover.pool()) assertEquals(lover.ladder().shape(9).range(1), lover.range(id, lover.ladder().shape(9), 1));
     }
 
     @Test

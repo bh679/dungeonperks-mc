@@ -20,7 +20,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Mobs blinded by a thrown nether brick ({@link WarlockPerks#THROWABLES}). Vanilla's Blindness does nothing
+ * Mobs blinded by a thrown nether brick ({@link WarlockPerks#THROWABLES}) or the Knight's Debuff Aura. Vanilla's Blindness does nothing
  * to a mob, so while it lasts the mob lets go of, and can't pick, any target further than
  * {@link WarlockPerks#BLIND_REACH} from its body. It stays angry, so it takes up the chase again after.
  *
@@ -42,6 +42,12 @@ public final class BlindedMobs {
     static void blind(ServerLevel level, Mob mob, ServerPlayer thrower, int ticks) {
         if (BossBarMobs.isBoss(mob)) return;
         mob.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, ticks), thrower);
+        blindWhileItLasts(level, mob);
+    }
+
+    /** Blinds {@code mob} for as long as the Blindness it already holds lasts. Nothing without any, or on a boss. */
+    public static void blindWhileItLasts(ServerLevel level, Mob mob) {
+        if (BossBarMobs.isBoss(mob)) return;
         if (!mob.hasEffect(MobEffects.BLINDNESS)) return; // immune
         mob.getPersistentData().putBoolean(TAG, true);
         ACTIVE.put(mob.getUUID(), level);
