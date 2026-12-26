@@ -110,6 +110,7 @@ final class AuraPicksTest {
             }
         }
         assertEquals(1, DEBUFF.level(GLOW, 50));
+        assertEquals(1, DEBUFF.level(mc("blindness"), 50));
         assertEquals(1, BUFF.level(mc("fire_resistance"), 50));
         assertEquals(1, BUFF.level(mc("water_breathing"), 50));
         assertEquals(8, BUFF.levelOrder().size());
@@ -118,7 +119,7 @@ final class AuraPicksTest {
     @Test
     @DisplayName("how many can be on at the points the design gives")
     void limits() {
-        int[][] debuffs = {{0, 0}, {1, 1}, {2, 1}, {3, 2}, {5, 2}, {6, 3}, {9, 3}, {10, 4}, {60, 4}};
+        int[][] debuffs = {{0, 0}, {1, 1}, {2, 1}, {3, 2}, {5, 2}, {6, 3}, {9, 3}, {10, 4}, {14, 4}, {15, 5}, {60, 5}};
         for (int[] c : debuffs) assertEquals(c[1], DebuffAura.shape(c[0]).count(), "debuffs at " + c[0]);
         int[][] buffs = {{0, 0}, {1, 1}, {4, 1}, {5, 2}, {8, 3}, {11, 4}, {28, 9}, {29, 10}, {60, 10}};
         for (int[] c : buffs) assertEquals(c[1], LoverAura.shape(c[0]).count(), "buffs at " + c[0]);

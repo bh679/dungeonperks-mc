@@ -38,7 +38,8 @@ import java.util.function.Supplier;
  * <p>Rays run from the eye toward each drawn star (its centre and four points round its rim) for
  * {@link #REACH} blocks, or until they have gone through the skin of the first solid they meet
  * ({@link #goesOn}), through the main world and, carried into each nearby carriage's plot by the inverse
- * of its pose, through Sable carriages. A carriage block is kept in plot space and drawn later with the
+ * of its pose, through Sable carriages. Water and lava count where a ray goes in or comes out, so their
+ * surface is hidden and their depths are not listed. A carriage block is kept in plot space and drawn later with the
  * carriage's render pose, so it stays on the moving train.</p>
  *
  * <p>Refreshed every {@link #INTERVAL_TICKS} ticks into an immutable list, the rays spread over those ticks
@@ -46,7 +47,10 @@ import java.util.function.Supplier;
  */
 final class ConstellationOcclusion {
 
-    /** How far along each ray blocks count. The patch is at sky distance; past this, nothing. */
+    /**
+     * How far along each ray blocks count. Past {@link ConstellationFar#DISTANCE} the frame's depth clears
+     * everything too, so the gaps between rays that far out don't show.
+     */
     static final double REACH = 64.0;
     static final int INTERVAL_TICKS = 3;
 
@@ -198,8 +202,13 @@ final class ConstellationOcclusion {
     static final int BLOCKS = 1;
     /** The cell's block is a full opaque cube ({@link #opaque}). */
     static final int OPAQUE = 2;
+    /** The cell holds water or lava, alone or with a block in it. */
+    static final int FLUID = 4;
 
-    /** What a ray meets at each cell: {@link #UNLOADED}, or {@link #BLOCKS} / {@link #OPAQUE} bits (0: air). */
+    /**
+     * What a ray meets at each cell: {@link #UNLOADED}, or {@link #BLOCKS} / {@link #OPAQUE} /
+     * {@link #FLUID} bits (0: air).
+     */
     interface Grid extends Cells {
         int flags(int x, int y, int z);
 
@@ -239,6 +248,9 @@ final class ConstellationOcclusion {
         private final Hit hit;
         private final boolean[] inSolid = new boolean[1];
         private boolean entered;
+        /** The last cell was fluid, and where it was: its far face shows if the next one isn't. */
+        private boolean inFluid, started;
+        private long lastFluid;
         private final int[] cell = new int[3], last = new int[3];
         private final double[] span = new double[2];
 
@@ -253,21 +265,43 @@ final class ConstellationOcclusion {
             if (bounds != null && !touches(fx, fy, fz, tx, ty, tz, bounds, span)) return;
             inSolid[0] = false;
             entered = false;
+            inFluid = false;
+            started = false;
             walk(fx, fy, fz, tx, ty, tz, cell, last, this);
         }
 
         @Override
         public boolean at(int[] c) {
             if (bounds != null) {
-                if (!within(c, bounds)) return !entered;
+                if (!within(c, bounds)) {
+                    surface(c, false);
+                    return !entered;
+                }
                 entered = true;
             }
             int f = grid.flags(c[0], c[1], c[2]);
+            surface(c, f != UNLOADED && (f & FLUID) != 0);
             if (f == UNLOADED) return true;
             if (f == 0 && !inSolid[0]) return true; // open air before any solid: on, as goesOn would say
             if (inside(body, c)) return true; // the player is in it: not in the way
             if ((f & BLOCKS) != 0) hit.at(BlockPos.asLong(c[0], c[1], c[2]));
             return goesOn((f & OPAQUE) != 0, c, grid, inSolid);
+        }
+
+        /**
+         * Water and lava draw only their surface, so only the cells where the ray goes in or comes out
+         * are in the way. A ray that starts in fluid (the eye under water) went in nowhere.
+         */
+        private void surface(int[] c, boolean fluid) {
+            if (fluid) {
+                long pos = BlockPos.asLong(c[0], c[1], c[2]);
+                if (!inFluid && started) hit.at(pos);
+                lastFluid = pos;
+            } else if (inFluid) {
+                hit.at(lastFluid);
+            }
+            inFluid = fluid;
+            started = true;
         }
     }
 
@@ -301,7 +335,8 @@ final class ConstellationOcclusion {
     /** {@link #BLOCKS} / {@link #OPAQUE} bits of {@code state} at {@code pos}. */
     private static int flagsOf(BlockState state, net.minecraft.world.level.BlockGetter getter, BlockPos pos) {
         if (state.isAir()) return 0;
-        return (blocks(state, getter, pos) ? BLOCKS : 0) | (opaque(state, getter, pos) ? OPAQUE : 0);
+        return (blocks(state, getter, pos) ? BLOCKS : 0) | (opaque(state, getter, pos) ? OPAQUE : 0)
+            | (state.getFluidState().isEmpty() ? 0 : FLUID);
     }
 
     /** {@code chunk}'s state at a cell, 0-bits fast for an all-air section; as {@link LevelChunk#getBlockState}. */
@@ -441,7 +476,10 @@ final class ConstellationOcclusion {
         return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
-    /** Anything with a shape counts: solid blocks, glass, leaves, slabs. Not air, fluids or the patch's own blocks. */
+    /**
+     * Anything with a shape counts: solid blocks, glass, leaves, slabs. Not air or the patch's own blocks;
+     * fluids are {@link #FLUID}.
+     */
     private static boolean blocks(BlockState state, net.minecraft.world.level.BlockGetter getter, BlockPos pos) {
         if (state.isAir() || games.brennan.dungeonperks.perks.block.ConstellationBlocks.isLive(state)) return false;
         return !state.getShape(getter, pos).isEmpty();

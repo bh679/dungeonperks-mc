@@ -70,7 +70,7 @@ public final class AuraTicker {
         List<ResourceLocation> on = AuraPicks.on(picks(player, def), shape.count());
         int count = on.size();
         int maxRange = 0;
-        for (int i = 0; i < count; i++) maxRange = Math.max(maxRange, shape.range(i));
+        for (int i = 0; i < count; i++) maxRange = Math.max(maxRange, def.range(on.get(i), shape, i));
         if (maxRange <= 0) return;
         List<LivingEntity> near = player.level().getEntitiesOfClass(LivingEntity.class,
             player.getBoundingBox().inflate(maxRange), e -> def.targets().test(player, e));
@@ -78,7 +78,7 @@ public final class AuraTicker {
         for (int i = 0; i < count; i++) {
             ResourceLocation id = on.get(i);
             int level = def.level(id, shape.levelUps()) - 1;
-            double reach = shape.range(i);
+            double reach = def.range(id, shape, i);
             AuraCustomEffect custom = def.custom().get(id);
             if (custom != null) {
                 for (LivingEntity target : near) {

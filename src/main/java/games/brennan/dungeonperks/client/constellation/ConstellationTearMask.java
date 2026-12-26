@@ -102,7 +102,7 @@ public final class ConstellationTearMask {
      * near the stars): its own framebuffer, sharing the frame's depth and stencil, cleared to black,
      * with every solid block pixel green: depth nearer than the far plane and not a cloud
      * ({@link #SKY_BITS}, when the clouds were marked this frame). Back
-     * on the frame when it returns. Later {@link #resumeMask} adds the cut. False, with nothing
+     * on the frame when it returns. Later {@link #cutMarked} adds the cut. False, with nothing
      * changed, when there is no shader or the mask can't be made.
      */
     static boolean beginMask() {
@@ -141,10 +141,9 @@ public final class ConstellationTearMask {
     }
 
     /**
-     * Back into the mask begun this frame, for the hidden blocks' cubes in {@link #cutColour()}; then
-     * {@link #endMask}. Depth test on, nothing written but colour.
+     * Back into the mask begun this frame. Depth test on, nothing written but colour.
      */
-    static void resumeMask() {
+    private static void resumeMask() {
         bindFramebuffer(framebuffer);
         RenderSystem.viewport(0, 0, width, height);
         GL11.glDisable(GL11.GL_STENCIL_TEST);
@@ -156,7 +155,7 @@ public final class ConstellationTearMask {
 
     /**
      * The cut from pixels already marked with stencil {@code bit} on the frame, before the cover clears
-     * them, in place of the cubes; then {@link #endMask}. Back on the frame when it returns.
+     * them; then {@link #endMask}. Back on the frame when it returns.
      */
     static void cutMarked(int bit) {
         resumeMask();
@@ -165,19 +164,14 @@ public final class ConstellationTearMask {
         RenderSystem.stencilFunc(GL11.GL_EQUAL, bit, bit);
         RenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
         RenderSystem.depthFunc(GL11.GL_ALWAYS);
-        cutColour();
+        RenderSystem.disableBlend();
+        RenderSystem.setShaderColor(1f, 0f, 0f, 1f);
         fullScreen(GameRenderer::getPositionShader);
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         GL11.glDisable(GL11.GL_STENCIL_TEST);
         RenderSystem.stencilMask(0xFF);
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
         Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
-    }
-
-    /** The colour the hidden blocks' cubes are drawn in, as shader colour: red. */
-    static void cutColour() {
-        RenderSystem.disableBlend();
-        RenderSystem.setShaderColor(1f, 0f, 0f, 1f);
     }
 
     /** Back to the frame. */
@@ -255,12 +249,12 @@ public final class ConstellationTearMask {
         return true;
     }
 
-    private static void bindFramebuffer(int fbo) {
+    static void bindFramebuffer(int fbo) {
         com.mojang.blaze3d.platform.GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo);
     }
 
     /** A quad over the whole frame in clip space, with {@code program}. */
-    private static void fullScreen(java.util.function.Supplier<ShaderInstance> program) {
+    static void fullScreen(java.util.function.Supplier<ShaderInstance> program) {
         Matrix4f keepProjection = new Matrix4f(RenderSystem.getProjectionMatrix());
         org.joml.Matrix4fStack modelView = RenderSystem.getModelViewStack();
         modelView.pushMatrix();
