@@ -72,7 +72,7 @@ public final class PerkEffectIcons {
         m.put("fav-author", "minecraft:written_book");
         // Builder
         m.put("drift-chance", "minecraft:minecart");
-        m.put("own-carriage-return", "minecraft:compass");
+        m.put("veinminer", "minecraft:iron_pickaxe");
         m.put("bonus-blocks", "minecraft:bricks");
         m.put("drift-reach", "minecraft:recovery_compass");
         m.put("keep-carriage", "minecraft:lead");

@@ -27,13 +27,8 @@ import java.util.Set;
  */
 public final class BuiltPerks {
 
-    /**
-     * Built or designed, but held back as Coming soon (Brennan, 2026-10-27). Own Carriage Return waits on
-     * a redesign: let the player pick whether drifting carriages favour their own builds or other
-     * players' builds. Its first build is on {@code dev/perks-builder-tier2}. (Drift Chance was held
-     * here too until 2026-12-14.)
-     */
-    static final Set<String> LOCKED = Set.of("own-carriage-return");
+    /** Built or designed, but held back as Coming soon. None since Veinminer took Own Carriage Return's star (2026-12-26). */
+    static final Set<String> LOCKED = Set.of();
 
     private static final Set<String> BUILT = Collections.synchronizedSet(new HashSet<>());
     private static volatile boolean declared;
