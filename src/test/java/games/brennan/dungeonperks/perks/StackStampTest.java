@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -68,5 +69,15 @@ class StackStampTest {
         assertFalse(StackStamp.sameIgnoringStamp(stamped(new ItemStack(Items.WRITABLE_BOOK)), writtenIn()));
         assertFalse(StackStamp.sameIgnoringStamp(stamped(PotionContents.createItemStack(Items.POTION, Potions.HEALING)),
             PotionContents.createItemStack(Items.POTION, Potions.SWIFTNESS)));
+    }
+
+    @Test
+    void everyRankIsWorthFive() {
+        int[] sizes = {1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50};
+        for (int rank = 0; rank < sizes.length; rank++) assertEquals(sizes[rank], StackStamp.sizeForRank(rank));
+        assertEquals(95, StackStamp.sizeForRank(19));
+        assertEquals(99, StackStamp.sizeForRank(20));
+        assertEquals(99, StackStamp.sizeForRank(Integer.MAX_VALUE));
+        assertEquals(1, StackStamp.sizeForRank(-3));
     }
 }

@@ -23,7 +23,7 @@ public final class TankPerks {
     /** Tier 2: +{@value #ARMOUR_PER_RANK} armour points per rank. */
     public static final String ARMOUR = "armour";
     /**
-     * Tier 2 Stack Soups: soups stack {@value #SOUP_STACK_PER_RANK} higher per rank. The id is still
+     * Tier 2 Stack Soups: soups stack {@value StackStamp#PER_RANK} higher per rank. The id is still
      * {@code hunger}, the perk it replaced, so points already spent there carry over.
      */
     public static final String STACK_SOUPS = "hunger";
@@ -35,8 +35,6 @@ public final class TankPerks {
     static final int TICKS_PER_SECOND = 20;
 
     static final double ARMOUR_PER_RANK = 2.0;
-
-    static final int SOUP_STACK_PER_RANK = 2;
 
     /** The wait at rank 1, {@value #HEAL_MID_RANK} and {@value #HEAL_LATE_RANK}; geometric between them. */
     static final double HEAL_BASE_SECONDS = 60.0;
@@ -81,10 +79,9 @@ public final class TankPerks {
         return ARMOUR_PER_RANK * rank;
     }
 
-    /** Soup stack size at {@code rank}: vanilla 1 at rank 0, then 3, 5, 7, … up to the game's 99. */
+    /** Soup stack size at {@code rank}: vanilla 1 at rank 0, then 5, 10, 15, … up to the game's 99. */
     public static int soupStackSize(int rank) {
-        long size = 1L + (long) SOUP_STACK_PER_RANK * Math.max(0, rank);
-        return (int) Math.min(StackStamp.MAX_STACK, size);
+        return StackStamp.sizeForRank(rank);
     }
 
     /**

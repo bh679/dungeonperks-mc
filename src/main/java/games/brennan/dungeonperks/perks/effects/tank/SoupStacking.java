@@ -17,7 +17,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Stack Soups (Tank tier 2, perk id {@code hunger}, which it replaced): soups in the player's inventory
- * stack {@value TankPerks#SOUP_STACK_PER_RANK} higher per point, so 3 at one point, 5 at two, up to the
+ * stack {@link games.brennan.dungeonperks.perks.StackStamp#PER_RANK} higher per point, so 5 at one point, 10 at two, up to the
  * game's 99. A soup is anything in {@code c:foods/soup} (mushroom stew, beetroot soup, rabbit stew,
  * suspicious stew, and mod soups that tag themselves). Only identical soups stack: suspicious stews with
  * different effects stay apart.
