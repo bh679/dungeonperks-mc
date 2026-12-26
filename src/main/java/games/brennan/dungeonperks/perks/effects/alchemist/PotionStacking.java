@@ -18,7 +18,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Stack Potions (Alchemist tier 1): drinkable, splash and lingering potions in the player's inventory
- * stack to {@code 1 + rank} (vanilla 1). Only identical potions stack: the stack size is a component
+ * stack to {@link StackStamp#sizeForRank} (vanilla 1). Only identical potions stack: the stack size is a component
  * stamped on each potion, so two potions merge only when everything else about them matches.
  *
  * <p>As Stackable Book and Quill ({@code perks/tier1/BookQuillStacking}): stamped once a second, on a
@@ -33,9 +33,9 @@ public final class PotionStacking implements PerkEffect {
     public static final int MAX_STACK = StackStamp.MAX_STACK;
     private static final int SWEEP_PERIOD_TICKS = 20;
 
-    /** Stack size a potion gets at {@code rank}: vanilla 1 at rank 0, 2 at 1 point, up to the game's 99. */
+    /** Stack size a potion gets at {@code rank}: vanilla 1 at rank 0, 5 at 1 point, up to the game's 99. */
     public static int stackSizeFor(int rank) {
-        return Math.max(1, Math.min(MAX_STACK, 1 + Math.max(0, rank)));
+        return StackStamp.sizeForRank(rank);
     }
 
     /** The stamp a stack of {@code count} gets at {@code rank}: never below its own count, never past 99. */

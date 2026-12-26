@@ -4,6 +4,7 @@ import games.brennan.dungeonperks.perks.PerksMod;
 import games.brennan.dungeonperks.perks.PerkEffect;
 import games.brennan.dungeonperks.perks.Perks;
 import games.brennan.dungeonperks.perks.PerksGate;
+import games.brennan.dungeonperks.perks.StackStamp;
 import games.brennan.dungeonperks.perks.TierOnePerks;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,7 +23,7 @@ import java.util.function.IntSupplier;
 
 /**
  * Stackable Book and Quill (Archivist): blank book-and-quills in the player's inventory stack to
- * {@code 1 + rank} (vanilla 1). The stack size is a component stamped on the item, not a true
+ * {@link StackStamp#sizeForRank} (vanilla 1). The stack size is a component stamped on the item, not a true
  * per-player rule, so: only blank books (no written content) are stamped, the stamp is removed
  * when a book leaves the player (tossed, dropped on death) and when the rank drops to 0, and the
  * inventory is re-walked once a second so picked-up or crafted books catch up.
@@ -31,12 +32,12 @@ import java.util.function.IntSupplier;
 public final class BookQuillStacking implements PerkEffect {
 
     /** The game's own ceiling: the max-stack-size component only encodes 1..99. Not a design cap. */
-    public static final int MAX_STACK = 99;
+    public static final int MAX_STACK = StackStamp.MAX_STACK;
     private static final int SWEEP_PERIOD_TICKS = 20;
 
-    /** Stack size a blank book-and-quill gets at {@code rank}: vanilla 1 at rank 0, up to the game's 99. */
+    /** Stack size a blank book-and-quill gets at {@code rank}: vanilla 1 at rank 0, 5 at 1 point, up to the game's 99. */
     public static int stackSizeFor(int rank) {
-        return Math.max(1, Math.min(MAX_STACK, 1 + rank));
+        return StackStamp.sizeForRank(rank);
     }
 
     /** A book-and-quill with nothing written: the item's default content component is empty, not absent. */

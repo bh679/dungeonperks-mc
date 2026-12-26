@@ -8,6 +8,7 @@ import games.brennan.dungeonperks.client.perks.draw.EffectCardTooltip;
 import games.brennan.dungeonperks.client.perks.draw.EffectListPosition;
 import games.brennan.dungeonperks.perks.PerkStats;
 import games.brennan.dungeonperks.perks.Perks;
+import games.brennan.dungeonperks.perks.PerksEffectIcon;
 import games.brennan.dungeonperks.perks.PerksEffectLines;
 import games.brennan.dungeonperks.perks.PerkTreeLoader;
 import net.minecraft.client.Minecraft;
@@ -40,8 +41,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Perks effect's look: the Cosmic Apple as its icon in the HUD's effect box and the inventory's
- * effect list, the name alone in its inventory row (it lasts as long as the perks do), and a hover panel
+ * The Perks effect's look: small pictures of the held perks with the most points ({@link PerksEffectIcon})
+ * as its icon in the HUD's effect box and the inventory's effect list, the name alone in its inventory row (it lasts as long as the perks do), and a hover panel
  * of what each held perk does at its rank, as the perks menu's stat chips.
  */
 @EventBusSubscriber(modid = PerksMod.MOD_ID, value = Dist.CLIENT)
@@ -79,7 +80,7 @@ public final class PerksEffectClient {
             @Override
             public boolean renderInventoryIcon(MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen,
                                                GuiGraphics guiGraphics, int x, int y, int blitOffset) {
-                guiGraphics.renderItem(apple(), x + INVENTORY_X, y + INVENTORY_Y);
+                drawTopPerks(guiGraphics, x + INVENTORY_X, y + INVENTORY_Y);
                 return true;
             }
 
@@ -94,7 +95,7 @@ public final class PerksEffectClient {
             @Override
             public boolean renderGuiIcon(MobEffectInstance instance, Gui gui, GuiGraphics guiGraphics,
                                          int x, int y, float z, float alpha) {
-                guiGraphics.renderItem(apple(), x + GUI_INSET, y + GUI_INSET);
+                drawTopPerks(guiGraphics, x + GUI_INSET, y + GUI_INSET);
                 return true;
             }
 
@@ -109,6 +110,25 @@ public final class PerksEffectClient {
             }
         }, PerkMobEffects.PERKS.get());
         PerkMobEffects.PERK_EFFECTS.forEach((perkId, holder) -> event.registerMobEffect(single(perkId), holder.get()));
+    }
+
+    /** The Perks effect's icon at (x, y): the top perks' pictures, or the cosmic apple until the client knows any. */
+    private static void drawTopPerks(GuiGraphics g, int x, int y) {
+        List<String> perks = PerksEffectIcon.topPerks(Perks.state(Minecraft.getInstance().player));
+        if (perks.isEmpty()) {
+            g.renderItem(apple(), x, y);
+            return;
+        }
+        List<PerksEffectIcon.Cell> cells = PerksEffectIcon.cells(perks.size());
+        for (int i = 0; i < cells.size(); i++) {
+            PerksEffectIcon.Cell cell = cells.get(i);
+            float scale = cell.size() / (float) PerksEffectIcon.SIZE;
+            g.pose().pushPose();
+            g.pose().translate(x + cell.x(), y + cell.y(), 0);
+            g.pose().scale(scale, scale, 1);
+            g.renderItem(icon(perks.get(i)), 0, 0);
+            g.pose().popPose();
+        }
     }
 
     /**
