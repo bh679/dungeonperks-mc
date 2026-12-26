@@ -17,12 +17,12 @@ final class ChestSenseTest {
     }
 
     @Test
-    @DisplayName("range 5 at 1 point, +1 a point, uncapped")
+    @DisplayName("range 6 at 1 point, +1 a point, uncapped")
     void range() {
-        assertEquals(5.0, ChestSense.range(1));
-        assertEquals(13.0, ChestSense.range(9));
-        assertEquals(14.0, ChestSense.range(10));
-        assertEquals(54.0, ChestSense.range(50));
+        assertEquals(6.0, ChestSense.range(1));
+        assertEquals(14.0, ChestSense.range(9));
+        assertEquals(15.0, ChestSense.range(10));
+        assertEquals(55.0, ChestSense.range(50));
     }
 
     @Test
