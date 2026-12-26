@@ -23,8 +23,11 @@ import java.util.List;
  */
 final class ConstellationFar {
 
-    /** Past this many blocks from the eye, depth decides instead of blocks. */
-    static final float DISTANCE = 40f;
+    /**
+     * Past this many blocks from the eye, depth fills in between the hidden blocks. Seen along a sea or a
+     * roof at a low angle the rays already leave gaps about 20 blocks off.
+     */
+    static final float DISTANCE = 16f;
 
     private static final int SEGMENTS = 24;
 
@@ -83,7 +86,7 @@ final class ConstellationFar {
         }
     }
 
-    private static void draw(Matrix4f view, Shapes shapes) {
+    static void draw(Matrix4f view, Shapes shapes) {
         RenderSystem.disableCull();
         RenderSystem.setShader(GameRenderer::getPositionShader);
         BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION);

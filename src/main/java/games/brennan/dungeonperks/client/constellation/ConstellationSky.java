@@ -110,6 +110,7 @@ public final class ConstellationSky {
     /** Let the picture go: leaving a world, or the patch has closed. */
     static void release() {
         ConstellationTearMask.release();
+        ConstellationFabulous.release();
         if (texture != null) texture.close();
         texture = null;
         ConstellationSkyMeshes.close();
@@ -271,6 +272,9 @@ public final class ConstellationSky {
                 markHidden(view, projection, cam, partialTick);
             }
             if (tear) ConstellationTearMask.cutMarked(HIDE_BIT);
+            if (blocks && ConstellationFabulous.active()) {
+                ConstellationFabulous.clear(view, projection, clearShapes(), HIDE_BIT, alpha * crackReveal());
+            }
             RenderSystem.enableDepthTest();
             RenderSystem.depthMask(false);
             GL11.glDepthRange(1.0, 1.0);

@@ -249,12 +249,12 @@ public final class ConstellationTearMask {
         return true;
     }
 
-    private static void bindFramebuffer(int fbo) {
+    static void bindFramebuffer(int fbo) {
         com.mojang.blaze3d.platform.GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, fbo);
     }
 
     /** A quad over the whole frame in clip space, with {@code program}. */
-    private static void fullScreen(java.util.function.Supplier<ShaderInstance> program) {
+    static void fullScreen(java.util.function.Supplier<ShaderInstance> program) {
         Matrix4f keepProjection = new Matrix4f(RenderSystem.getProjectionMatrix());
         org.joml.Matrix4fStack modelView = RenderSystem.getModelViewStack();
         modelView.pushMatrix();
