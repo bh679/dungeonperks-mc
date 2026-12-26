@@ -41,7 +41,7 @@ class BookQuillStackingTest {
     @Test
     void stackSizeFollowsRank() {
         assertEquals(1, BookQuillStacking.stackSizeFor(0));
-        assertEquals(4, BookQuillStacking.stackSizeFor(3));
+        assertEquals(15, BookQuillStacking.stackSizeFor(3));
         assertEquals(BookQuillStacking.MAX_STACK, BookQuillStacking.stackSizeFor(500));
     }
 }

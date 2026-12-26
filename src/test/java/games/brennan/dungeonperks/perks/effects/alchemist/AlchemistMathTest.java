@@ -13,11 +13,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AlchemistMathTest {
 
     @Test
-    void stackPotionsIsOnePlusPoints() {
+    void stackPotionsIsFivePerPoint() {
         assertEquals(1, PotionStacking.stackSizeFor(0));
-        assertEquals(2, PotionStacking.stackSizeFor(1));
-        assertEquals(3, PotionStacking.stackSizeFor(2));
-        assertEquals(99, PotionStacking.stackSizeFor(98));
+        assertEquals(5, PotionStacking.stackSizeFor(1));
+        assertEquals(10, PotionStacking.stackSizeFor(2));
+        assertEquals(99, PotionStacking.stackSizeFor(20));
         assertEquals(99, PotionStacking.stackSizeFor(500));
     }
 
@@ -25,8 +25,8 @@ class AlchemistMathTest {
     void aStackIsNeverStampedBelowItsCount() {
         assertEquals(1, PotionStacking.stampFor(0, 1));
         assertEquals(5, PotionStacking.stampFor(0, 5));
-        assertEquals(5, PotionStacking.stampFor(2, 5));
-        assertEquals(4, PotionStacking.stampFor(3, 2));
+        assertEquals(12, PotionStacking.stampFor(2, 12));
+        assertEquals(15, PotionStacking.stampFor(3, 2));
         assertEquals(99, PotionStacking.stampFor(0, 120));
     }
 

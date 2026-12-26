@@ -6,7 +6,7 @@ import net.minecraft.world.effect.MobEffectCategory;
 /**
  * "Perks": a marker effect held while the player has at least one perk at rank 1 or more
  * ({@link games.brennan.dungeonperks.perks.PerksStatusEffect}). Purely cosmetic: no gameplay tick, no
- * attributes. Its icon is the Cosmic Apple, drawn by {@code client/perks/PerksEffectClient}, and its
+ * attributes. Its icon is the top perks' pictures, drawn by {@code client/perks/PerksEffectClient}, and its
  * inventory tooltip lists the perks held.
  */
 public final class PerksEffect extends MobEffect {
