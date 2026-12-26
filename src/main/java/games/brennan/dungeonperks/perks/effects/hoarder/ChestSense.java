@@ -42,7 +42,7 @@ import java.util.UUID;
  * stamped by {@link ChestSenseEvents}) and empty ones do not glow. The pulse timing lives in
  * {@link ChestSenseEvents}; the outline and ring are client side ({@code client/ChestSenseRenderer}).
  *
- * <p>Ladder: range 5 blocks at 1 point, +1 a point, uncapped. Interval (2026-11-28) 180 s at 1 point,
+ * <p>Ladder: range 6 blocks at 1 point, +1 a point, uncapped. Interval (2026-11-28) 180 s at 1 point,
  * 40 s at 10, 10 s at 40, linear between and rounded to whole seconds, 10 s from then on. From 35 points
  * the pulse comes as often as the glow lasts, so the glow never goes out.</p>
  *
@@ -93,10 +93,10 @@ public final class ChestSense {
         PerkStats.register(ID, "every", r -> PerkStats.num(everySeconds(Math.max(1, r)), Unit.SECONDS));
     }
 
-    /** Sense radius in blocks: 5 at 1 point, +1 a point; 0 when inactive. */
+    /** Sense radius in blocks: 6 at 1 point, +1 a point; 0 when inactive. */
     public static double range(int rank) {
         if (rank <= 0) return 0.0;
-        return 4.0 + rank;
+        return 5.0 + rank;
     }
 
     /**
