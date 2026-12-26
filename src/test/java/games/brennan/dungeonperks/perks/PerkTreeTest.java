@@ -112,7 +112,7 @@ class PerkTreeTest {
     void bundledLockedBuilderEntry() {
         PerkTree t = PerkTreeLoader.get();
         assertTrue(PerkRegistry.isBuilt("drift-chance"), "Drift Chance is live");
-        assertFalse(PerkRegistry.isBuilt("own-carriage-return"), "Own Carriage Return is locked");
+        assertTrue(t.linksOf("veinminer").stream().anyMatch(l -> l.touches("bonus-blocks")), "Veinminer hangs off it too");
         assertTrue(t.linksOf("drift-gift-repaid").stream().anyMatch(l -> l.touches("bonus-blocks")), "it hangs off Bonus Blocks");
         assertFalse(t.reachable("drift-gift-repaid", Set.of()::contains));
         assertFalse(t.reachableNow("drift-gift-repaid", Set.of()::contains), "Builder is hidden until revealed");
