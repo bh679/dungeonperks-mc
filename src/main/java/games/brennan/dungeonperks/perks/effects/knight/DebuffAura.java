@@ -6,8 +6,12 @@ import games.brennan.dungeonperks.perks.aura.AuraDef;
 import games.brennan.dungeonperks.perks.aura.AuraLadder;
 import games.brennan.dungeonperks.perks.aura.AuraTicker;
 import games.brennan.dungeonperks.perks.aura.Auras;
+import games.brennan.dungeonperks.perks.effects.warlock.BlindedMobs;
+import games.brennan.dungeonperks.perks.effects.warlock.BossBarMobs;
+import games.brennan.dungeonperks.perks.effects.warlock.WarlockPerks;
 import games.brennan.playermob.entity.PlayerMobEntity;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -30,15 +34,17 @@ import java.util.Set;
  *
  * <p>Hostile mobs within a debuff's range get it, topped up every second with a 6 s tail. PlayerMobs
  * and neutral mobs only while aggressive toward the Knight; bosses never. Pool: Weakness, Slowness, Harm,
- * Glowing; the Knight chooses which are on, up to as many as the ladder holds (Brennan, 2026-12-23; they
+ * Blindness, Glowing; the Knight chooses which are on, up to as many as the ladder holds (Brennan, 2026-12-23; they
  * were drawn at random). Harm (Brennan, 2026-12-22) gives each mob whichever hurts it ({@link #harm}):
  * undead take vanilla Healing each second, others get Poison, mobs Poison cannot touch get Wither. Poison
  * and Wither stop at half a heart ({@link DebuffAuraEvents}); Healing does not. Lives from before Harm read
- * their Poison and Wither as Harm ({@link #ALIASES}).</p>
+ * their Poison and Wither as Harm ({@link #ALIASES}). Blindness (Brennan, 2026-12-26) works on mobs as a thrown nether brick's does
+ * ({@link BlindedMobs}): one only goes after what is close to it. Blindness and Glowing reach
+ * {@link #FAR_BONUS} blocks further than the ladder says.</p>
  *
  * <p>Ladder ({@link #shape}): the first debuff enters at 2 blocks and grows to 3 (Brennan, 2026-12-22; was 1
  * growing to 4). After that each new debuff enters at 2 and gains a block a point until it matches the others, then one point adds a
- * block to all, then the next debuff enters. With all four owned, +1 to all alternates with a level
+ * block to all, then the next debuff enters. With all five owned, +1 to all alternates with a level
  * round. No cap.</p>
  */
 public final class DebuffAura {
@@ -49,17 +55,23 @@ public final class DebuffAura {
     public static final ResourceLocation HARM = ResourceLocation.fromNamespaceAndPath("dungeontrain", "harm");
 
     public static final List<ResourceLocation> POOL = List.of(
-        mc("weakness"), mc("slowness"), HARM, mc("glowing"));
+        mc("weakness"), mc("slowness"), HARM, mc("blindness"), mc("glowing"));
     /** Lives from before Harm held Poison and Wither as their own debuffs: both read as Harm. */
     static final Map<ResourceLocation, ResourceLocation> ALIASES = Map.of(mc("poison"), HARM, mc("wither"), HARM);
     static final AuraCustomEffect HARM_EFFECT = new AuraCustomEffect(mc("poison"),
-        "gui.dungeontrain.perks.aura.effect.harm", "gui.dungeontrain.perks.aura.effect.harm.desc", DebuffAura::harm);
+        "gui.dungeontrain.perks.aura.effect.harm", "gui.dungeontrain.perks.aura.effect.harm.desc", List.of(), DebuffAura::harm);
+    static final AuraCustomEffect BLINDNESS_EFFECT = new AuraCustomEffect(mc("blindness"),
+        "effect.minecraft.blindness", "gui.dungeontrain.perks.throws.tip.blind_mobs", List.of(WarlockPerks.BLIND_REACH),
+        DebuffAura::blind);
+    /** Blocks Blindness and Glowing reach past the others: a blind mob still sees what is within 3 blocks. */
+    static final int FAR_BONUS = 3;
+    static final Map<ResourceLocation, Integer> RANGE_BONUS = Map.of(mc("blindness"), FAR_BONUS, mc("glowing"), FAR_BONUS);
     /** On before the player chooses. */
     static final ResourceLocation START = mc("weakness");
-    /** Level rounds go round these. Glowing is left out: a level changes nothing on it. */
+    /** Level rounds go round these. Blindness and Glowing are left out: a level changes nothing on them. */
     static final List<ResourceLocation> LEVEL_ORDER = List.of(mc("weakness"), mc("slowness"), HARM);
 
-    static final int POOL_SIZE = 4;
+    static final int POOL_SIZE = POOL.size();
     /** Range a new debuff enters at. */
     static final int ENTERS_AT = 2;
     /** Range the first debuff grows to before the second enters. */
@@ -80,7 +92,8 @@ public final class DebuffAura {
 
     public static AuraDef def() {
         return new AuraDef(ID, POOL, START, LEVEL_ORDER, LADDER, DURATION_TICKS, TOP_UP_TICKS,
-            true, DebuffAura::isTarget, "debuff", Map.of(HARM, HARM_EFFECT), ALIASES);
+            true, DebuffAura::isTarget, "debuff", Map.of(HARM, HARM_EFFECT, mc("blindness"), BLINDNESS_EFFECT), ALIASES,
+            RANGE_BONUS);
     }
 
     /** What Harm gives a mob, by what hurts it. */
@@ -99,6 +112,13 @@ public final class DebuffAura {
             case POISON -> AuraTicker.give(def, target, MobEffects.POISON, amplifier);
             case WITHER -> AuraTicker.give(def, target, MobEffects.WITHER, amplifier);
         }
+    }
+
+    /** Blindness on one target: a mob loses sight of what is not close to it, a player gets vanilla's. */
+    static void blind(AuraDef def, LivingEntity owner, LivingEntity target, int amplifier) {
+        if (target instanceof Mob mob && BossBarMobs.isBoss(mob)) return;
+        AuraTicker.give(def, target, MobEffects.BLINDNESS, amplifier);
+        if (target instanceof Mob mob && mob.level() instanceof ServerLevel level) BlindedMobs.blindWhileItLasts(level, mob);
     }
 
     /** The ranges (longest on first) and level rounds at {@code rank}, played forward point by point. */

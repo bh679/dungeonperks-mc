@@ -158,7 +158,8 @@ final class AuraChips {
         lines.add(Component.literal(b.name()));
         if (b.on()) lines.add(Component.literal(blocks(b.range())));
         AuraCustomEffect custom = def.custom().get(b.effect());
-        if (custom != null && custom.descKey() != null) lines.add(Component.translatable(custom.descKey()));
+        if (custom != null && custom.descKey() != null) lines.add(Component.translatable(custom.descKey(),
+            custom.descNumbers().stream().map(StatChips::number).toArray()));
         lines.add(Component.translatable(KEY + def.langGroup() + ".hint"));
         PaneCells.renderTip(font, lines, Math.round(at.x0()), bottom, right, a);
     }
@@ -190,7 +191,7 @@ final class AuraChips {
         for (ResourceLocation id : def.pool()) {
             int at = on.indexOf(id), level = def.level(id, shape.levelUps());
             boxes.add(new Box(id, name(id, level, def), level > 1 ? Integer.toString(level) : "",
-                at < 0 ? 0 : shape.range(at), at >= 0 && at == grows ? then.range(at) : 0));
+                at < 0 ? 0 : def.range(id, shape, at), at >= 0 && at == grows ? def.range(id, then, at) : 0));
         }
         String group = KEY + def.langGroup();
         String words = switch (change.kind()) {
