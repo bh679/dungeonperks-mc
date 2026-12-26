@@ -28,15 +28,6 @@ class ConstellationBlockFadeTest {
     }
 
     @Test
-    void fadeStepsGroupByStrengthAndDropZero() {
-        Map<Float, List<ConstellationOcclusion.Hidden>> steps =
-            ConstellationSky.fadeSteps(Map.of(A, 1f, B, 0.5f, new ConstellationOcclusion.Hidden(null, 3L), 0.01f));
-        assertEquals(2, steps.size());
-        assertEquals(List.of(A), steps.get(1f));
-        assertEquals(List.of(B), steps.get(0.5f));
-    }
-
-    @Test
     void settledOnlyWhenEveryBlockInTheWayIsWholeAndNothingElseFades() {
         assertTrue(ConstellationBlockFade.settled(Map.of(A, 1f), List.of(A)));
         assertFalse(ConstellationBlockFade.settled(Map.of(A, 0.9f), List.of(A)));

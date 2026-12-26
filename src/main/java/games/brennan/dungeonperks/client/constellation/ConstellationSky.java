@@ -110,6 +110,7 @@ public final class ConstellationSky {
     /** Let the picture go: leaving a world, or the patch has closed. */
     static void release() {
         ConstellationTearMask.release();
+        ConstellationFabulous.release();
         if (texture != null) texture.close();
         texture = null;
         ConstellationSkyMeshes.close();
@@ -197,7 +198,8 @@ public final class ConstellationSky {
     /**
      * Directions from the eye across everything blocks must clear for: each star and a padding round it
      * three times its size ({@link StarPadding#HIDE_PADDING}), round the Engine a disc twice as wide as the tier 1 ring, so the middle of the
-     * constellation is clear too, and every class title and perk name drawn. A block any of these rays
+     * constellation is clear too, every class title and perk name drawn, and the space joining them all
+     * into one opening ({@link ConstellationJoins}). A block any of these rays
      * meets is hidden whole. Empty with no picture.
      */
     static java.util.List<Vector3f> starDirections() {
@@ -206,17 +208,14 @@ public final class ConstellationSky {
         java.util.List<float[]> stars = screen.drawnStars();
         java.util.List<float[]> samples = new java.util.ArrayList<>();
         for (float[] star : stars) StarPadding.around(star[0], star[1], star[2], samples);
-        float[] engine = null;
-        float tierOne = 0f;
-        for (float[] star : stars) if (star.length > 3 && star[3] == 0) engine = star;
-        if (engine != null) {
-            for (float[] star : stars) {
-                if (star.length > 3 && star[3] == 1) tierOne = Math.max(tierOne, (float) Math.hypot(star[0] - engine[0], star[1] - engine[1]));
-            }
-            if (tierOne > 0) StarPadding.disc(engine[0], engine[1], 2f * tierOne, engine[2], samples);
-        }
+        float[] middle = middle(stars);
+        if (middle != null) StarPadding.disc(middle[0], middle[1], middle[2], middle[3], samples);
         for (float[] label : screen.drawnLabels()) {
             StarPadding.box(label[0], label[1], label[2], label[3], LABEL_HIDE_PADDING, LABEL_SPACING, samples);
+        }
+        java.util.List<ConstellationJoins.Piece> pieces = clearings(screen);
+        for (java.util.List<float[]> join : ConstellationJoins.between(pieces)) {
+            ConstellationJoins.samples(join, pieces, LABEL_SPACING, samples);
         }
         java.util.List<Vector3f> out = new java.util.ArrayList<>();
         float shown = Math.min(1f, shownReach());
@@ -238,7 +237,8 @@ public final class ConstellationSky {
      *       ({@link #starDiscs}), where the constellation goes over them.</li>
      *   <li>Blocks in front of a star ({@link ConstellationOcclusion}) are hidden whole: every pixel of
      *       them gets the patch at full strength, with no rim fade: the crossfade happens over open sky
-     *       only. Every other block draws as normal.</li>
+     *       only. Every other block draws as normal. Past {@link ConstellationFar#DISTANCE}, anything
+     *       in front of a star or a word is hidden the same way, off the frame's depth.</li>
      * </ol>
      *
      * <p>Called at the stage {@link ConstellationDrawStage} picks, never inside a shader pack's own frame:
@@ -257,16 +257,22 @@ public final class ConstellationSky {
         }
         cracking = true;
         boolean clouds = ConstellationClouds.markedThisFrame();
-        java.util.Map<Float, java.util.List<ConstellationOcclusion.Hidden>> fading =
-            fadeStepsOf(ConstellationBlockFade.levels());
         boolean marked = markedBlocks;
         markedBlocks = false;
-        boolean blocks = marked || !afterPack && canHide(fading);
+        boolean blocks = marked || !afterPack && canHide();
         beginLevelFrame(projection);
         try {
             // 0. The tear's mask of solid blocks, before the cloud pass below clears the cloud marks.
             boolean tear = blocks && edge.soft() && crackPlaying() && ConstellationTearMask.beginMask();
-            if (tear && marked) ConstellationTearMask.cutMarked(HIDE_BIT);
+            if (blocks && !marked) {
+                RenderSystem.enableDepthTest();
+                RenderSystem.depthMask(false);
+                markHidden(view, projection, cam, partialTick);
+            }
+            if (tear) ConstellationTearMask.cutMarked(HIDE_BIT);
+            if (blocks && ConstellationFabulous.active()) {
+                ConstellationFabulous.clear(view, projection, clearShapes(), HIDE_BIT, alpha * crackReveal());
+            }
             RenderSystem.enableDepthTest();
             RenderSystem.depthMask(false);
             GL11.glDepthRange(1.0, 1.0);
@@ -319,32 +325,25 @@ public final class ConstellationSky {
                 }
             }
 
-            // 3. Blocks in a star's way: hidden whole, the patch solid over them (the rim's fade belongs
-            //    to open sky only). Blocks hide and show at once ({@link ConstellationBlockFade}),
-            //    so there is one step, at full strength.
+            // 3. What is marked in a star's way: hidden whole, the patch solid over it (the rim's fade
+            //    belongs to open sky only).
             if (blocks) {
-                java.util.Map<java.util.UUID, dev.ryanhcode.sable.sublevel.ClientSubLevel> subs = subLevels();
-                for (java.util.Map.Entry<Float, java.util.List<ConstellationOcclusion.Hidden>> step : fading.entrySet()) {
-                    GL11.glDepthRange(0.0, 1.0);
-                    RenderSystem.depthMask(false);
-                    if (!marked) markHidden(view, step.getValue(), subs, cam, partialTick);
-                    GL11.glDepthRange(1.0, 1.0);
-                    GL11.glEnable(GL11.GL_STENCIL_TEST);
-                    RenderSystem.stencilMask(0x00);
-                    RenderSystem.stencilFunc(GL11.GL_EQUAL, HIDE_BIT, HIDE_BIT);
-                    RenderSystem.depthFunc(GL11.GL_GREATER);
-                    float a = alpha * step.getKey() * crackReveal();
-                    // The picture first, clearing the bit where it lands; then night over every hidden
-                    // pixel left, the whole screen over, so a block at any angle (underfoot too) is
-                    // covered whole, with nothing laid down twice.
-                    RenderSystem.stencilMask(HIDE_BIT);
-                    RenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_ZERO);
-                    drawPicture(view, a);
-                    RenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
-                    RenderSystem.stencilMask(0x00);
-                    fillScreen(a);
-                }
-                if (tear) drawBlockTear(view, projection, subs, cam, partialTick, alpha * crackReveal(), marked);
+                RenderSystem.depthMask(false);
+                GL11.glDepthRange(1.0, 1.0);
+                GL11.glEnable(GL11.GL_STENCIL_TEST);
+                RenderSystem.stencilFunc(GL11.GL_EQUAL, HIDE_BIT, HIDE_BIT);
+                RenderSystem.depthFunc(GL11.GL_GREATER);
+                float a = alpha * crackReveal();
+                // The picture first, clearing the bit where it lands; then night over every hidden
+                // pixel left, the whole screen over, so a block at any angle (underfoot too) is
+                // covered whole, with nothing laid down twice.
+                RenderSystem.stencilMask(HIDE_BIT);
+                RenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_ZERO);
+                drawPicture(view, a);
+                RenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
+                RenderSystem.stencilMask(0x00);
+                fillScreen(a);
+                if (tear) drawBlockTear(projection, a);
             }
         } finally {
             cracking = false;
@@ -382,8 +381,8 @@ public final class ConstellationSky {
         RenderSystem.applyModelViewMatrix();
     }
 
-    private static boolean canHide(java.util.Map<Float, java.util.List<ConstellationOcclusion.Hidden>> fading) {
-        return !fading.isEmpty() && SkyHost.get().stencilAvailable() && SkyHost.get().allowsHiddenBlocks();
+    private static boolean canHide() {
+        return SkyHost.get().stencilAvailable() && SkyHost.get().allowsHiddenBlocks();
     }
 
     /** {@link #markBlocksInPack} has marked this frame's hidden blocks, for {@link #drawPatch} to cover. */
@@ -398,14 +397,12 @@ public final class ConstellationSky {
      */
     static void markBlocksInPack(Matrix4f view, Matrix4f projection, net.minecraft.world.phys.Vec3 cam, float partialTick) {
         markedBlocks = false;
-        java.util.Map<Float, java.util.List<ConstellationOcclusion.Hidden>> fading =
-            fadeStepsOf(ConstellationBlockFade.levels());
-        if (!hasPicture() || !canHide(fading) || !packFramebufferHasStencil()) return;
+        if (!hasPicture() || !canHide() || !packFramebufferHasStencil()) return;
         beginLevelFrame(projection);
         try {
             RenderSystem.enableDepthTest();
             RenderSystem.depthMask(false);
-            markHidden(view, ConstellationBlockFade.levels().keySet(), subLevels(), cam, partialTick);
+            markHidden(view, projection, cam, partialTick);
             markedBlocks = true;
         } finally {
             endLevelFrame();
@@ -434,58 +431,74 @@ public final class ConstellationSky {
         return stencilPackHas;
     }
 
-    /** The levels {@link #fadeStepsOf} last grouped, and their groups: unchanged levels keep them. */
-    private static java.util.Map<ConstellationOcclusion.Hidden, Float> groupedLevels;
-    private static java.util.Map<Float, java.util.List<ConstellationOcclusion.Hidden>> groupedSteps;
-
-    /** {@link #fadeSteps}, grouped again only when the levels have changed. */
-    private static java.util.Map<Float, java.util.List<ConstellationOcclusion.Hidden>> fadeStepsOf(
-            java.util.Map<ConstellationOcclusion.Hidden, Float> levels) {
-        if (levels != groupedLevels) {
-            groupedSteps = fadeSteps(levels);
-            groupedLevels = levels;
-        }
-        return groupedSteps;
+    /**
+     * Stamp {@link #HIDE_BIT} over everything in a star's way: what is far off
+     * ({@link ConstellationFar}), then each hidden block. Depth test on and writes off already.
+     */
+    private static void markHidden(Matrix4f view, Matrix4f projection, net.minecraft.world.phys.Vec3 cam,
+                                   float partialTick) {
+        SkyHost.get().beginMarkPass(HIDE_BIT);
+        ConstellationFar.mark(view, projection, clearShapes(), HIDE_BIT);
+        RenderSystem.stencilFunc(GL11.GL_ALWAYS, HIDE_BIT, HIDE_BIT);
+        drawHiddenCubes(view, ConstellationBlockFade.levels().keySet(), subLevels(), cam, partialTick);
     }
 
-    /** How finely a crossing block's fade is drawn: this many strengths, each its own stamp and draw. */
-    static final int FADE_STEPS = 12;
-
     /**
-     * The fading blocks grouped by strength, rounded to one of {@link #FADE_STEPS}: each group is one
-     * stamp-and-draw. Whole ones together under 1.
+     * The shapes {@link #starDirections} fills with rays, as {@link ConstellationFar.Shapes} in patch
+     * radii: the far side of the same clearing.
      */
-    static java.util.Map<Float, java.util.List<ConstellationOcclusion.Hidden>> fadeSteps(
-            java.util.Map<ConstellationOcclusion.Hidden, Float> levels) {
-        java.util.Map<Float, java.util.List<ConstellationOcclusion.Hidden>> out = new java.util.TreeMap<>();
-        for (java.util.Map.Entry<ConstellationOcclusion.Hidden, Float> e : levels.entrySet()) {
-            float v = Math.round(Math.min(1f, e.getValue()) * FADE_STEPS) / (float) FADE_STEPS;
-            if (v <= 0f) continue;
-            out.computeIfAbsent(v, k -> new java.util.ArrayList<>()).add(e.getKey());
+    private static ConstellationFar.Shapes clearShapes() {
+        java.util.List<float[]> discs = new java.util.ArrayList<>(), boxes = new java.util.ArrayList<>();
+        java.util.List<java.util.List<float[]>> joins = new java.util.ArrayList<>();
+        ConstellationFar.Shapes shapes = new ConstellationFar.Shapes(discs, boxes, joins);
+        if (texture == null || !(texture.screen() instanceof PerksScreen screen)) return shapes;
+        float[] sq = SkyViewAccess.skySquare(texture.guiWidth(), texture.guiHeight());
+        float shown = Math.min(1f, shownReach());
+        for (float[] d : discs(StarPadding.HIDE_PADDING)) if (Math.hypot(d[0], d[1]) <= shown) discs.add(d);
+        for (float[] l : screen.drawnLabels()) {
+            float[] box = ConstellationFar.box(l, LABEL_HIDE_PADDING, sq);
+            if (ConstellationFar.within(box, shown)) boxes.add(box);
         }
+        for (java.util.List<float[]> join : ConstellationJoins.between(clearings(screen))) {
+            java.util.List<float[]> at = join.stream()
+                .map(p -> new float[] {(p[0] - sq[0]) / sq[2], -(p[1] - sq[1]) / sq[2]}).toList();
+            if (at.stream().allMatch(p -> Math.hypot(p[0], p[1]) <= shown)) joins.add(at);
+        }
+        return shapes;
+    }
+
+    /** Everything cleared, in GUI px: the middle round the Engine, then each star and each label. */
+    private static java.util.List<ConstellationJoins.Piece> clearings(PerksScreen screen) {
+        java.util.List<ConstellationJoins.Piece> out = new java.util.ArrayList<>();
+        java.util.List<float[]> stars = screen.drawnStars();
+        float[] middle = middle(stars);
+        if (middle != null) out.add(ConstellationJoins.Piece.disc(middle[0], middle[1], middle[2]));
+        for (float[] s : stars) out.add(ConstellationJoins.Piece.disc(s[0], s[1], s[2] * StarPadding.HIDE_PADDING));
+        for (float[] l : screen.drawnLabels()) out.add(ConstellationJoins.Piece.box(l, LABEL_HIDE_PADDING));
         return out;
     }
 
-    /**
-     * Stamp {@link #HIDE_BIT} wherever a hidden block's cell is the nearest thing drawn: its cube,
-     * a hair larger than the block so its faces win the depth test against the block's own, colour
-     * writes off. Carriage blocks are placed with their carriage's render pose.
-     */
-    private static void markHidden(Matrix4f view, java.util.Collection<ConstellationOcclusion.Hidden> hidden,
-                                   java.util.Map<java.util.UUID, dev.ryanhcode.sable.sublevel.ClientSubLevel> subs,
-                                   net.minecraft.world.phys.Vec3 cam, float partialTick) {
-        SkyHost.get().beginMarkPass(HIDE_BIT);
-        drawHiddenCubes(view, hidden, subs, cam, partialTick, false);
+    /** The disc round the Engine twice as wide as the tier 1 ring, {@code {x, y, radius}} in GUI px, or null. */
+    private static float[] middle(java.util.List<float[]> stars) {
+        float[] engine = null;
+        for (float[] star : stars) if (star.length > 3 && star[3] == 0) engine = star;
+        if (engine == null) return null;
+        float tierOne = 0f;
+        for (float[] star : stars) {
+            if (star.length > 3 && star[3] == 1) tierOne = Math.max(tierOne, (float) Math.hypot(star[0] - engine[0], star[1] - engine[1]));
+        }
+        return tierOne > 0f ? new float[] {engine[0], engine[1], 2f * tierOne, engine[2]} : null;
     }
 
     /**
-     * The hidden blocks' cubes in the caller's stencil state, in the shader colour when {@code colour},
-     * else with colour writes off.
+     * The hidden blocks' cubes in the caller's stencil state, no colour: stamped wherever a hidden
+     * block's cell is the nearest thing drawn, each cube a hair larger than its block so its faces win
+     * the depth test against the block's own. Carriage blocks are placed with their carriage's render pose.
      */
     private static void drawHiddenCubes(Matrix4f view, java.util.Collection<ConstellationOcclusion.Hidden> hidden,
                                         java.util.Map<java.util.UUID, dev.ryanhcode.sable.sublevel.ClientSubLevel> subs,
-                                        net.minecraft.world.phys.Vec3 cam, float partialTick, boolean colour) {
-        if (!colour) RenderSystem.colorMask(false, false, false, false);
+                                        net.minecraft.world.phys.Vec3 cam, float partialTick) {
+        RenderSystem.colorMask(false, false, false, false);
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
         RenderSystem.disableCull();
         RenderSystem.setShader(GameRenderer::getPositionShader);
@@ -527,27 +540,13 @@ public final class ConstellationSky {
     }
 
     /**
-     * The tear along the hidden blocks ({@link ConstellationTearMask}), after their cover: the cut added
-     * to the mask of solid blocks begun before the patch drew, then the line and sparks on every solid
-     * block pixel next to the cut. {@code cutMarked}: the cut is in the mask already
-     * ({@link ConstellationTearMask#cutMarked}).
+     * The tear along what is hidden ({@link ConstellationTearMask}), after its cover: the line and sparks
+     * on every solid pixel next to the cut. {@code alpha}: how strong the cover is.
      */
-    private static void drawBlockTear(Matrix4f view, Matrix4f projection,
-                                      java.util.Map<java.util.UUID, dev.ryanhcode.sable.sublevel.ClientSubLevel> subs,
-                                      net.minecraft.world.phys.Vec3 cam, float partialTick, float alpha,
-                                      boolean cutMarked) {
+    private static void drawBlockTear(Matrix4f projection, float alpha) {
         float a = alpha * ConstellationCrack.glow(ConstellationClient.OPENING.seconds());
-        java.util.Map<ConstellationOcclusion.Hidden, Float> levels = ConstellationBlockFade.levels();
-        if (a <= 0f || levels.isEmpty()) return;
-        try {
-            if (!cutMarked) {
-                ConstellationTearMask.resumeMask();
-                ConstellationTearMask.cutColour();
-                drawHiddenCubes(view, levels.keySet(), subs, cam, partialTick, true);
-            }
-        } finally {
-            ConstellationTearMask.endMask();
-        }
+        ConstellationTearMask.endMask();
+        if (a <= 0f) return;
         float lineAngle = ConstellationCrack.LINE * ConstellationGeometry.radius() / ConstellationGeometry.DISTANCE;
         double time = (System.nanoTime() % 3_600_000_000_000L) / 1.0e9;
         ConstellationTearMask.drawEdges(projection, a, lineAngle, time);
@@ -738,24 +737,22 @@ public final class ConstellationSky {
      * are {@link #labelDiscs}). Empty with no picture.
      */
     static java.util.List<float[]> starDiscs() {
+        return discs(StarPadding.STAR_PADDING);
+    }
+
+    /** {@link #starDiscs}, each star's disc {@code padding} times its size. */
+    private static java.util.List<float[]> discs(float padding) {
         if (texture == null || !(texture.screen() instanceof PerksScreen screen)) return java.util.List.of();
         float[] sq = SkyViewAccess.skySquare(texture.guiWidth(), texture.guiHeight());
         java.util.List<float[]> stars = screen.drawnStars();
         java.util.List<float[]> out = new java.util.ArrayList<>();
-        float[] engine = null;
         float shown = shownReach();
         for (float[] star : stars) {
             float x = (star[0] - sq[0]) / sq[2], y = -(star[1] - sq[1]) / sq[2];
-            if (x * x + y * y <= shown * shown) out.add(new float[] {x, y, star[2] * StarPadding.STAR_PADDING / sq[2]});
-            if (star.length > 3 && star[3] == 0) engine = star;
+            if (x * x + y * y <= shown * shown) out.add(new float[] {x, y, star[2] * padding / sq[2]});
         }
-        if (engine != null) {
-            float tierOne = 0f;
-            for (float[] star : stars) {
-                if (star.length > 3 && star[3] == 1) tierOne = Math.max(tierOne, (float) Math.hypot(star[0] - engine[0], star[1] - engine[1]));
-            }
-            if (tierOne > 0) out.add(new float[] {(engine[0] - sq[0]) / sq[2], -(engine[1] - sq[1]) / sq[2], 2f * tierOne / sq[2]});
-        }
+        float[] middle = middle(stars);
+        if (middle != null) out.add(new float[] {(middle[0] - sq[0]) / sq[2], -(middle[1] - sq[1]) / sq[2], middle[2] / sq[2]});
         return out;
     }
 
