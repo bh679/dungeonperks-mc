@@ -6,6 +6,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -24,6 +25,9 @@ import java.util.Optional;
  * <p>The upgraded bottle keeps its potion (so its name, colour and further brewing still work) and gains
  * custom effects, each of the potion's effects at its level plus the bonus. {@link #merge} folds an effect
  * that appears twice into its strongest copy, so the potion reads and acts as "Strength II".</p>
+ *
+ * <p>Any bottle with Luck is left as it is (Brennan, 2026-12-26). Luck has no brew of its own, but turning a
+ * luck potion into a splash or lingering one would otherwise raise it.</p>
  */
 public final class BrewmasterMath {
 
@@ -41,7 +45,7 @@ public final class BrewmasterMath {
 
     /**
      * {@code stack} with each of its potion's effects raised by {@code extra} levels, or {@code stack}
-     * itself when there is nothing to raise (no bonus, not a potion, or a potion with no effects).
+     * itself when there is nothing to raise (no bonus, not a potion, a potion with no effects, or one with Luck).
      */
     public static ItemStack upgrade(ItemStack stack, int extra) {
         if (extra <= 0 || stack.isEmpty()) return stack;
@@ -49,6 +53,7 @@ public final class BrewmasterMath {
         if (contents == null) return stack;
         Optional<Holder<Potion>> potion = contents.potion();
         if (potion.isEmpty() || potion.get().value().getEffects().isEmpty()) return stack;
+        if (hasLuck(contents)) return stack;
         List<MobEffectInstance> custom = new ArrayList<>(contents.customEffects());
         for (MobEffectInstance e : potion.get().value().getEffects()) {
             custom.add(new MobEffectInstance(e.getEffect(), e.getDuration(), e.getAmplifier() + extra,
@@ -57,6 +62,14 @@ public final class BrewmasterMath {
         ItemStack out = stack.copy();
         out.set(DataComponents.POTION_CONTENTS, new PotionContents(potion, contents.customColor(), List.copyOf(custom)));
         return out;
+    }
+
+    /** Whether any of {@code contents}' effects is Luck, whichever potion it comes from. */
+    private static boolean hasLuck(PotionContents contents) {
+        for (MobEffectInstance e : contents.getAllEffects()) {
+            if (e.is(MobEffects.LUCK)) return true;
+        }
+        return false;
     }
 
     /**

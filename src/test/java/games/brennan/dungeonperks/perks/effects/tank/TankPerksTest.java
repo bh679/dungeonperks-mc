@@ -27,12 +27,12 @@ class TankPerksTest {
     }
 
     @Test
-    @DisplayName("Stack Soups: +2 per point (3, 5, 7 ...), capped at the game's 99")
+    @DisplayName("Stack Soups: +5 per point (5, 10, 15 ...), capped at the game's 99")
     void stackSoups() {
-        assertEquals(3, TankPerks.soupStackSize(1));
-        assertEquals(5, TankPerks.soupStackSize(2));
-        assertEquals(21, TankPerks.soupStackSize(10));
-        assertEquals(99, TankPerks.soupStackSize(49));
+        assertEquals(5, TankPerks.soupStackSize(1));
+        assertEquals(10, TankPerks.soupStackSize(2));
+        assertEquals(50, TankPerks.soupStackSize(10));
+        assertEquals(99, TankPerks.soupStackSize(20));
         assertEquals(99, TankPerks.soupStackSize(Integer.MAX_VALUE));
         assertEquals(1, TankPerks.soupStackSize(-3));
     }
@@ -41,10 +41,10 @@ class TankPerksTest {
     @DisplayName("Stack Soups stamp: never below the stack's count or the item's own default")
     void soupStamp() {
         assertEquals(1, TankPerks.soupStamp(0, 1, 1));
-        assertEquals(3, TankPerks.soupStamp(1, 1, 1));
+        assertEquals(5, TankPerks.soupStamp(1, 1, 1));
         assertEquals(5, TankPerks.soupStamp(0, 5, 1));
         assertEquals(16, TankPerks.soupStamp(2, 1, 16));
-        assertEquals(21, TankPerks.soupStamp(10, 1, 16));
+        assertEquals(50, TankPerks.soupStamp(10, 1, 16));
         assertEquals(99, TankPerks.soupStamp(200, 1, 1));
     }
 
