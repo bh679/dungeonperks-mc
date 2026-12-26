@@ -2,12 +2,15 @@ package games.brennan.dungeonperks.perks.effects.alchemist;
 
 import com.mojang.serialization.JsonOps;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import org.junit.jupiter.api.BeforeAll;
@@ -148,6 +151,22 @@ class PotionBrewingTest {
         assertSame(strength, BrewmasterMath.upgrade(strength, 0));
         ItemStack water = PotionContents.createItemStack(Items.POTION, Potions.WATER);
         assertSame(water, BrewmasterMath.upgrade(water, 2));
+    }
+
+    @Test
+    void upgradeLeavesEveryLuckPotionAsItIs() {
+        Holder<Potion> strongLuck = Holder.direct(new Potion("luck", new MobEffectInstance(MobEffects.LUCK, 3000, 1)));
+        Holder<Potion> mixed = Holder.direct(new Potion("mixed",
+            new MobEffectInstance(MobEffects.DAMAGE_BOOST, 3600, 0), new MobEffectInstance(MobEffects.LUCK, 3600, 0)));
+        for (Item bottle : List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION)) {
+            for (Holder<Potion> potion : List.of(Potions.LUCK, strongLuck, mixed)) {
+                ItemStack luck = PotionContents.createItemStack(bottle, potion);
+                assertSame(luck, BrewmasterMath.upgrade(luck, 3));
+            }
+            ItemStack strength = PotionContents.createItemStack(bottle, Potions.STRENGTH);
+            ItemStack up = BrewmasterMath.upgrade(strength, 3);
+            assertEquals(3, up.get(DataComponents.POTION_CONTENTS).customEffects().get(0).getAmplifier());
+        }
     }
 
     @Test
