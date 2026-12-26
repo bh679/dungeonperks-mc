@@ -177,7 +177,7 @@ class PotionBrewingTest {
     void potionsStampAndStrip() {
         ItemStack potion = new ItemStack(Items.POTION);
         assertTrue(PotionStacking.conform(potion, 3));
-        assertEquals(4, potion.getMaxStackSize());
+        assertEquals(15, potion.getMaxStackSize());
         assertFalse(PotionStacking.conform(potion, 3));
         potion.setCount(3);
         PotionStacking.strip(potion);
