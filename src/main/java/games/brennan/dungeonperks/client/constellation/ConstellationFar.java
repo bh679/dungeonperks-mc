@@ -31,10 +31,11 @@ final class ConstellationFar {
 
     private static final int SEGMENTS = 24;
 
-    /** Where to clear, in patch radii: {@code discs} {@code {x, y, radius}}, {@code boxes} {@code {x0, y0, x1, y1}}. */
-    record Shapes(List<float[]> discs, List<float[]> boxes) {
+    /** Where to clear, in patch radii: {@code discs} {@code {x, y, radius}}, {@code boxes} {@code {x0, y0, x1, y1}},
+     *  {@code joins} convex outlines of {@code {x, y}} corners ({@link ConstellationJoins}). */
+    record Shapes(List<float[]> discs, List<float[]> boxes, List<List<float[]>> joins) {
         boolean isEmpty() {
-            return discs.isEmpty() && boxes.isEmpty();
+            return discs.isEmpty() && boxes.isEmpty() && joins.isEmpty();
         }
     }
 
@@ -105,6 +106,11 @@ final class ConstellationFar {
             vertex(bb, view, b[0], b[1], at);
             vertex(bb, view, b[2], b[3], at);
             vertex(bb, view, b[0], b[3], at);
+        }
+        for (List<float[]> join : shapes.joins()) {
+            for (int i = 2; i < join.size(); i++) {
+                for (float[] p : List.of(join.getFirst(), join.get(i - 1), join.get(i))) vertex(bb, view, p[0], p[1], at);
+            }
         }
         MeshData mesh = bb.build();
         if (mesh != null) BufferUploader.drawWithShader(mesh);

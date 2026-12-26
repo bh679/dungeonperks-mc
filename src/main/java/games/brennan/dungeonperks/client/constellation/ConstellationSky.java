@@ -198,7 +198,8 @@ public final class ConstellationSky {
     /**
      * Directions from the eye across everything blocks must clear for: each star and a padding round it
      * three times its size ({@link StarPadding#HIDE_PADDING}), round the Engine a disc twice as wide as the tier 1 ring, so the middle of the
-     * constellation is clear too, and every class title and perk name drawn. A block any of these rays
+     * constellation is clear too, every class title and perk name drawn, and the space joining them all
+     * into one opening ({@link ConstellationJoins}). A block any of these rays
      * meets is hidden whole. Empty with no picture.
      */
     static java.util.List<Vector3f> starDirections() {
@@ -207,17 +208,14 @@ public final class ConstellationSky {
         java.util.List<float[]> stars = screen.drawnStars();
         java.util.List<float[]> samples = new java.util.ArrayList<>();
         for (float[] star : stars) StarPadding.around(star[0], star[1], star[2], samples);
-        float[] engine = null;
-        float tierOne = 0f;
-        for (float[] star : stars) if (star.length > 3 && star[3] == 0) engine = star;
-        if (engine != null) {
-            for (float[] star : stars) {
-                if (star.length > 3 && star[3] == 1) tierOne = Math.max(tierOne, (float) Math.hypot(star[0] - engine[0], star[1] - engine[1]));
-            }
-            if (tierOne > 0) StarPadding.disc(engine[0], engine[1], 2f * tierOne, engine[2], samples);
-        }
+        float[] middle = middle(stars);
+        if (middle != null) StarPadding.disc(middle[0], middle[1], middle[2], middle[3], samples);
         for (float[] label : screen.drawnLabels()) {
             StarPadding.box(label[0], label[1], label[2], label[3], LABEL_HIDE_PADDING, LABEL_SPACING, samples);
+        }
+        java.util.List<ConstellationJoins.Piece> pieces = clearings(screen);
+        for (java.util.List<float[]> join : ConstellationJoins.between(pieces)) {
+            ConstellationJoins.samples(join, pieces, LABEL_SPACING, samples);
         }
         java.util.List<Vector3f> out = new java.util.ArrayList<>();
         float shown = Math.min(1f, shownReach());
@@ -451,7 +449,8 @@ public final class ConstellationSky {
      */
     private static ConstellationFar.Shapes clearShapes() {
         java.util.List<float[]> discs = new java.util.ArrayList<>(), boxes = new java.util.ArrayList<>();
-        ConstellationFar.Shapes shapes = new ConstellationFar.Shapes(discs, boxes);
+        java.util.List<java.util.List<float[]>> joins = new java.util.ArrayList<>();
+        ConstellationFar.Shapes shapes = new ConstellationFar.Shapes(discs, boxes, joins);
         if (texture == null || !(texture.screen() instanceof PerksScreen screen)) return shapes;
         float[] sq = SkyViewAccess.skySquare(texture.guiWidth(), texture.guiHeight());
         float shown = Math.min(1f, shownReach());
@@ -460,7 +459,35 @@ public final class ConstellationSky {
             float[] box = ConstellationFar.box(l, LABEL_HIDE_PADDING, sq);
             if (ConstellationFar.within(box, shown)) boxes.add(box);
         }
+        for (java.util.List<float[]> join : ConstellationJoins.between(clearings(screen))) {
+            java.util.List<float[]> at = join.stream()
+                .map(p -> new float[] {(p[0] - sq[0]) / sq[2], -(p[1] - sq[1]) / sq[2]}).toList();
+            if (at.stream().allMatch(p -> Math.hypot(p[0], p[1]) <= shown)) joins.add(at);
+        }
         return shapes;
+    }
+
+    /** Everything cleared, in GUI px: the middle round the Engine, then each star and each label. */
+    private static java.util.List<ConstellationJoins.Piece> clearings(PerksScreen screen) {
+        java.util.List<ConstellationJoins.Piece> out = new java.util.ArrayList<>();
+        java.util.List<float[]> stars = screen.drawnStars();
+        float[] middle = middle(stars);
+        if (middle != null) out.add(ConstellationJoins.Piece.disc(middle[0], middle[1], middle[2]));
+        for (float[] s : stars) out.add(ConstellationJoins.Piece.disc(s[0], s[1], s[2] * StarPadding.HIDE_PADDING));
+        for (float[] l : screen.drawnLabels()) out.add(ConstellationJoins.Piece.box(l, LABEL_HIDE_PADDING));
+        return out;
+    }
+
+    /** The disc round the Engine twice as wide as the tier 1 ring, {@code {x, y, radius}} in GUI px, or null. */
+    private static float[] middle(java.util.List<float[]> stars) {
+        float[] engine = null;
+        for (float[] star : stars) if (star.length > 3 && star[3] == 0) engine = star;
+        if (engine == null) return null;
+        float tierOne = 0f;
+        for (float[] star : stars) {
+            if (star.length > 3 && star[3] == 1) tierOne = Math.max(tierOne, (float) Math.hypot(star[0] - engine[0], star[1] - engine[1]));
+        }
+        return tierOne > 0f ? new float[] {engine[0], engine[1], 2f * tierOne, engine[2]} : null;
     }
 
     /**
@@ -719,20 +746,13 @@ public final class ConstellationSky {
         float[] sq = SkyViewAccess.skySquare(texture.guiWidth(), texture.guiHeight());
         java.util.List<float[]> stars = screen.drawnStars();
         java.util.List<float[]> out = new java.util.ArrayList<>();
-        float[] engine = null;
         float shown = shownReach();
         for (float[] star : stars) {
             float x = (star[0] - sq[0]) / sq[2], y = -(star[1] - sq[1]) / sq[2];
             if (x * x + y * y <= shown * shown) out.add(new float[] {x, y, star[2] * padding / sq[2]});
-            if (star.length > 3 && star[3] == 0) engine = star;
         }
-        if (engine != null) {
-            float tierOne = 0f;
-            for (float[] star : stars) {
-                if (star.length > 3 && star[3] == 1) tierOne = Math.max(tierOne, (float) Math.hypot(star[0] - engine[0], star[1] - engine[1]));
-            }
-            if (tierOne > 0) out.add(new float[] {(engine[0] - sq[0]) / sq[2], -(engine[1] - sq[1]) / sq[2], 2f * tierOne / sq[2]});
-        }
+        float[] middle = middle(stars);
+        if (middle != null) out.add(new float[] {(middle[0] - sq[0]) / sq[2], -(middle[1] - sq[1]) / sq[2], middle[2] / sq[2]});
         return out;
     }
 
