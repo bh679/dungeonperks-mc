@@ -155,16 +155,20 @@ public final class ConstellationTearMask {
 
     /**
      * The cut from pixels already marked with stencil {@code bit} on the frame, before the cover clears
-     * them; then {@link #endMask}. Back on the frame when it returns.
+     * them; then {@link #endMask}. No line lands on pixels marked {@code spared}. Back on the frame when
+     * it returns.
      */
-    static void cutMarked(int bit) {
+    static void cutMarked(int bit, int spared) {
         resumeMask();
         GL11.glEnable(GL11.GL_STENCIL_TEST);
         RenderSystem.stencilMask(0x00);
-        RenderSystem.stencilFunc(GL11.GL_EQUAL, bit, bit);
         RenderSystem.stencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
         RenderSystem.depthFunc(GL11.GL_ALWAYS);
         RenderSystem.disableBlend();
+        RenderSystem.stencilFunc(GL11.GL_EQUAL, spared, spared);
+        RenderSystem.setShaderColor(0f, 0f, 0f, 1f);
+        fullScreen(GameRenderer::getPositionShader);
+        RenderSystem.stencilFunc(GL11.GL_EQUAL, bit, bit);
         RenderSystem.setShaderColor(1f, 0f, 0f, 1f);
         fullScreen(GameRenderer::getPositionShader);
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);

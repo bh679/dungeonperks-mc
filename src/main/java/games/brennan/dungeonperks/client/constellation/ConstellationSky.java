@@ -162,6 +162,9 @@ public final class ConstellationSky {
      */
     static final int PATCH_BIT = 0x10;
 
+    /** The same bit before the cloud pass: the far mobs left showing, until the tear's mask is made. */
+    private static final int MOB_BIT = PATCH_BIT;
+
     /** Stamp {@link #PATCH_BIT} wherever the patch (night or picture) lies over a cloud; no colour. */
     private static void markPatch(Matrix4f view, boolean soft) {
         RenderSystem.colorMask(false, false, false, false);
@@ -174,9 +177,7 @@ public final class ConstellationSky {
 
     /** Clear {@link #PATCH_BIT} again over the whole frame, leaving every other bit as it was. */
     private static void clearPatchMark() {
-        RenderSystem.stencilMask(PATCH_BIT);
-        GL11.glClearStencil(0);
-        GL11.glClear(GL11.GL_STENCIL_BUFFER_BIT);
+        ConstellationMobs.clear(PATCH_BIT);
     }
 
     /** Stencil bit the blocks in front of a star are stamped into, just for the draw. */
@@ -238,7 +239,8 @@ public final class ConstellationSky {
      *   <li>Blocks in front of a star ({@link ConstellationOcclusion}) are hidden whole: every pixel of
      *       them gets the patch at full strength, with no rim fade: the crossfade happens over open sky
      *       only. Every other block draws as normal. Past {@link ConstellationFar#DISTANCE}, anything
-     *       in front of a star or a word is hidden the same way, off the frame's depth.</li>
+     *       in front of a star or a word is hidden the same way, off the frame's depth, but for mobs,
+     *       players and shots ({@link ConstellationMobs}).</li>
      * </ol>
      *
      * <p>Called at the stage {@link ConstellationDrawStage} picks, never inside a shader pack's own frame:
@@ -269,7 +271,11 @@ public final class ConstellationSky {
                 RenderSystem.depthMask(false);
                 markHidden(view, projection, cam, partialTick);
             }
-            if (tear) ConstellationTearMask.cutMarked(HIDE_BIT);
+            if (tear) ConstellationTearMask.cutMarked(HIDE_BIT, MOB_BIT);
+            if (blocks) {
+                ConstellationMobs.clear(MOB_BIT); // the cloud pass below needs it
+                RenderSystem.stencilMask(0xFF);
+            }
             if (blocks && ConstellationFabulous.active()) {
                 ConstellationFabulous.clear(view, projection, clearShapes(), HIDE_BIT, alpha * crackReveal());
             }
@@ -433,12 +439,14 @@ public final class ConstellationSky {
 
     /**
      * Stamp {@link #HIDE_BIT} over everything in a star's way: what is far off
-     * ({@link ConstellationFar}), then each hidden block. Depth test on and writes off already.
+     * ({@link ConstellationFar}) but for mobs ({@link ConstellationMobs}, which stamps {@link #MOB_BIT}
+     * there), then each hidden block. Depth test on and writes off already.
      */
     private static void markHidden(Matrix4f view, Matrix4f projection, net.minecraft.world.phys.Vec3 cam,
                                    float partialTick) {
         SkyHost.get().beginMarkPass(HIDE_BIT);
         ConstellationFar.mark(view, projection, clearShapes(), HIDE_BIT);
+        ConstellationMobs.unmark(view, cam, partialTick, HIDE_BIT, MOB_BIT, shownReach());
         RenderSystem.stencilFunc(GL11.GL_ALWAYS, HIDE_BIT, HIDE_BIT);
         drawHiddenCubes(view, ConstellationBlockFade.levels().keySet(), subLevels(), cam, partialTick);
     }
