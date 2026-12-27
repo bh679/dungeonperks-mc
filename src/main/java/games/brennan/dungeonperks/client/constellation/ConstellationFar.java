@@ -20,6 +20,7 @@ import java.util.List;
  * distance and miss blocks between them, so past {@link #DISTANCE} the frame's own depth decides:
  * wherever a star's or a word's clearing meets anything drawn farther than that, it is marked hidden.
  * Open sky and clouds are left alone: the patch draws over those its own way.
+ * Mobs, players and shots get their pixels back afterwards ({@link ConstellationMobs}).
  */
 final class ConstellationFar {
 

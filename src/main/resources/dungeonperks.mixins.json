@@ -47,6 +47,7 @@
     "client.EnchantmentScreenCrafterCostMixin",
     "client.GuiThrowableOutlineMixin",
     "client.LevelRendererConstellationCloudMixin",
+    "client.LevelRendererEntityInvoker",
     "client.LevelRendererEntityTargetAccessor",
     "client.MerchantScreenSelectionAccessor",
     "client.MerchantScreenTradesTitleMixin"
