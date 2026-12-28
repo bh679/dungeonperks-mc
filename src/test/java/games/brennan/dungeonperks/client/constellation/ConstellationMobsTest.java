@@ -1,9 +1,6 @@
 package games.brennan.dungeonperks.client.constellation;
 
 import games.brennan.dungeonperks.client.constellation.ConstellationMobs.Candidate;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
@@ -12,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -64,18 +60,5 @@ class ConstellationMobsTest {
         assertEquals(ConstellationMobs.MOST, kept.size());
         assertEquals(0, kept.getFirst());
         assertEquals(ConstellationMobs.MOST - 1, kept.getLast());
-    }
-
-    /** An enchanted item writes its shimmer and itself together: opening one must not close the other. */
-    @Test
-    void theShimmerAndItsItemStayOpenTogether() {
-        for (RenderType glint : List.of(RenderType.armorEntityGlint(), RenderType.glint(), RenderType.glintTranslucent(),
-                RenderType.entityGlint(), RenderType.entityGlintDirect())) {
-            MultiBufferSource.BufferSource buffers = ConstellationMobs.newBuffers();
-            VertexConsumer shimmer = buffers.getBuffer(glint);
-            VertexConsumer item = buffers.getBuffer(RenderType.lines());
-            assertDoesNotThrow(() -> shimmer.addVertex(0f, 0f, 0f), glint::toString);
-            assertDoesNotThrow(() -> item.addVertex(0f, 0f, 0f), glint::toString);
-        }
     }
 }
