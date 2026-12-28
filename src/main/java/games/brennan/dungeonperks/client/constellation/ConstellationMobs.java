@@ -1,12 +1,10 @@
 package games.brennan.dungeonperks.client.constellation;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import games.brennan.dungeonperks.perks.PerksMod;
 import games.brennan.dungeonperks.mixin.client.LevelRendererEntityInvoker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
@@ -42,12 +40,11 @@ final class ConstellationMobs {
     static final int MOST = 64;
     /** The clearing round the outermost stars and words reaches a little past the patch. */
     private static final double SPARE = 1.25;
-    private static final int BUFFER_BYTES = 1536;
 
     /** Something that may be in the way: where it is from the eye, and how far it reaches from there. */
     record Candidate<T>(T thing, Vec3 from, double size) {}
 
-    private static MultiBufferSource.BufferSource buffers;
+    private static OwnBuffers buffers;
     private static boolean marking;
 
     private ConstellationMobs() {}
@@ -93,7 +90,7 @@ final class ConstellationMobs {
         if (mc.level == null) return;
         List<Entity> mobs = pick(candidates(mc, cam), ConstellationGeometry.forward(), halfAngle(reach));
         if (mobs.isEmpty()) return;
-        if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(BUFFER_BYTES));
+        if (buffers == null) buffers = new OwnBuffers();
         EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
         LevelRendererEntityInvoker level = (LevelRendererEntityInvoker) mc.levelRenderer;
         Matrix4fStack modelView = RenderSystem.getModelViewStack();
