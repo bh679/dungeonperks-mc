@@ -7,6 +7,7 @@ import games.brennan.dungeonperks.perks.PerksMod;
 import games.brennan.dungeonperks.mixin.client.LevelRendererEntityInvoker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
@@ -26,7 +27,9 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.SequencedMap;
 
 /**
  * Keeps far mobs, players and shots in front of the constellation. {@link ConstellationFar} hides
@@ -93,7 +96,7 @@ final class ConstellationMobs {
         if (mc.level == null) return;
         List<Entity> mobs = pick(candidates(mc, cam), ConstellationGeometry.forward(), halfAngle(reach));
         if (mobs.isEmpty()) return;
-        if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(BUFFER_BYTES));
+        if (buffers == null) buffers = newBuffers();
         EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
         LevelRendererEntityInvoker level = (LevelRendererEntityInvoker) mc.levelRenderer;
         Matrix4fStack modelView = RenderSystem.getModelViewStack();
@@ -123,6 +126,20 @@ final class ConstellationMobs {
             RenderSystem.depthFunc(GL11.GL_LEQUAL);
             RenderSystem.depthMask(false);
         }
+    }
+
+    /**
+     * One buffer for everything but the enchantment shimmers, which get their own as in vanilla's
+     * {@code RenderBuffers}: an enchanted item writes its shimmer and itself together, and on one buffer
+     * opening the second closes the first ("Not building!").
+     */
+    static MultiBufferSource.BufferSource newBuffers() {
+        SequencedMap<RenderType, ByteBufferBuilder> shimmers = new LinkedHashMap<>();
+        for (RenderType type : List.of(RenderType.armorEntityGlint(), RenderType.glint(), RenderType.glintTranslucent(),
+                RenderType.entityGlint(), RenderType.entityGlintDirect())) {
+            shimmers.put(type, new ByteBufferBuilder(type.bufferSize()));
+        }
+        return MultiBufferSource.immediateWithBuffers(shimmers, new ByteBufferBuilder(BUFFER_BYTES));
     }
 
     /** Clear {@code bit} over the whole frame, leaving every other bit as it was. */
