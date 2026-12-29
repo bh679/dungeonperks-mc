@@ -35,6 +35,7 @@
     "PlayerReincarnationPerksMixin",
     "PotionContentsMergeMixin",
     "ProjectileThrowRangeMixin",
+    "SlotStackMergeMixin",
     "VaultServerDataInvoker",
     "VillagerVillageHeroMixin",
     "WolfTameRollMixin"

@@ -10,7 +10,8 @@ import net.minecraft.world.item.ItemStack;
  * Shared by the perks that let an item stack higher by stamping a {@code MAX_STACK_SIZE} component on
  * it (Stackable Book and Quill, Stack Potions, Stack Soups). Two stacks that differ only by that stamp are
  * the same item for merging; see {@code mixin.ItemStackPotionStackingMixin} and, for shift-clicks,
- * {@code mixin.AbstractContainerMenuStackMergeMixin}.
+ * {@code mixin.AbstractContainerMenuStackMergeMixin}. {@code mixin.SlotStackMergeMixin} keeps a click that
+ * joins two different stamps from losing any.
  */
 public final class StackStamp {
 
@@ -31,6 +32,11 @@ public final class StackStamp {
     /** Items a stacking perk stamps: blank books and quills, potions and soups. */
     public static boolean isStampedKind(ItemStack stack) {
         return BookQuillStacking.isBlankBookAndQuill(stack) || PotionStacking.isPotion(stack) || SoupStacking.isSoup(stack);
+    }
+
+    /** Let {@code stack} hold up to {@code limit}; one that already holds more keeps its own limit. */
+    public static void raiseLimit(ItemStack stack, int limit) {
+        if (limit > stack.getMaxStackSize()) stack.set(DataComponents.MAX_STACK_SIZE, limit);
     }
 
     /** Same item, and components that differ at most by the stack-size stamp. */
