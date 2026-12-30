@@ -33,19 +33,20 @@ import java.util.Set;
  * the shared {@code perks/aura} machinery with its own pool, ladder and targets.
  *
  * <p>Hostile mobs within a debuff's range get it, topped up every second with a 6 s tail. PlayerMobs
- * and neutral mobs only while aggressive toward the Knight; bosses never. Pool: Weakness, Slowness, Harm,
- * Blindness, Glowing; the Knight chooses which are on, up to as many as the ladder holds (Brennan, 2026-12-23; they
+ * and neutral mobs only while aggressive toward the Knight; bosses never. Pool: Weakness, Slowness,
+ * Mining Fatigue, Harm, Blindness, Glowing; the Knight chooses which are on, up to as many as the ladder holds (Brennan, 2026-12-23; they
  * were drawn at random). Weakness lowers ranged hits as much as melee ({@link WeakenedRangedHits}).
  * Harm (Brennan, 2026-12-22) gives each mob whichever hurts it ({@link #harm}):
  * undead take vanilla Healing each second, others get Poison, mobs Poison cannot touch get Wither. Poison
  * and Wither stop at half a heart ({@link DebuffAuraEvents}); Healing does not. Lives from before Harm read
  * their Poison and Wither as Harm ({@link #ALIASES}). Blindness (Brennan, 2026-12-26) works on mobs as a thrown nether brick's does
- * ({@link BlindedMobs}): one only goes after what is close to it. Blindness and Glowing reach
+ * ({@link BlindedMobs}): one only goes after what is close to it. Mining Fatigue
+ * (Brennan, 2026-12-30) slows a mob's digging; Dungeon Train's digging mobs read it. Blindness and Glowing reach
  * {@link #FAR_BONUS} blocks further than the ladder says.</p>
  *
  * <p>Ladder ({@link #shape}): the first debuff enters at 2 blocks and grows to 3 (Brennan, 2026-12-22; was 1
  * growing to 4). After that each new debuff enters at 2 and gains a block a point until it matches the others, then one point adds a
- * block to all, then the next debuff enters. With all five owned, +1 to all alternates with a level
+ * block to all, then the next debuff enters. With all six owned, +1 to all alternates with a level
  * round. No cap.</p>
  */
 public final class DebuffAura {
@@ -56,7 +57,7 @@ public final class DebuffAura {
     public static final ResourceLocation HARM = ResourceLocation.fromNamespaceAndPath("dungeontrain", "harm");
 
     public static final List<ResourceLocation> POOL = List.of(
-        mc("weakness"), mc("slowness"), HARM, mc("blindness"), mc("glowing"));
+        mc("weakness"), mc("slowness"), mc("mining_fatigue"), HARM, mc("blindness"), mc("glowing"));
     /** Lives from before Harm held Poison and Wither as their own debuffs: both read as Harm. */
     static final Map<ResourceLocation, ResourceLocation> ALIASES = Map.of(mc("poison"), HARM, mc("wither"), HARM);
     static final AuraCustomEffect HARM_EFFECT = new AuraCustomEffect(mc("poison"),
@@ -64,13 +65,17 @@ public final class DebuffAura {
     static final AuraCustomEffect BLINDNESS_EFFECT = new AuraCustomEffect(mc("blindness"),
         "effect.minecraft.blindness", "gui.dungeontrain.perks.throws.tip.blind_mobs", List.of(WarlockPerks.BLIND_REACH),
         DebuffAura::blind);
+    /** Plain Mining Fatigue: a custom effect only so its chip can say what it does to a mob. */
+    static final AuraCustomEffect FATIGUE_EFFECT = new AuraCustomEffect(mc("mining_fatigue"),
+        "effect.minecraft.mining_fatigue", "gui.dungeontrain.perks.aura.effect.mining_fatigue.desc", List.of(),
+        (def, owner, target, amplifier) -> AuraTicker.give(def, target, MobEffects.DIG_SLOWDOWN, amplifier));
     /** Blocks Blindness and Glowing reach past the others: a blind mob still sees what is within 3 blocks. */
     static final int FAR_BONUS = 3;
     static final Map<ResourceLocation, Integer> RANGE_BONUS = Map.of(mc("blindness"), FAR_BONUS, mc("glowing"), FAR_BONUS);
     /** On before the player chooses. */
     static final ResourceLocation START = mc("weakness");
     /** Level rounds go round these. Blindness and Glowing are left out: a level changes nothing on them. */
-    static final List<ResourceLocation> LEVEL_ORDER = List.of(mc("weakness"), mc("slowness"), HARM);
+    static final List<ResourceLocation> LEVEL_ORDER = List.of(mc("weakness"), mc("slowness"), HARM, mc("mining_fatigue"));
 
     static final int POOL_SIZE = POOL.size();
     /** Range a new debuff enters at. */
@@ -93,8 +98,9 @@ public final class DebuffAura {
 
     public static AuraDef def() {
         return new AuraDef(ID, POOL, START, LEVEL_ORDER, LADDER, DURATION_TICKS, TOP_UP_TICKS,
-            true, DebuffAura::isTarget, "debuff", Map.of(HARM, HARM_EFFECT, mc("blindness"), BLINDNESS_EFFECT), ALIASES,
-            RANGE_BONUS);
+            true, DebuffAura::isTarget, "debuff",
+            Map.of(HARM, HARM_EFFECT, mc("blindness"), BLINDNESS_EFFECT, mc("mining_fatigue"), FATIGUE_EFFECT),
+            ALIASES, RANGE_BONUS);
     }
 
     /** What Harm gives a mob, by what hurts it. */

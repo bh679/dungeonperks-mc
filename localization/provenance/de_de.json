@@ -1979,6 +1979,11 @@
     "reviewer": "",
     "source_hash": "34503e6f3c904492"
   },
+  "gui.dungeontrain.perks.aura.effect.mining_fatigue.desc": {
+    "author": "Opus 5.6 (Claude)",
+    "reviewer": "",
+    "source_hash": "2f34b860c323dbba"
+  },
   "gui.dungeontrain.perks.enchant_group.1": {
     "author": "Opus 5.5 (Claude)",
     "reviewer": "",
