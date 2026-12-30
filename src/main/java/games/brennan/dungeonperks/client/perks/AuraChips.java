@@ -41,7 +41,7 @@ final class AuraChips {
     private static final int TIP_GAP = 3, NEXT_GAP = 3, INSET = 1, TEXT_GAP = 3;
     private static final float MIN_SCALE = 0.4F, SMALL = 0.75F, DARK = 0.3F;
     /** Boxes at least this tall have room for a name over a range; auras with more effects than this never do. */
-    private static final int NAMED_FROM = 16, NAMED_MOST = 5;
+    private static final int NAMED_FROM = 16, NAMED_MOST = 6;
 
     /** Where each box was last drawn, for clicks. */
     private record Hit(float x0, float y0, float x1, float y1, ResourceLocation effect) {

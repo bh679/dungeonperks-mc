@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Debuff Aura's ladder against the design's table (2026-10-29, chosen since 2026-12-23, five debuffs since Blindness 2026-12-26). */
+/** Debuff Aura's ladder against the design's table (2026-10-29, chosen since 2026-12-23, six debuffs since Mining Fatigue 2026-12-30). */
 final class DebuffAuraTest {
 
     private static int[] ranges(int rank) {
@@ -40,20 +40,38 @@ final class DebuffAuraTest {
         assertArrayEquals(new int[] {6, 6, 6, 6, 2}, ranges(15));
         assertArrayEquals(new int[] {6, 6, 6, 6, 6}, ranges(19));
         assertArrayEquals(new int[] {7, 7, 7, 7, 7}, ranges(20));
-        assertEquals(0, DebuffAura.shape(20).levelUps());
+        assertArrayEquals(new int[] {7, 7, 7, 7, 7, 2}, ranges(21));
+        assertArrayEquals(new int[] {7, 7, 7, 7, 7, 3}, ranges(22));
+        assertArrayEquals(new int[] {7, 7, 7, 7, 7, 6}, ranges(25));
+        assertArrayEquals(new int[] {7, 7, 7, 7, 7, 7}, ranges(26));
+        assertArrayEquals(new int[] {8, 8, 8, 8, 8, 8}, ranges(27));
+        assertEquals(0, DebuffAura.shape(27).levelUps());
     }
 
     @Test
-    @DisplayName("from 21: a level round, then +1 to all, alternating, no cap")
+    @DisplayName("from 28: a level round, then +1 to all, alternating, no cap")
     void alternating() {
-        assertArrayEquals(new int[] {7, 7, 7, 7, 7}, ranges(21));
-        assertEquals(1, DebuffAura.shape(21).levelUps());
-        assertArrayEquals(new int[] {8, 8, 8, 8, 8}, ranges(22));
-        assertEquals(1, DebuffAura.shape(22).levelUps());
-        assertEquals(2, DebuffAura.shape(23).levelUps());
+        assertArrayEquals(new int[] {8, 8, 8, 8, 8, 8}, ranges(28));
+        assertEquals(1, DebuffAura.shape(28).levelUps());
+        assertArrayEquals(new int[] {9, 9, 9, 9, 9, 9}, ranges(29));
+        assertEquals(1, DebuffAura.shape(29).levelUps());
+        assertEquals(2, DebuffAura.shape(30).levelUps());
         AuraLadder.Shape far = DebuffAura.shape(130);
-        assertEquals(62, far.range(0));
-        assertEquals(55, far.levelUps());
+        assertEquals(59, far.range(0));
+        assertEquals(52, far.levelUps());
+    }
+
+    @Test
+    @DisplayName("Mining Fatigue has the ladder's own range, says what it does, and gains the fourth level round")
+    void miningFatigue() {
+        AuraDef def = DebuffAura.def();
+        ResourceLocation fatigue = ResourceLocation.withDefaultNamespace("mining_fatigue");
+        assertEquals(true, def.pool().contains(fatigue));
+        assertEquals(2, def.range(fatigue, DebuffAura.shape(1), 0));
+        assertEquals("gui.dungeontrain.perks.aura.effect.mining_fatigue.desc", def.custom().get(fatigue).descKey());
+        assertEquals(1, def.level(fatigue, DebuffAura.shape(33).levelUps()));
+        assertEquals(2, def.level(fatigue, DebuffAura.shape(34).levelUps()));
+        assertEquals(3, def.level(fatigue, DebuffAura.shape(42).levelUps()));
     }
 
     @Test

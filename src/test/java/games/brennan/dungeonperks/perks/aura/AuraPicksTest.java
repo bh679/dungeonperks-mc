@@ -83,6 +83,17 @@ final class AuraPicksTest {
     }
 
     @Test
+    @DisplayName("a life with all five older debuffs on keeps them, with room for a sixth from 21 points")
+    void fiveFromBeforeMiningFatigue() {
+        List<ResourceLocation> five = List.of(WEAK, SLOW, HARM, mc("blindness"), GLOW);
+        List<ResourceLocation> picks = AuraPicks.EMPTY.with(DebuffAura.ID, five).of(DEBUFF, NO_DRAWS, NONE_OFF);
+        int limit = DebuffAura.shape(25).count();
+        assertEquals(five, AuraPicks.on(picks, limit));
+        assertNull(AuraPicks.makesRoom(picks, mc("mining_fatigue"), limit));
+        assertEquals(6, AuraPicks.clicked(picks, mc("mining_fatigue"), limit).size());
+    }
+
+    @Test
     @DisplayName("effects the aura hasn't got, and repeats, are dropped")
     void strangers() {
         AuraPicks picks = AuraPicks.EMPTY.with(DebuffAura.ID, List.of(mc("instant_damage"), SLOW, SLOW));
@@ -119,7 +130,7 @@ final class AuraPicksTest {
     @Test
     @DisplayName("how many can be on at the points the design gives")
     void limits() {
-        int[][] debuffs = {{0, 0}, {1, 1}, {2, 1}, {3, 2}, {5, 2}, {6, 3}, {9, 3}, {10, 4}, {14, 4}, {15, 5}, {60, 5}};
+        int[][] debuffs = {{0, 0}, {1, 1}, {2, 1}, {3, 2}, {5, 2}, {6, 3}, {9, 3}, {10, 4}, {14, 4}, {15, 5}, {20, 5}, {21, 6}, {60, 6}};
         for (int[] c : debuffs) assertEquals(c[1], DebuffAura.shape(c[0]).count(), "debuffs at " + c[0]);
         int[][] buffs = {{0, 0}, {1, 1}, {4, 1}, {5, 2}, {8, 3}, {11, 4}, {28, 9}, {29, 10}, {60, 10}};
         for (int[] c : buffs) assertEquals(c[1], LoverAura.shape(c[0]).count(), "buffs at " + c[0]);
