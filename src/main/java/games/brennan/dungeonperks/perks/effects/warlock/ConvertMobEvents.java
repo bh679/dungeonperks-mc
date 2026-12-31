@@ -31,8 +31,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.entity.living.LivingConversionEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -156,9 +158,10 @@ public final class ConvertMobEvents {
         data.putLong(COOLDOWN_KEY, now + WarlockPerks.convertCooldownTicks(rank));
         setHealthBonus(mob, WarlockPerks.convertHealthBonus(rank));
         games.brennan.dungeonperks.perks.cooldown.PerkCooldownEffects.sync(player);
-        mob.setTarget(null);
+        ConvertTargets.letGo(mob);
         mob.setLastHurtByMob(null);
         addFollowGoal(mob);
+        retarget(mob, now);
         sparks(mob, 20);
         player.displayClientMessage(Component.translatable(KEY_DONE, mob.getDisplayName()), true);
         LOGGER.debug("[DT-Perks] convert-mob rank {} by {}: {} for {} t", rank, player.getScoreboardName(),
@@ -176,7 +179,7 @@ public final class ConvertMobEvents {
         mob.getPersistentData().remove(TAG);
         ACTIVE.remove(mob.getUUID());
         removeFollowGoal(mob);
-        mob.setTarget(null);
+        ConvertTargets.letGo(mob);
     }
 
     /**
@@ -232,9 +235,32 @@ public final class ConvertMobEvents {
         if (mob.level().isClientSide) return;
         if (!isConverted(mob, mob.getServer().overworld().getGameTime())) return;
         LivingEntity next = event.getNewAboutToBeSetTarget();
-        if (next instanceof Player || next != null && isConverted(next, mob.getServer().overworld().getGameTime())) {
-            event.setCanceled(true);
-        }
+        if (next != null && isSpared(next, mob.getServer().overworld().getGameTime())) event.setCanceled(true);
+    }
+
+    /** Whether a converted mob leaves {@code target} alone: any player, and fellow converts. */
+    private static boolean isSpared(LivingEntity target, long now) {
+        return target instanceof Player || isConverted(target, now);
+    }
+
+    /**
+     * Hoglins and zoglins take a target straight into their brain (when hurt, or from another hoglin that
+     * hit it) without asking {@link LivingChangeTargetEvent}: drop it before the mob acts on it.
+     */
+    @SubscribeEvent
+    public static void onMobTick(EntityTickEvent.Pre event) {
+        if (ACTIVE.isEmpty() || !(event.getEntity() instanceof Mob mob) || ACTIVE.get(mob.getUUID()) != mob) return;
+        long now = mob.getServer().overworld().getGameTime();
+        LivingEntity target = mob.getTarget();
+        if (target == null || !isConverted(mob, now) || !isSpared(target, now)) return;
+        ConvertTargets.letGo(mob);
+        retarget(mob, now);
+    }
+
+    /** A converted hoglin turned zoglin, or zombie turned drowned, would be a new mob, and nobody's. */
+    @SubscribeEvent
+    public static void onConversion(LivingConversionEvent.Pre event) {
+        if (isConverted(event.getEntity())) event.setCanceled(true);
     }
 
     /** A converted mob loaded back from disk rejoins the retarget pass. */
@@ -276,7 +302,7 @@ public final class ConvertMobEvents {
     /** Keeps a converted mob on the nearest hostile in range, never on a player or a fellow convert. */
     private static void retarget(Mob mob, long now) {
         LivingEntity current = mob.getTarget();
-        if (current != null && current.isAlive() && !(current instanceof Player) && !isConverted(current, now)) return;
+        if (current != null && current.isAlive() && !isSpared(current, now)) return;
         double range = WarlockPerks.CONVERT_FIGHT_RANGE;
         LivingEntity best = null;
         double bestDist = Double.MAX_VALUE;
@@ -288,7 +314,8 @@ public final class ConvertMobEvents {
                 best = other;
             }
         }
-        mob.setTarget(best);
+        if (best != null) ConvertTargets.fight(mob, best);
+        else if (current != null) ConvertTargets.letGo(mob);
     }
 
     private static void sparks(Mob mob, int count) {
