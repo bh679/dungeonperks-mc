@@ -6,6 +6,7 @@
   "refmap": "dungeonperks.refmap.json",
   "mixins": [
     "AbstractContainerMenuStackMergeMixin",
+    "AbstractContainerMenuStampOnMoveMixin",
     "AbstractFurnaceCookingTimeMixin",
     "AbstractHorsePerkTameMixin",
     "AnvilMenuCrafterMixin",

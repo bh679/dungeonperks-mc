@@ -7,6 +7,7 @@ import games.brennan.dungeonperks.perks.PerksGate;
 import games.brennan.dungeonperks.perks.StackStamp;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -70,12 +71,22 @@ public final class PotionStacking implements PerkEffect {
 
     public static void sweep(ServerPlayer player) {
         int rank = Perks.rank(player, AlchemistPerks.STACK_POTIONS);
-        Inventory inv = player.getInventory();
+        if (conformAll(player.getInventory(), rank)) player.inventoryMenu.broadcastChanges();
+    }
+
+    /** Right after a shift-click, so the next one of a quick run joins what just arrived. No perk, nothing to do. */
+    public static void onShiftClick(ServerPlayer player) {
+        int rank = Perks.rank(player, AlchemistPerks.STACK_POTIONS);
+        if (rank > 0) conformAll(player.getInventory(), rank);
+    }
+
+    /** {@link #conform} every slot. Returns true when any changed. */
+    public static boolean conformAll(Container inventory, int rank) {
         boolean changed = false;
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            changed |= conform(inv.getItem(i), rank);
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            changed |= conform(inventory.getItem(i), rank);
         }
-        if (changed) player.inventoryMenu.broadcastChanges();
+        return changed;
     }
 
     @Override
